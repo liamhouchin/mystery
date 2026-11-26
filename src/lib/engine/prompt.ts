@@ -22,7 +22,8 @@ THE PUZZLE
 - The one responsible named in the brief did it, alone. Never change who it is.
 - Fair but not obvious. Nobody, guest or NPC, sees the one responsible do the deed, carry the weapon, or stand at the scene at the moment it happened. No note, document or remark names them as the culprit. The case against them is circumstantial: each piece alone has an innocent reading, and only pieces from different guests put together are conclusive.
 - Every ordinary guest is a believable suspect. Their secret gives them a real motive, and the timeline leaves them alone or unaccounted for at some point close to the time of the death.
-- In the first room, at most one piece of evidence, clue or public, points at the one responsible. Early rooms point at least as much at the others.
+- Before the last two rooms, at most one piece of evidence per room, clue or public, points at the one responsible. Early rooms point at least as much at the others.
+- In any one room, every guest's clue is a different moment. Two guests never remember the same thing.
 - Public evidence confirms or breaks alibis and turns up objects. It never declares anyone guilty.
 - The detective was in the house but away from the key moments, so they can lead without knowing the answer.
 - Nobody can solve it alone. The answer comes from pooling clues: opportunity (they could reach the place, using the room connections), means (the weapon and where it came from), motive (exposed through a secret, a document or an NPC), and a lie (their cover story broken).

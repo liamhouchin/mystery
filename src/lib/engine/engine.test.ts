@@ -118,9 +118,16 @@ describe("validateMystery", () => {
       .toMatch(/With 4 guests/);
   });
 
-  it("5b: no more than one piece in the first room points at the murderer", () => {
-    expect(failuresAfter((m) => { guest(m, "Liam").clues[0]!.implicatesMurderer = true; guest(m, "Laura").clues[0]!.implicatesMurderer = true; }).join()).toMatch(/first room 2 pieces/);
+  it("5b: before the last two rooms, at most one piece per room points at the murderer", () => {
+    expect(failuresAfter((m) => { guest(m, "Liam").clues[0]!.implicatesMurderer = true; guest(m, "Laura").clues[0]!.implicatesMurderer = true; }).join()).toMatch(/room 1 \(drawing-room\) 2 pieces/);
+    expect(failuresAfter((m) => { guest(m, "Liam").clues[1]!.implicatesMurderer = true; guest(m, "Laura").clues[1]!.implicatesMurderer = true; }).join()).toMatch(/room 2 \(library\) /);
+    expect(failuresAfter((m) => { guest(m, "Liam").clues[2]!.implicatesMurderer = true; guest(m, "Laura").clues[2]!.implicatesMurderer = true; })).toEqual([]);
     expect(failuresAfter((m) => { m.detective.rooms[0]!.publicEvidence.forEach((p) => { p.implicatesMurderer = false; }); m.detective.rooms[1]!.publicEvidence[0]!.implicatesMurderer = true; }, 4)).toEqual([]);
+  });
+
+  it("5c: two guests never remember the same moment in one room", () => {
+    expect(failuresAfter((m) => { guest(m, "Liam").clues[0]!.timelineRef = guest(m, "Laura").clues[0]!.timelineRef; m.timeline.find((t) => t.id === guest(m, "Laura").clues[0]!.timelineRef)!.present.push("Liam"); }).join())
+      .toMatch(/more than one guest's clue comes from timeline entry/);
   });
 
   it("6: at least one physical clue", () => {

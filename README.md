@@ -6,7 +6,7 @@ The plan is `.planning/DREADFUL-SPEC.md`. Older plans for the earlier "Whodunit"
 
 ## Status
 
-Step 1 of the build, the mystery engine, is in `src/lib/engine/`. The backend and game screens come next (spec section 9).
+Steps 1 and 2 are built: the mystery engine (`src/lib/engine/`) and the game backend (`src/server/`, routes in `src/app/api/games/`). The database tables are in `supabase/migrations/`. The game screens come next (spec section 9).
 
 ## Working on it
 
@@ -24,6 +24,6 @@ npm run gen:sample -- --guests 4,6,8 --rooms 4 --count 2
 | Variable | Needed for |
 |---|---|
 | `ANTHROPIC_API_KEY` | Writing mysteries |
-| `MYSTERY_MODEL` | Optional. Defaults to `claude-sonnet-5-5` |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Step 2 onward |
+| `MYSTERY_MODEL`, `MYSTERY_EFFORT` | Optional. Default `claude-sonnet-5-5`, thinking `off` |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Storing games. Without them, `npm run dev` keeps games in memory |
 | `NEXT_PUBLIC_APP_URL` | Step 2 onward |

@@ -167,14 +167,26 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     f.push("With 4 guests, at least one publicEvidence piece must have implicatesMurderer: true.");
   }
 
-  // 5b. No early giveaway: at most one piece in the first room points at the murderer
-  const firstRoom = roomIds[0];
-  const earlyPointers =
-    m.characters.flatMap((c) => c.clues).filter((x) => x.roomId === firstRoom && x.implicatesMurderer).length +
-    (m.detective.rooms[0]?.publicEvidence.filter((p) => p.implicatesMurderer).length ?? 0);
-  if (earlyPointers > 1) {
-    f.push(`In the first room ${earlyPointers} pieces of evidence point at the one responsible; at most 1 may. Move the rest to later rooms or make them point elsewhere.`);
-  }
+  // 5b. No early giveaway: before the last two rooms, at most one piece per
+  // room points at the murderer. The case should build, not land at once.
+  const allClues = m.characters.flatMap((c) => c.clues);
+  roomIds.slice(0, Math.max(1, roomIds.length - 2)).forEach((roomId, i) => {
+    const pointers =
+      allClues.filter((x) => x.roomId === roomId && x.implicatesMurderer).length +
+      (m.detective.rooms[i]?.publicEvidence.filter((p) => p.implicatesMurderer).length ?? 0);
+    if (pointers > 1) {
+      f.push(`In room ${i + 1} (${roomId}) ${pointers} pieces of evidence point at the one responsible; before the last two rooms at most 1 per room may. Move the rest to the last two rooms or point them at someone else.`);
+    }
+  });
+
+  // 5c. No echoes: two guests never remember the same moment in the same room.
+  roomIds.forEach((roomId, i) => {
+    const refs = allClues.filter((x) => x.roomId === roomId).map((x) => x.timelineRef);
+    const repeated = [...new Set(refs.filter((r, j) => refs.indexOf(r) !== j))];
+    if (repeated.length) {
+      f.push(`In room ${i + 1} (${roomId}) more than one guest's clue comes from timeline entry ${repeated.join(", ")}. Give each guest a different moment.`);
+    }
+  });
 
   // 6. Physical evidence
   if (physical < 1) f.push("At least one clue must be physical evidence (physical: true).");

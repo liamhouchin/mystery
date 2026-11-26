@@ -1,0 +1,248 @@
+import type { Room } from "@/lib/engine/input";
+import type { Character } from "@/lib/engine/schema";
+import type { Game, Guest, Vote } from "./types";
+
+/**
+ * What one phone may see. This is the line that keeps the game honest: the
+ * full mystery never leaves the server, and each guest gets only their own
+ * character and only the clues for rooms already reached. The solution is
+ * added only at the reveal.
+ */
+
+export type PublicGuest = { id: string; name: string; surname: string | null };
+
+export type GuestRole =
+  | { kind: "unassigned" }
+  | { kind: "guest"; surname: string; roleLine: string; secret: string; clues: { roomId: string; text: string }[] }
+  | {
+      kind: "murderer";
+      surname: string;
+      roleLine: string;
+      secret: string;
+      whatYouDid: string;
+      coverStory: string;
+      tips: { roomId: string; text: string }[];
+    }
+  | {
+      kind: "detective";
+      surname: string;
+      roleLine: string;
+      room: { roomId: string; readAloud: string; questions: string[]; publicEvidence: string[] } | null;
+    };
+
+export type BaseView = {
+  code: string;
+  stage: Game["stage"];
+  version: number;
+  serverNow: string;
+  guests: PublicGuest[];
+  hostId: string | null;
+  detectiveId: string | null;
+  victimName: string;
+  minutesPerRoom: number;
+  rooms: Room[]; // the plan of the house; not secret
+  roomIndex: number;
+  roomStartedAt: string | null;
+  title: string | null;
+  generation: { running: boolean; attempt: number; failed: boolean; canRetry: boolean };
+};
+
+export type VotingView = {
+  suspects: PublicGuest[];
+  mine: string | null;
+  sealed: number;
+  expected: number;
+};
+
+export type RevealView = {
+  murderer: PublicGuest;
+  motive: string;
+  method: string;
+  weapon: string;
+  readAloud: string;
+  howItFits: string[];
+  caught: boolean;
+  rightCount: number;
+  juryCount: number;
+  tally: { guestId: string; named: string | null; right: boolean }[];
+  youWereRight: boolean | null;
+};
+
+export type View =
+  | (BaseView & { auth: "none" })
+  | (BaseView & { auth: "pending"; requestedAs: PublicGuest })
+  | (BaseView & {
+      auth: "guest";
+      you: { id: string; name: string; isHost: boolean; isDetective: boolean };
+      role: GuestRole;
+      rejoinRequests: PublicGuest[];
+      voting: VotingView | null;
+      reveal: RevealView | null;
+    });
+
+export const MAX_RUNS = 3;
+export const MAX_ATTEMPTS_PER_RUN = 3;
+/** An attempt that has not reported back after this long is treated as lost. */
+export const ATTEMPT_STALE_MS = 330_000;
+
+const characterOf = (game: Game, name: string): Character | undefined =>
+  game.mystery?.characters.find((c) => c.guest === name);
+
+const publicGuest = (game: Game, g: Guest): PublicGuest => ({
+  id: g.id,
+  name: g.name,
+  surname: characterOf(game, g.name)?.surname ?? null,
+});
+
+/** Index of the last room whose clue is visible, or -1 for none yet. */
+function revealedThrough(game: Game): number {
+  if (game.stage === "room") return game.roomIndex;
+  if (game.stage === "voting" || game.stage === "reveal") return game.config.rooms.length - 1;
+  return -1;
+}
+
+export function generationRunning(game: Game, now: Date): boolean {
+  return (
+    game.stage === "generating" &&
+    game.gen.startedAt !== null &&
+    now.getTime() - new Date(game.gen.startedAt).getTime() < ATTEMPT_STALE_MS
+  );
+}
+
+/** Who can let a guest back in: the host and the detective, other than the guest asking. */
+export function approversFor(game: Game, guests: Guest[], requesterId: string): string[] {
+  const named = [game.hostGuestId, game.detectiveGuestId].filter((x): x is string => !!x && x !== requesterId);
+  if (named.length) return [...new Set(named)];
+  // The host is also the detective and is the one locked out: anyone else may approve.
+  return guests.filter((g) => g.id !== requesterId).map((g) => g.id);
+}
+
+export function verdict(game: Game, guests: Guest[], votes: Vote[]) {
+  const murdererId = game.murdererGuestId;
+  const jury = guests.filter((g) => g.id !== murdererId);
+  const named = new Map(votes.map((v) => [v.guestId, v.suspectGuestId]));
+  const tally = jury.map((g) => {
+    const n = named.get(g.id) ?? null;
+    return { guestId: g.id, named: n, right: n === murdererId };
+  });
+  const rightCount = tally.filter((t) => t.right).length;
+  return { tally, rightCount, juryCount: jury.length, caught: rightCount * 2 > jury.length };
+}
+
+export function buildView(
+  game: Game,
+  guests: Guest[],
+  votes: Vote[],
+  viewer: Guest | null,
+  pending: Guest | null,
+  now: Date,
+): View {
+  const running = generationRunning(game, now);
+  const base: BaseView = {
+    code: game.code,
+    stage: game.stage,
+    version: game.version,
+    serverNow: now.toISOString(),
+    guests: guests.map((g) => publicGuest(game, g)),
+    hostId: game.hostGuestId,
+    detectiveId: game.detectiveGuestId,
+    victimName: game.config.victim.name,
+    minutesPerRoom: game.config.minutesPerRoom,
+    rooms: game.config.rooms,
+    roomIndex: game.roomIndex,
+    roomStartedAt: game.roomStartedAt,
+    title: game.mystery?.title ?? null,
+    generation: {
+      running,
+      attempt: game.gen.attempt,
+      failed: game.gen.failed,
+      canRetry: game.stage === "lobby" && game.gen.failed && game.gen.run < MAX_RUNS,
+    },
+  };
+
+  if (!viewer) {
+    if (pending) return { ...base, auth: "pending", requestedAs: publicGuest(game, pending) };
+    return { ...base, auth: "none" };
+  }
+
+  const isDetective = viewer.id === game.detectiveGuestId;
+  const through = revealedThrough(game);
+  const c = characterOf(game, viewer.name);
+  let role: GuestRole = { kind: "unassigned" };
+
+  if (c && game.mystery) {
+    if (c.kind === "detective") {
+      const r = game.stage === "room" ? game.mystery.detective.rooms[game.roomIndex] : undefined;
+      role = {
+        kind: "detective",
+        surname: c.surname,
+        roleLine: c.roleLine,
+        room: r
+          ? { roomId: r.roomId, readAloud: r.readAloud, questions: r.questions, publicEvidence: r.publicEvidence.map((p) => p.text) }
+          : null,
+      };
+    } else if (c.kind === "murderer" && c.murderer) {
+      role = {
+        kind: "murderer",
+        surname: c.surname,
+        roleLine: c.roleLine,
+        secret: c.secret ?? "",
+        whatYouDid: c.murderer.whatYouDid,
+        coverStory: c.murderer.coverStory,
+        tips: c.murderer.tips.slice(0, through + 1).map((t) => ({ roomId: t.roomId, text: t.text })),
+      };
+    } else {
+      role = {
+        kind: "guest",
+        surname: c.surname,
+        roleLine: c.roleLine,
+        secret: c.secret ?? "",
+        clues: c.clues.slice(0, through + 1).map((x) => ({ roomId: x.roomId, text: x.text })),
+      };
+    }
+  }
+
+  const canApprove = (requester: Guest) => approversFor(game, guests, requester.id).includes(viewer.id);
+  const rejoinRequests = guests
+    .filter((g) => g.rejoinTokenHash && g.id !== viewer.id && canApprove(g))
+    .map((g) => publicGuest(game, g));
+
+  let voting: VotingView | null = null;
+  if (game.stage === "voting") {
+    const mine = votes.find((v) => v.guestId === viewer.id)?.suspectGuestId ?? null;
+    voting = {
+      suspects: guests.filter((g) => g.id !== viewer.id && g.id !== game.detectiveGuestId).map((g) => publicGuest(game, g)),
+      mine,
+      sealed: votes.length,
+      expected: guests.length,
+    };
+  }
+
+  let reveal: RevealView | null = null;
+  if (game.stage === "reveal" && game.mystery) {
+    const s = game.mystery.solution;
+    const v = verdict(game, guests, votes);
+    const murderer = guests.find((g) => g.id === game.murdererGuestId);
+    const mine = v.tally.find((t) => t.guestId === viewer.id);
+    reveal = {
+      murderer: murderer ? publicGuest(game, murderer) : { id: "", name: s.murderer, surname: null },
+      motive: s.motive,
+      method: s.method,
+      weapon: s.weapon,
+      readAloud: s.readAloud,
+      howItFits: s.howItFits,
+      ...v,
+      youWereRight: mine ? mine.right : null,
+    };
+  }
+
+  return {
+    ...base,
+    auth: "guest",
+    you: { id: viewer.id, name: viewer.name, isHost: viewer.id === game.hostGuestId, isDetective },
+    role,
+    rejoinRequests,
+    voting,
+    reveal,
+  };
+}

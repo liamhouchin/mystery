@@ -1,0 +1,81 @@
+import { createHash } from "node:crypto";
+import { NextResponse } from "next/server";
+import { ERROR_COPY, type Deps, type ErrorCode, type Result } from "./game";
+import { MemoryStore } from "./memory-store";
+import { SupabaseStore } from "./supabase-store";
+import type { Store } from "./types";
+
+/** The header each phone sends its token in. */
+export const TOKEN_HEADER = "x-dreadful-token";
+
+let store: Store | null = null;
+
+function getStore(): Store {
+  if (store) return store;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (url && key) {
+    store = new SupabaseStore(url, key);
+  } else if (process.env.NODE_ENV !== "production") {
+    // Local play without a database. Lost when the dev server restarts. Kept
+    // on globalThis because the dev server loads each route separately.
+    console.warn("SUPABASE_URL or SUPABASE_SECRET_KEY is not set; games are kept in memory.");
+    const g = globalThis as { __dreadfulStore?: MemoryStore };
+    store = g.__dreadfulStore ??= new MemoryStore();
+  } else {
+    throw new Error("SUPABASE_URL and SUPABASE_SECRET_KEY must be set.");
+  }
+  return store;
+}
+
+export function deps(): Deps {
+  return { store: getStore(), log: (m) => console.log(m) };
+}
+
+export const tokenFrom = (req: Request) => req.headers.get(TOKEN_HEADER);
+
+/** A daily-rotating stand-in for the caller's address, so the database holds no IPs. */
+export function creatorKey(req: Request): string {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+  const day = new Date().toISOString().slice(0, 10);
+  return createHash("sha256").update(`${ip}|${day}`).digest("hex").slice(0, 32);
+}
+
+export async function body(req: Request): Promise<Record<string, unknown>> {
+  try {
+    const b = await req.json();
+    return b && typeof b === "object" ? (b as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+const STATUS: Record<ErrorCode, number> = {
+  not_found: 404,
+  bad_request: 400,
+  name_taken: 409,
+  full: 409,
+  started: 409,
+  not_yours: 403,
+  not_ready: 409,
+  busy: 409,
+  out_of_tries: 409,
+  sealed: 409,
+  rate_limited: 429,
+  unauthorised: 401,
+};
+
+export function respond<T>(r: Result<T>): NextResponse {
+  if (r.ok) return NextResponse.json(r.value, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ error: r.error, message: ERROR_COPY[r.error] }, { status: STATUS[r.error] });
+}
+
+/** Unexpected failures: log the detail, tell the phone nothing about the story. */
+export async function guard(fn: () => Promise<NextResponse>): Promise<NextResponse> {
+  try {
+    return await fn();
+  } catch (e) {
+    console.error(e);
+    return NextResponse.json({ error: "server", message: "Something went wrong in the house. Try again." }, { status: 500 });
+  }
+}

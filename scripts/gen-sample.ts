@@ -6,7 +6,7 @@
  * Options: --guests (one count or a comma list), --rooms 3-5, --count per guest
  * count, --mood dry_serious|light_comedy|unsettling (default: rotate),
  * --concurrency (default 2), --model (default MYSTERY_MODEL or the engine default),
- * --effort low|medium|high (default MYSTERY_EFFORT or low).
+ * --effort off|low|medium|high (default MYSTERY_EFFORT or low).
  *
  * Reads ANTHROPIC_API_KEY and MYSTERY_MODEL from the environment or .env.local.
  * Set PRICE_INPUT_PER_MTOK and PRICE_OUTPUT_PER_MTOK (US dollars) to see cost.

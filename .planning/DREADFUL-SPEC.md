@@ -165,6 +165,8 @@ Spend guards: a game is generated once; if a run fails the host may try again, u
 
 Model: read from `MYSTERY_MODEL`, defaulting to `claude-sonnet-5-5` (confirmed available, with structured outputs, on 25 November 2026).
 
+Thinking: `MYSTERY_EFFORT`, default `off`. In testing on Sonnet 5.5, the model's own default thought past 20,000 tokens and never wrote the mystery; `low` passed at 4 and 6 guests but ran out of room at 8 and took up to 12 minutes; `off` passed every test, usually after one correction, under a minute per attempt, at 15 to 33 cents a mystery.
+
 Built in step 1: the engine lives in `src/lib/engine/`. `generateMystery(input)` returns the mystery or the failed attempts, with token usage. Failure details are for the server log only; screens show `PUBLIC_FAILURE`.
 
 ### 4.5 Real-house setting
@@ -204,17 +206,16 @@ Routes (all under `/api/games`):
 | `POST /` | anyone | Creates the game from setup and the host's name. Returns code and token. |
 | `POST /[code]/join` | anyone, in `lobby` | Adds a guest. Rejects a ninth guest or a duplicate name. |
 | `POST /[code]/detective` | host, in `lobby` | Sets the detective. |
-| `POST /[code]/generate` | host, in `lobby` | Picks the murderer, sets `generating`, runs the engine, sets `briefs`. |
-| `GET /[code]/view` | any guest | Returns only what that guest may see at the current stage (section 3). |
+| `POST /[code]/generate` | host in `lobby`; any guest while `generating` | Runs one attempt at the mystery (about a minute). In the lobby the host starts a run: the server picks the murderer and sets `generating`. While generating, any phone calls again to run the next attempt, so the evening does not stall if the host's phone sleeps. Only one attempt runs at a time; one silent for 5.5 minutes is treated as lost. Success sets `briefs`. Three failed attempts return to `lobby`, and the host may start up to three runs. |
+| `GET /[code]` | anyone | Returns only what this phone may see at the current stage (section 3). Without a valid token it returns the guest names and stage only, for the join and rejoin screens. |
 | `POST /[code]/advance` | detective or host | Moves to the next stage or room. Sets `room_started_at`. Carries the `version` the phone last saw; a stale or repeated call does nothing, so a double tap or a retry can never skip a room. |
 | `POST /[code]/vote` | any guest, in `voting` | Seals one answer. A second call is rejected. |
-| `GET /[code]/roster` | anyone | Guest first names and the stage only. Used by the join and rejoin screens. |
 | `POST /[code]/rejoin` | anyone without a valid token | Asks to come back in as a named guest. Returns a pending token that does nothing until approved. |
-| `POST /[code]/rejoin/approve` | detective or host | Approves or refuses a request. On approval the pending token becomes the guest's token and the old one stops working. |
+| `POST /[code]/rejoin/answer` | detective or host | Approves or refuses a request. On approval the pending token becomes the guest's token and the old one stops working. |
 
-Every change bumps `games.version`. Phones poll `view` every 3 seconds and re-render when the version changes. No realtime service in v1; eight phones polling is trivial load and one less thing to break.
+Every change bumps `games.version`. Phones poll `GET /[code]` every 3 seconds and re-render when the version changes. No realtime service in v1; eight phones polling is trivial load and one less thing to break.
 
-Generation can take a minute or two. Keep `maxDuration = 300` on the generate route. Phones do not wait on that request; they poll.
+Each generate request runs one attempt and keeps `maxDuration = 300`. Phones that are not running an attempt poll as usual.
 
 The rule that matters most: `view` is built on the server from the guest's role. The full mystery, the murderer's identity, other guests' secrets and clues, and the solution never leave the server for a phone that should not have them. The solution is sent only at `reveal`. Write tests for this (section 9).
 
@@ -286,7 +287,7 @@ Delete: `lib/sms/templates.ts`, `components/FloorPlan.tsx`, the phone and email 
 
 Add: a server-only Supabase client, SQL migrations, the routes in section 5, `qrcode`, Vitest.
 
-Environment variables: `ANTHROPIC_API_KEY`, `MYSTERY_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL`.
+Environment variables: `ANTHROPIC_API_KEY`, `MYSTERY_MODEL`, `MYSTERY_EFFORT`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (Supabase's newer `sb_secret_` key), `MAX_GAMES_PER_DAY`, `NEXT_PUBLIC_APP_URL`.
 
 ## 9. Build order
 

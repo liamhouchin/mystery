@@ -1,0 +1,10 @@
+import { answerRejoin } from "@/server/game";
+import { body, deps, guard, respond, tokenFrom } from "@/server/http";
+
+/** The host or detective lets a guest back in, or refuses. */
+export async function POST(req: Request, { params }: { params: { code: string } }) {
+  return guard(async () => {
+    const b = await body(req);
+    return respond(await answerRejoin(deps(), params.code, tokenFrom(req), b.guestId, b.approve));
+  });
+}
