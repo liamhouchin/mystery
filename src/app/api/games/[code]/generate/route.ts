@@ -1,6 +1,9 @@
 import { generate } from "@/server/game";
 import { deps, guard, respond, tokenFrom } from "@/server/http";
 
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 // One model call takes two to four minutes.
 export const maxDuration = 300;
 

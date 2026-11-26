@@ -53,7 +53,12 @@ export class SupabaseStore implements Store {
   private db: SupabaseClient;
 
   constructor(url: string, secretKey: string) {
-    this.db = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    this.db = createClient(url, secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      // Next.js caches fetch() results by default. A game changes every few
+      // seconds, so every read must go to the database.
+      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+    });
   }
 
   async insertGame(game: Game) {
