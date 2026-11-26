@@ -31,6 +31,8 @@ export type GenerationResult =
   | { ok: true; mystery: Mystery; model: string; attempts: Attempt[]; usage: Usage }
   | { ok: false; model: string; attempts: Attempt[]; usage: Usage };
 
+const JSON_SCHEMA = zodOutputFormat(MysterySchema).schema;
+
 /** What a guest's screen may say when generation fails. Never names or story text. */
 export const PUBLIC_FAILURE = "The story would not come together. Try again.";
 
@@ -81,7 +83,10 @@ export async function generateMystery(
         model,
         max_tokens: MAX_TOKENS,
         system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-        output_config: { format: zodOutputFormat(MysterySchema), effort },
+        // Schema only, no SDK parser: with thinking, the JSON can arrive split
+        // across several text blocks, and the SDK would parse each block alone.
+        // The blocks are joined and parsed below.
+        output_config: { format: { type: "json_schema", schema: JSON_SCHEMA }, effort },
         messages,
       })
       .finalMessage();
