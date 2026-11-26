@@ -81,10 +81,13 @@ async function started(d: game.Deps) {
   return l;
 }
 
-const versionOf = async (d: game.Deps, code: string, token: string) => guestView(must(await game.view(d, code, token))).version;
+const fromOf = async (d: game.Deps, code: string, token: string) => {
+  const v = guestView(must(await game.view(d, code, token)));
+  return { stage: v.stage, roomIndex: v.roomIndex };
+};
 
 async function advance(d: game.Deps, code: string, token: string) {
-  return game.advance(d, code, token, await versionOf(d, code, token));
+  return game.advance(d, code, token, await fromOf(d, code, token));
 }
 
 describe("joining", () => {
@@ -237,14 +240,27 @@ describe("moving the evening on", () => {
     expect(guestView(must(await advance(d, l.code, l.tokens.Erin!))).roomIndex).toBe(1);
   });
 
-  it("ignores a double tap or a stale version, so no room is skipped", async () => {
+  it("ignores a double tap, so no room is skipped", async () => {
     const { d } = setup();
     const l = await started(d);
-    const v0 = await versionOf(d, l.code, l.tokens.Erin!);
-    must(await game.advance(d, l.code, l.tokens.Erin!, v0));
-    const v = guestView(must(await game.advance(d, l.code, l.tokens.Erin!, v0)));
+    must(await advance(d, l.code, l.tokens.Erin!));
+    const from = await fromOf(d, l.code, l.tokens.Erin!); // room 0
+    must(await game.advance(d, l.code, l.tokens.Erin!, from));
+    const v = guestView(must(await game.advance(d, l.code, l.tokens.Erin!, from)));
     expect(v.stage).toBe("room");
-    expect(v.roomIndex).toBe(0);
+    expect(v.roomIndex).toBe(1);
+  });
+
+  it("is not blocked by votes landing just before the tap", async () => {
+    const { d } = setup();
+    const l = await started(d);
+    for (let i = 0; i < 5; i++) must(await advance(d, l.code, l.tokens.Erin!));
+    must(await game.vote(d, l.code, l.tokens.Erin!, l.id("Tim")));
+    const from = await fromOf(d, l.code, l.tokens.Erin!);
+    // Other guests vote after the detective's phone last looked.
+    must(await game.vote(d, l.code, l.tokens.Laura!, l.id("Tim")));
+    must(await game.vote(d, l.code, l.tokens.Mike!, l.id("Tim")));
+    expect(guestView(must(await game.advance(d, l.code, l.tokens.Erin!, from))).stage).toBe("reveal");
   });
 
   it("the detective reveals only after sealing their own answer; the host can always", async () => {

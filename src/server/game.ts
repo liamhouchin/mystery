@@ -303,11 +303,12 @@ function generationInput(game: Game, guests: Guest[]): GenerationInput {
 // Playing
 
 /**
- * Moves the evening on one step. The phone sends the version it last saw; if
- * the game has moved since (a double tap, a retry, two phones at once), this
- * does nothing, so a room can never be skipped.
+ * Moves the evening on one step. The phone says which stage and room it is
+ * moving on from; if the evening has already moved past that (a double tap, a
+ * retry, two phones at once), this does nothing, so a room can never be
+ * skipped. Votes, joins and rejoins in between do not get in the way.
  */
-export async function advance(d: Deps, code: string, token: string | null, fromVersion: unknown): Promise<Result<View>> {
+export async function advance(d: Deps, code: string, token: string | null, from: unknown): Promise<Result<View>> {
   const l = await load(d, code, token);
   if (!l.ok) return l;
   const { game, viewer } = l.value;
@@ -315,7 +316,9 @@ export async function advance(d: Deps, code: string, token: string | null, fromV
   const isHost = viewer.id === game.hostGuestId;
   const isDetective = viewer.id === game.detectiveGuestId;
   if (!isHost && !isDetective) return err("not_yours");
-  if (typeof fromVersion !== "number" || fromVersion !== game.version) return view(d, code, token);
+  const f = from as { stage?: unknown; roomIndex?: unknown } | null;
+  if (!f || typeof f !== "object" || typeof f.stage !== "string" || typeof f.roomIndex !== "number") return err("bad_request");
+  if (f.stage !== game.stage || (game.stage === "room" && f.roomIndex !== game.roomIndex)) return view(d, code, token);
 
   const now = nowOf(d).toISOString();
   const lastRoom = game.config.rooms.length - 1;
@@ -340,7 +343,14 @@ export async function advance(d: Deps, code: string, token: string | null, fromV
     default:
       return err("not_ready");
   }
-  await d.store.updateGame(game.id, game.version, patch);
+  // If another change lands between reading and writing, read again and retry
+  // once the stage still matches.
+  if (!(await d.store.updateGame(game.id, game.version, patch))) {
+    const fresh = await d.store.gameByCode(game.code);
+    if (fresh && fresh.stage === game.stage && fresh.roomIndex === game.roomIndex) {
+      await d.store.updateGame(fresh.id, fresh.version, patch);
+    }
+  }
   return view(d, code, token);
 }
 

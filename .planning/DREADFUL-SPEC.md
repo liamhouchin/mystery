@@ -208,7 +208,7 @@ Routes (all under `/api/games`):
 | `POST /[code]/detective` | host, in `lobby` | Sets the detective. |
 | `POST /[code]/generate` | host in `lobby`; any guest while `generating` | Runs one attempt at the mystery (about a minute). In the lobby the host starts a run: the server picks the murderer and sets `generating`. While generating, any phone calls again to run the next attempt, so the evening does not stall if the host's phone sleeps. Only one attempt runs at a time; one silent for 5.5 minutes is treated as lost. Success sets `briefs`. Three failed attempts return to `lobby`, and the host may start up to three runs. |
 | `GET /[code]` | anyone | Returns only what this phone may see at the current stage (section 3). Without a valid token it returns the guest names and stage only, for the join and rejoin screens. |
-| `POST /[code]/advance` | detective or host | Moves to the next stage or room. Sets `room_started_at`. Carries the `version` the phone last saw; a stale or repeated call does nothing, so a double tap or a retry can never skip a room. |
+| `POST /[code]/advance` | detective or host | Moves to the next stage or room. Sets `room_started_at`. Carries the stage and room the phone is moving on from; if the evening has already moved past them, the call does nothing, so a double tap or a retry can never skip a room. Votes, joins and rejoins in between do not block it. |
 | `POST /[code]/vote` | any guest, in `voting` | Seals one answer. A second call is rejected. |
 | `POST /[code]/rejoin` | anyone without a valid token | Asks to come back in as a named guest. Returns a pending token that does nothing until approved. |
 | `POST /[code]/rejoin/answer` | detective or host | Approves or refuses a request. On approval the pending token becomes the guest's token and the old one stops working. |
@@ -294,7 +294,7 @@ Environment variables: `ANTHROPIC_API_KEY`, `MYSTERY_MODEL`, `MYSTERY_EFFORT`, `
 Do these in order. Stop after each and report.
 
 1. **Engine.** Schema, prompt, validators, retry with feedback, `gen:sample`. Unit tests for every validator. Done when 4.6 passes.
-2. **Backend.** Migrations, routes, the `view` builder. Tests proving that at every stage a guest's `view` contains no other guest's secret or clues, no murderer identity and no solution before `reveal`; that only the host and detective can advance; that a vote cannot be changed; that reloading at every stage returns the same view; that an advance with a stale version does nothing; that an approved rejoin replaces the token and the old token is refused.
+2. **Backend.** Migrations, routes, the `view` builder. Tests proving that at every stage a guest's `view` contains no other guest's secret or clues, no murderer identity and no solution before `reveal`; that only the host and detective can advance; that a vote cannot be changed; that reloading at every stage returns the same view; that a repeated advance from the same stage and room does nothing, and that votes landing just before the detective's tap do not block it; that an approved rejoin replaces the token and the old token is refused.
 3. **Screens.** All nine, in the section 7 look, wired to the routes.
 4. **Deploy and try it.** Deploy to Vercel. If generation times out there, use the Railway config already in the repo. Run a full game on four real phones. During it, on each phone: refresh, lock and unlock, switch apps and return, turn on airplane mode for a minute, and rejoin from a private window.
 5. **Real-house setting** (4.5), text first.
