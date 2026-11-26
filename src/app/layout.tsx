@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Whodunit — Murder Mystery Party",
+  title: "Dreadful",
   description:
     "AI-generated murder mystery parties for real groups in real rooms.",
 };

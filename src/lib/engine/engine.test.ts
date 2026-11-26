@@ -1,0 +1,154 @@
+import { describe, expect, it } from "vitest";
+import { publicEvidenceCount } from "./evidence";
+import { sampleInput, validMystery } from "./fixture";
+import { GenerationInputSchema, pickMurderer } from "./input";
+import { manorRooms } from "./manor";
+import { buildUserPrompt } from "./prompt";
+import type { Mystery } from "./schema";
+import { validateMystery } from "./validate";
+
+const clone = <T>(x: T): T => structuredClone(x);
+const guest = (m: Mystery, name: string) => m.characters.find((c) => c.guest === name)!;
+
+function failuresAfter(change: (m: Mystery) => void, guests = 6, rooms = 4) {
+  const input = sampleInput(guests, rooms);
+  const m = clone(validMystery(input));
+  change(m);
+  return validateMystery(m, input);
+}
+
+describe("fixture", () => {
+  it.each([4, 5, 6, 7, 8])("passes every check with %i guests", (n) => {
+    for (const rooms of [3, 4, 5]) {
+      const input = sampleInput(n, rooms);
+      expect(validateMystery(validMystery(input), input)).toEqual([]);
+    }
+  });
+});
+
+describe("publicEvidenceCount", () => {
+  it("keeps at least four pieces of evidence in every room", () => {
+    for (let g = 4; g <= 8; g++) {
+      for (let r = 0; r < 5; r++) {
+        expect(g - 2 + publicEvidenceCount(g, r)).toBeGreaterThanOrEqual(4);
+        if (r > 0) expect(publicEvidenceCount(g, r)).toBeGreaterThanOrEqual(1);
+      }
+    }
+  });
+  it("matches the spec table", () => {
+    expect([0, 1].map((r) => publicEvidenceCount(4, r))).toEqual([2, 2]);
+    expect([0, 1].map((r) => publicEvidenceCount(5, r))).toEqual([1, 1]);
+    expect([0, 1].map((r) => publicEvidenceCount(6, r))).toEqual([0, 1]);
+    expect([0, 1].map((r) => publicEvidenceCount(8, r))).toEqual([0, 1]);
+  });
+});
+
+describe("pickMurderer", () => {
+  it("never picks the detective and can pick anyone else", () => {
+    const guests = ["A", "B", "C", "D"];
+    const picks = new Set([0, 1, 2].map((i) => pickMurderer(guests, "B", () => i)));
+    expect(picks).toEqual(new Set(["A", "C", "D"]));
+    for (let i = 0; i < 200; i++) expect(pickMurderer(guests, "B")).not.toBe("B");
+  });
+});
+
+describe("input", () => {
+  it("accepts the sample", () => {
+    expect(GenerationInputSchema.safeParse(sampleInput()).success).toBe(true);
+  });
+  it.each([
+    ["three guests", (i: ReturnType<typeof sampleInput>) => { i.guests = i.guests.slice(0, 3); }],
+    ["duplicate names", (i: ReturnType<typeof sampleInput>) => { i.guests[1] = "laura"; }],
+    ["detective as murderer", (i: ReturnType<typeof sampleInput>) => { i.murderer = i.detective; }],
+    ["detective not a guest", (i: ReturnType<typeof sampleInput>) => { i.detective = "Zed"; }],
+    ["victim shares a guest's name", (i: ReturnType<typeof sampleInput>) => { i.victim.name = "Laura Smith"; }],
+    ["unknown connection", (i: ReturnType<typeof sampleInput>) => { i.rooms[0]!.connections.push({ to: "attic", via: "a ladder" }); }],
+  ])("rejects %s", (_, change) => {
+    const i = sampleInput();
+    change(i);
+    expect(GenerationInputSchema.safeParse(i).success).toBe(false);
+  });
+});
+
+describe("manorRooms", () => {
+  it.each([3, 4, 5])("gives %i rooms whose connections all exist", (n) => {
+    const rooms = manorRooms(n);
+    const ids = rooms.map((r) => r.id);
+    expect(rooms).toHaveLength(n);
+    rooms.forEach((r) => r.connections.forEach((c) => expect(ids).toContain(c.to)));
+  });
+});
+
+describe("validateMystery", () => {
+  it("1: every guest exactly once, names exact", () => {
+    expect(failuresAfter((m) => { guest(m, "Laura").guest = "Lara"; }).join()).toMatch(/Laura/);
+    expect(failuresAfter((m) => { m.characters.push(clone(guest(m, "Liam"))); }).join()).toMatch(/exactly once/);
+    expect(failuresAfter((m) => { guest(m, "Liam").surname = guest(m, "Laura").surname; }).join()).toMatch(/different surname/);
+  });
+
+  it("2: one murderer and one detective, matching the input", () => {
+    expect(failuresAfter((m) => { m.solution.murderer = "Laura"; }).join()).toMatch(/solution.murderer/);
+    expect(failuresAfter((m) => { m.solution.murderer = "Tim Ashby"; })).toEqual([]);
+    expect(failuresAfter((m) => { guest(m, "Erin").kind = "guest"; }).join()).toMatch(/detective/);
+    expect(failuresAfter((m) => { guest(m, "Erin").secret = "x"; }).join()).toMatch(/secret: null/);
+    expect(failuresAfter((m) => { guest(m, "Tim").murderer = null; }).join()).toMatch(/murderer object/);
+  });
+
+  it("3: one clue, tip and detective room per room, in order", () => {
+    expect(failuresAfter((m) => { guest(m, "Laura").clues.pop(); }).join()).toMatch(/Laura's clues/);
+    expect(failuresAfter((m) => { guest(m, "Laura").clues.reverse(); }).join()).toMatch(/in this order/);
+    expect(failuresAfter((m) => { guest(m, "Tim").murderer!.tips.pop(); }).join()).toMatch(/tips/);
+    expect(failuresAfter((m) => { m.detective.rooms.pop(); }).join()).toMatch(/detective.rooms/);
+    expect(failuresAfter((m) => { m.detective.rooms[1]!.publicEvidence = []; }).join()).toMatch(/exactly 1 publicEvidence/);
+    expect(failuresAfter((m) => { m.detective.rooms[0]!.questions = ["One?"]; }).join()).toMatch(/2 or 3 questions/);
+  });
+
+  it("4: clues point to timeline entries the guest witnessed", () => {
+    expect(failuresAfter((m) => { guest(m, "Laura").clues[0]!.timelineRef = 999; }).join()).toMatch(/does not exist/);
+    expect(failuresAfter((m) => { guest(m, "Laura").clues[0]!.timelineRef = guest(m, "Liam").clues[0]!.timelineRef; }).join())
+      .toMatch(/Laura is not in its present list/);
+    expect(failuresAfter((m) => { m.timeline[1]!.present = ["Laura Vane", "Tim"]; m.timeline[1]!.id = guest(m, "Laura").clues[0]!.timelineRef; })).toEqual([]);
+  });
+
+  it("5: evidence against the murderer is spread across guests", () => {
+    const keepOne = (m: Mystery) =>
+      m.characters.forEach((c) => c.clues.forEach((x) => { x.implicatesMurderer = c.guest === "Laura" && x === c.clues[0]; }));
+    expect(failuresAfter(keepOne).join()).toMatch(/At least 2 different guests/);
+    expect(failuresAfter((m) => m.detective.rooms.forEach((r) => r.publicEvidence.forEach((p) => { p.implicatesMurderer = false; })), 4).join())
+      .toMatch(/With 4 guests/);
+  });
+
+  it("6: at least one physical clue", () => {
+    expect(failuresAfter((m) => m.characters.forEach((c) => c.clues.forEach((x) => { x.physical = false; }))).join()).toMatch(/physical/);
+  });
+
+  it("7: word limits", () => {
+    const long = (n: number) => Array.from({ length: n }, () => "word").join(" ");
+    expect(failuresAfter((m) => { guest(m, "Laura").clues[0]!.text = long(41); }).join()).toMatch(/41 words/);
+    expect(failuresAfter((m) => { guest(m, "Laura").clues[0]!.text = long(40); })).toEqual([]);
+    expect(failuresAfter((m) => { m.solution.readAloud = long(81); }).join()).toMatch(/solution.readAloud/);
+  });
+
+  it("8: banned words", () => {
+    expect(failuresAfter((m) => { guest(m, "Laura").clues[0]!.text = "You saw the killer."; }).join()).toMatch(/killer/);
+    expect(failuresAfter((m) => { m.detective.rooms[0]!.readAloud = "One of you is a murderer."; }).join()).toMatch(/murderer/);
+    expect(failuresAfter((m) => { m.detective.rooms[0]!.readAloud = "The night of the murder."; })).toEqual([]);
+  });
+
+  it("9: room ids exist", () => {
+    expect(failuresAfter((m) => { m.solution.roomId = "attic"; }).join()).toMatch(/solution.roomId/);
+    expect(failuresAfter((m) => { m.timeline[0]!.roomId = "attic"; }).join()).toMatch(/unknown roomId/);
+    expect(failuresAfter((m) => { m.timeline[0]!.roomId = "elsewhere"; })).toEqual([]);
+  });
+});
+
+describe("buildUserPrompt", () => {
+  it("states the fixed roles and the exact evidence counts", () => {
+    const p = buildUserPrompt(sampleInput(4, 4));
+    expect(p).toContain("The one responsible: Tim");
+    expect(p).toContain("Detective: Erin");
+    expect(p).toContain("drawing-room 2, library 2, kitchen 2, cellar 2");
+    expect(p).toContain("at least one publicEvidence piece must have implicatesMurderer: true");
+    expect(buildUserPrompt(sampleInput(6, 3))).toContain("drawing-room 0, library 1, kitchen 1");
+  });
+});

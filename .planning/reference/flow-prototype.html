@@ -1,0 +1,380 @@
+<title>Dreadful Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+/* Layout: plain prototype bar on top (role switcher + stage), one phone-width app screen below. Single dark look by design. */
+:root{
+  color-scheme:dark;
+  --bg:#1c2330; --bg-2:#151b26; --bg-3:#111520;
+  --line:#2e3d52; --line-strong:#3d5068;
+  --text:#e8ddd0; --text-2:#a3b1bf; --muted:#6f8093;
+  --accent:#a8bfd4; --warm:#c0956a; --danger:#c97070;
+  --display:"Cinzel","Trajan Pro",Georgia,serif;
+  --body:"IM Fell English","Iowan Old Style",Georgia,serif;
+  --util:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg-3);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* prototype bar — deliberately plain so it reads as not part of the app */
+.proto{max-width:420px;margin:0 auto 14px;font-family:var(--util);font-size:12px;color:var(--text-2);display:flex;flex-direction:column;gap:8px}
+.proto-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.proto b{color:var(--text);font-weight:600}
+.proto button{background:transparent;border:1px solid var(--line);border-radius:var(--r);padding:6px 9px;cursor:pointer;color:var(--text-2)}
+.proto button:hover{border-color:var(--line-strong)}
+.proto button[aria-pressed="true"]{background:var(--bg);border-color:var(--accent);color:var(--text)}
+.proto .spacer{flex:1}
+.stage-name{min-width:0}
+
+/* app screen */
+.screen{max-width:420px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:28px 22px 26px;display:flex;flex-direction:column;gap:18px;min-height:560px;animation:in .3s ease-out}
+@keyframes in{from{opacity:.4}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.screen,.glass{animation:none!important}}
+.eyebrow{font-family:var(--display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font-family:var(--display);font-weight:600;font-size:26px;letter-spacing:.04em;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0}
+p{margin:0}
+.sub{font-style:italic;color:var(--text-2)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card.key{border-color:var(--warm)}
+.card.key h2{color:var(--warm)}
+.aloud{font-style:italic;font-size:19px;line-height:1.45}
+ul.plain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.plain li{padding-left:14px;border-left:1px solid var(--line-strong);color:var(--text-2)}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-family:var(--display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+details>*:not(summary){margin-top:10px}
+.btn{font-family:var(--display);font-size:11px;letter-spacing:.15em;text-transform:uppercase;border-radius:var(--r);padding:13px 20px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text-2);text-align:center}
+.btn.primary{background:var(--warm);border-color:var(--warm);color:var(--bg-3);font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.push{margin-top:auto}
+.timer{font-family:var(--display);font-size:40px;letter-spacing:.06em;font-variant-numeric:tabular-nums;line-height:1}
+.timer small{display:block;font-family:var(--body);font-style:italic;font-size:14px;letter-spacing:0;color:var(--muted);margin-top:6px}
+
+/* forms */
+label.field{display:flex;flex-direction:column;gap:6px}
+label.field span,.legend{font-family:var(--display);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+input[type=text],textarea,select{background:var(--bg-3);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;width:100%;font-size:16px}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{flex:1 1 auto;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer;background:var(--bg-2);color:var(--text-2);display:flex;gap:8px;align-items:center;min-width:0}
+.choice input{accent-color:var(--warm);margin:0}
+.choice:has(input:checked){border-color:var(--warm);color:var(--text)}
+.choice:has(input:disabled){opacity:.45;cursor:not-allowed}
+.choices.col{flex-direction:column}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-family:var(--util);font-size:12px;color:var(--muted);line-height:1.4}
+
+/* lobby */
+.qr{width:148px;aspect-ratio:1;max-width:100%;display:grid;grid-template-columns:repeat(21,1fr);background:var(--text);padding:8px;border-radius:var(--r);align-self:center}
+.qr i{background:transparent}.qr i.on{background:var(--bg-3)}
+.code{font-family:var(--display);letter-spacing:.3em;font-size:20px;text-align:center}
+.guests{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-family:var(--display);font-size:10px;letter-spacing:.2em;text-transform:uppercase;background:var(--bg-3);border:1px solid var(--line);border-radius:var(--r);padding:4px 10px;color:var(--text-2)}
+.tag.warm{border-color:var(--warm);color:var(--warm)}
+
+/* loading */
+.wait{align-items:center;justify-content:center;text-align:center;gap:22px}
+.glass{width:44px;height:44px;color:var(--warm);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+
+/* verdict */
+.tally{display:flex;flex-direction:column}
+.tally div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tally div:last-child{border-bottom:0}
+.tally em{color:var(--text-2)}
+.good{color:var(--accent)}.bad{color:var(--danger)}
+
+/* plan of the house */
+.plan{width:100%;height:auto;display:block}
+.plan rect.rm{fill:var(--bg-2);stroke:var(--line-strong);stroke-width:1}
+.plan .seen rect.rm{stroke:var(--accent)}
+.plan .now rect.rm{stroke:var(--warm);stroke-width:1.5;fill:var(--bg-3)}
+.plan .sel rect.rm{stroke-width:2.5}
+.plan text{font-family:var(--display);font-size:9px;letter-spacing:.12em;fill:var(--text-2);text-anchor:middle}
+.plan .now text{fill:var(--warm)}
+.plan text.way{font-family:var(--body);font-style:italic;font-size:9.5px;letter-spacing:0;fill:var(--muted)}
+.plan line{stroke:var(--line-strong);stroke-width:1}
+.plan g[data-room]{cursor:pointer;outline:none}
+.plan g[data-room]:focus-visible rect.rm{stroke:var(--accent);stroke-width:2.5}
+</style>
+
+<div class="proto" aria-label="Prototype controls">
+  <div class="proto-row"><b>Prototype</b><span>— whose phone are you holding?</span></div>
+  <div class="proto-row" id="roles"></div>
+  <div class="proto-row">
+    <span class="stage-name" id="stageName"></span><span class="spacer"></span>
+    <button type="button" data-act="skip" id="skipBtn">Skip ahead</button>
+    <button type="button" data-act="restart">Start over</button>
+  </div>
+</div>
+<main class="screen" id="screen"></main>
+
+<script>
+const STAGES=['setup','lobby','summon','briefs','r1','r2','r3','r4','vote','reveal'];
+const STAGE_LABEL={setup:'Host is setting up',lobby:'Lobby',summon:'Mystery being written',briefs:'Briefs handed out',r1:'Room 1 of 4',r2:'Room 2 of 4',r3:'Room 3 of 4',r4:'Room 4 of 4',vote:'Accusations',reveal:'The truth'};
+const ROOMS=['The drawing room','The library','The kitchen','The cellar'];
+const FULL={Liam:'Liam Thorne',Laura:'Laura Vane',Tim:'Tim Ashby',Erin:'Erin Holt',Emily:'Emily Marsh',Mike:'Mike Calloway'};
+const ALL=Object.keys(FULL);
+const KILLER='Tim';
+
+const GUEST={
+  Liam:{line:"Mr. Crane's business partner of six years.",
+    secret:"You have been quietly arranging to sell your share of the business to a rival.",
+    clues:["At a quarter past nine, in this room, Crane told you someone here owed him more than they could repay by Christmas. He would not say who.",
+      "You were in the library from 9:20 to 9:35 with Emily. Neither of you left.",
+      "Mrs. Pell told you she bolted the garden door at nine. It has not been opened since.",
+      "The decanter on the cellar floor belongs upstairs. It stood on the drawing room sideboard when you arrived."]},
+  Laura:{line:"Mr. Crane's goddaughter, down from the city for the weekend.",
+    secret:"You took Crane's motor car out last week and dented the wing. He had not yet noticed.",
+    clues:["At 9:20 you saw Crane leave this room alone, a ledger under his arm, heading for the kitchen passage.",
+      "This afternoon that ledger lay open on this desk. The page for October had been torn out.",
+      "At about 9:25 you came here for ice. Tim was standing by the servants' stair. He said he was looking for a corkscrew.",
+      "The cellar key hangs on a hook at the top of the servants' stair. When you fetched the ice, the hook was empty."]}
+};
+const MURDER={line:"An old school friend of Crane's, lately short of money.",
+  secret:"You owe Crane four hundred pounds. It is written in his ledger.",
+  method:"At 9:25 you followed Crane down the servants' stair from the kitchen. You argued over the debt and struck him with the decanter you had carried from the drawing room.",
+  cover:"You went to the kitchen for a corkscrew, found none, and came back to the drawing room.",
+  tips:["Agree that Crane seemed troubled tonight. Let someone else notice the missing decanter.",
+    "If the torn page comes up, wonder aloud who else kept accounts with Crane. Liam was his partner.",
+    "Laura saw you by the stair. Do not deny it. The corkscrew is your reason, and you never went down.",
+    "They will ask about the key. You never touched it. Mrs. Pell holds a spare."]};
+const SCRIPT=[
+  {aloud:"At twenty to ten, Mrs. Pell found Mr. Alistair Crane dead on the cellar floor. Nobody has left the house. One of you knows why.",
+   ask:["Who saw Mr. Crane last, and where was he going?","What was he carrying?","Is anything missing from this room?"]},
+  {aloud:"Crane kept his accounts at this desk. He trusted paper more than people.",
+   ask:["Who was in this room between a quarter past nine and the discovery?","What does the ledger tell us?"],
+   event:"A page of the ledger is found half burnt in the grate. One figure survives: four hundred pounds."},
+  {aloud:"There are two ways out of this room. The garden door, and the servants' stair down to the cellar.",
+   ask:["Who came through the kitchen after 9:20?","Was the garden door opened tonight?"],
+   event:"A crash from below. Mrs. Pell has dropped a tray at the foot of the stair. She says the cellar door was already unlocked when she found him."},
+  {aloud:"Here is where he fell. Look at what lies beside him.",
+   ask:["Where does this decanter belong?","Who held the cellar key?","Whose account of the evening has a gap?"]}
+];
+const LINES=["A story takes shape...","Old debts are remembered...","Someone settles on a lie...","The house falls quiet..."];
+
+let S={stage:'setup',role:'host',det:'Erin',votes:{},roomStart:0};
+const hot=window.claude&&window.claude.hot;
+const $=id=>document.getElementById(id);
+const roomIdx=()=>['r1','r2','r3','r4'].indexOf(S.stage);
+const me=()=>({host:'Liam',detective:S.det,guest:'Laura',murderer:KILLER})[S.role];
+let summonT=null,lineT=null;
+
+function go(stage){
+  clearTimeout(summonT);clearInterval(lineT);
+  S.stage=stage;
+  if(roomIdx()>=0)S.roomStart=Date.now();
+  if(stage==='setup'||stage==='lobby')S.votes={};
+  if(stage==='vote'){ // the two guests you cannot view answer on their own
+    ['Erin','Emily','Mike'].filter(n=>n!==S.det).forEach(n=>{S.votes[n]=n==='Mike'?KILLER:'Liam'});
+  }
+  if(stage==='summon'){
+    let i=0;lineT=setInterval(()=>{const el=$('line');if(el)el.textContent=LINES[++i%LINES.length]},1500);
+    summonT=setTimeout(()=>go('briefs'),5200);
+  }
+  render();
+}
+
+function renderBar(){
+  const tabs=[['host','Liam · host'],['detective',S.det+' · detective'],['guest','Laura · guest'],['murderer','Tim · the guilty one']];
+  $('roles').innerHTML=tabs.map(([r,l])=>`<button type="button" data-role="${r}" aria-pressed="${S.role===r}">${l}</button>`).join('');
+  $('stageName').textContent='Stage: '+STAGE_LABEL[S.stage];
+  $('skipBtn').disabled=S.stage==='reveal';
+}
+
+function qr(){ // sample pattern only, not scannable
+  let h='';const f=(x,y)=>{const a=x<7&&y<7,b=x>13&&y<7,c=x<7&&y>13;if(a||b||c){const lx=a||c?x:x-14,ly=a||b?y:y-14;return lx===0||lx===6||ly===0||ly===6||(lx>1&&lx<5&&ly>1&&ly<5)}return((x*7+y*13+x*y)%5<2)};
+  for(let y=0;y<21;y++)for(let x=0;x<21;x++)h+=`<i class="${f(x,y)?'on':''}"></i>`;
+  return `<div class="qr" role="img" aria-label="Sample join code">${h}</div>`;
+}
+const glass=`<svg class="glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></svg>`;
+const rules=`<div class="card"><h2>The rules of the house</h2><ul class="plain"><li>Say only what you remember. Never invent events.</li><li>Your secret is yours to keep or to trade.</li><li>One guest among you may lie. That is their advantage.</li></ul></div>`;
+
+const PLAN=[
+  {n:'Drawing room',x:8,y:8,f:'A sideboard of decanters. A passage leads to the kitchen.'},
+  {n:'Library',x:174,y:8,f:"Mr. Crane's desk and ledger. Off the front hall."},
+  {n:'Kitchen',x:8,y:112,f:"A garden door, bolted at nine. The servants' stair goes down from here."},
+  {n:'Cellar',x:174,y:112,f:"Reached only by the servants' stair. Its key hangs at the top."}];
+function plan(i,bare){
+  return `<div class="stack">${bare?'':'<h2>The house</h2>'}<svg class="plan" viewBox="0 0 320 214" role="group" aria-label="Plan of the house">
+    <line x1="146" y1="47" x2="174" y2="47"/><line x1="77" y1="86" x2="77" y2="112"/><line x1="146" y1="151" x2="174" y2="151"/><line x1="40" y1="190" x2="40" y2="200"/>
+    <text class="way" x="160" y="41">hall</text><text class="way" x="106" y="102">passage</text><text class="way" x="160" y="145">stair</text><text class="way" x="77" y="210">garden door, bolted</text>
+    ${PLAN.map((r,k)=>`<g data-room="${k}" tabindex="0" role="button" aria-label="${r.n}" class="${k<i?'seen':''}${k===i?'now':''}"><rect class="rm" x="${r.x}" y="${r.y}" width="138" height="78" rx="2" ${k===3?'stroke-dasharray="4 3"':''}/><text x="${r.x+69}" y="${r.y+40}">${r.n.toUpperCase()}</text><text class="way" x="${r.x+69}" y="${r.y+56}">${k===i?'you are here':k===3?'below stairs':''}</text></g>`).join('')}
+  </svg><div class="card" id="peek"><p class="sub">Touch a room to recall it.</p></div></div>`;
+}
+function peek(k){
+  const i=roomIdx(),r=PLAN[k];let more='';
+  if(i>=0){
+    if(k>i)more='<p class="sub">You have not been here yet.</p>';
+    else if(S.role==='detective')more=`<p>You read: ${SCRIPT[k].aloud}</p>`;
+    else if(S.role==='murderer')more=`<p>${MURDER.tips[k]}</p>`;
+    else more=`<p>${GUEST[me()].clues[k]}</p>`;
+  }
+  return `<h2>${r.n}</h2><p class="sub">${r.f}</p>${more}`;
+}
+function showRoom(g){
+  document.querySelectorAll('.plan .sel').forEach(x=>x.classList.remove('sel'));
+  g.classList.add('sel');const p=$('peek');if(p)p.innerHTML=peek(+g.dataset.room);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const g=e.target.closest&&e.target.closest('[data-room]');if(g){e.preventDefault();showRoom(g)}
+});
+
+function setup(){
+  if(S.role!=='host')return `<p class="eyebrow">Dreadful</p><h1>No gathering yet</h1><p class="sub">The host is still setting the table. You will be sent a code to scan.</p>`;
+  return `<p class="eyebrow">Dreadful</p><h1>Arrange a gathering</h1><p class="sub">Five minutes of your evening. Then you play like everyone else.</p>
+  <label class="field" for="victim"><span>Who has died</span><input type="text" id="victim" value="Mr. Alistair Crane"></label>
+  <label class="field" for="tie"><span>Who was he to you all</span><input type="text" id="tie" value="A wine merchant who hosted us every winter"></label>
+  <div class="stack"><span class="legend">The mood</span><div class="choices">
+    <label class="choice"><input type="radio" name="tone" id="tone1" checked>Dry and serious</label>
+    <label class="choice"><input type="radio" name="tone" id="tone2">Light comedy</label>
+    <label class="choice"><input type="radio" name="tone" id="tone3">Unsettling</label></div></div>
+  <div class="stack"><span class="legend">Where it happened</span><div class="choices col">
+    <label class="choice"><input type="radio" name="place" id="place1" data-place="manor" checked>An imagined manor. No moving about required.</label>
+    <label class="choice"><input type="radio" name="place" id="place2" data-place="here">This very house. The story uses your real rooms.</label></div>
+    <div class="stack" id="herePanel" hidden>
+      <label class="field" for="layout"><span>Describe the house</span><textarea id="layout" rows="3">Kitchen has a back door to the garden. Stairs from the kitchen go down to the cellar. Library is off the front hall.</textarea></label>
+      <button class="btn" type="button" disabled>Add a floor plan or photographs</button>
+      <p class="note">Uploads arrive with the real build. The rooms and how they connect are read from the picture, and you confirm them.</p>
+    </div></div>
+  <div class="row2">
+    <label class="field" for="rooms"><span>Rooms</span><select id="rooms"><option>3</option><option selected>4</option><option>5</option></select></label>
+    <label class="field" for="mins"><span>Minutes in each</span><select id="mins"><option>8</option><option selected>10</option><option>15</option></select></label></div>
+  <button class="btn primary" type="button" data-act="next">Open the doors</button>
+  <p class="note">This prototype always plays the same story, whatever you enter here.</p>`;
+}
+
+function lobby(){
+  const list=`<div class="guests">${ALL.map(n=>`<span class="tag ${n===S.det?'warm':''}">${n}${n===S.det?' · detective':''}</span>`).join('')}</div>`;
+  if(S.role!=='host')return `<p class="eyebrow">The gathering</p><h1>You are expected, ${me()}</h1>
+    <p class="sub">${S.role==='detective'?'The guests have named you detective. You will lead them from room to room.':'Find a drink. The evening begins when the host is ready.'}</p>
+    <div class="stack"><h2>Six guests have arrived</h2>${list}</div>`;
+  return `<p class="eyebrow">The gathering</p><h1>Guests are arriving</h1><p class="sub">Each guest scans this and gives their own name.</p>
+  ${qr()}<p class="code">CRANE 4127</p>
+  <div class="stack"><h2>Six guests have arrived</h2>${list}</div>
+  <div class="stack"><span class="legend">Who leads as detective tonight</span><div class="choices">
+    ${ALL.map(n=>{const ok=['Erin','Emily','Mike'].includes(n);return `<label class="choice"><input type="radio" name="det" id="det${n}" data-det="${n}" ${n===S.det?'checked':''} ${ok?'':'disabled'}>${n}</label>`}).join('')}</div>
+    <p class="note">The detective is innocent, asks the questions and reads the truth at the end. In the real game anyone can be chosen. This prototype fixes Liam, Laura and Tim so you can view their phones. The code above is a sample and will not scan.</p></div>
+  <button class="btn primary push" type="button" data-act="next">Summon the mystery</button>`;
+}
+
+function briefs(){
+  const n=me();
+  if(S.role==='detective')return `<p class="eyebrow">Your part</p><h1>${FULL[n]}, detective</h1>
+    <p class="sub">You did not do it. You know nothing more than that.</p>
+    <div class="card key"><h2>Your task</h2><p>Lead the guests through four rooms. In each, read your lines aloud, ask your questions, and let them talk. At the end, everyone names a culprit and you read the truth.</p></div>
+    <div class="card"><h2>Read these rules to the room</h2><ul class="plain"><li>Say only what you remember. Never invent events.</li><li>Your secret is yours to keep or to trade.</li><li>One guest among you may lie. That is their advantage.</li></ul></div>
+    <button class="btn primary push" type="button" data-act="next">Begin in the drawing room</button>`;
+  if(S.role==='murderer')return `<p class="eyebrow">Your part</p><h1>${FULL[n]}</h1><p class="sub">${MURDER.line}</p>
+    <div class="card key"><h2>You are the one responsible</h2><p>${MURDER.method}</p></div>
+    <div class="card"><h2>Your account of the evening</h2><p>${MURDER.cover}</p></div>
+    <div class="card"><h2>What they may find</h2><p>${MURDER.secret}</p></div>
+    <div class="card"><h2>How to carry it</h2><ul class="plain"><li>You alone may lie. Lie about little.</li><li>Never invent events for other guests.</li><li>A quiet word of advice will reach you in each room.</li></ul></div>${plan(-1)}`;
+  const g=GUEST[n];
+  return `<p class="eyebrow">Your part</p><h1>${FULL[n]}</h1><p class="sub">${g.line}</p>
+    <div class="card key"><h2>Your secret</h2><p>${g.secret}</p></div>${rules}
+    <p class="sub">${S.role==='host'?'You arranged the evening, but you know no more than anyone. ':''}Your first recollection arrives in the drawing room.</p>${plan(-1)}`;
+}
+
+function room(){
+  const i=roomIdx(),n=me(),head=`<p class="eyebrow">Room ${i+1} of 4</p><h1>${ROOMS[i]}</h1>`;
+  if(S.role==='detective'){
+    const s=SCRIPT[i];
+    return head+`<div class="timer" id="timer">10:00<small>A guide, not a rule. Move when the talk is done.</small></div>
+    <div class="card key"><h2>Read aloud</h2><p class="aloud">${s.aloud}</p></div>
+    <div class="card"><h2>Ask the room</h2><ul class="plain">${s.ask.map(q=>`<li>${q}</li>`).join('')}</ul></div>
+    ${s.event?`<div class="card"><h2>An interruption, for when the talk slows</h2><p class="aloud">${s.event}</p></div>`:''}
+    <details><summary>The house</summary>${plan(i,true)}</details>
+    <button class="btn primary push" type="button" data-act="next">${i<3?'Move the guests to '+ROOMS[i+1].toLowerCase():'Call for accusations'}</button>`;
+  }
+  if(S.role==='murderer'){
+    return head+`<div class="card key"><h2>A quiet word</h2><p>${MURDER.tips[i]}</p></div>
+    <p class="sub">Read it once. Then put your phone away.</p>${plan(i)}
+    <details><summary>Your account of the evening</summary><p>${MURDER.cover}</p></details>`;
+  }
+  const g=GUEST[n];
+  return head+`<div class="card key"><h2>You remember</h2><p>${g.clues[i]}</p></div>
+    <p class="sub">Read it once. Then put your phone away and talk.</p>
+    ${plan(i)}
+    <details><summary>Your secret</summary><p>${g.secret}</p></details>`;
+}
+
+function vote(){
+  const n=me(),sealed=Object.keys(S.votes).length;
+  const mine=S.votes[n];
+  const det=S.role==='detective';
+  const tail=det?`<p class="sub">${sealed} of 6 answers sealed. Any guest who has not answered is counted as fooled.</p>
+    <button class="btn primary push" type="button" data-act="next" ${mine?'':'disabled'}>Read the truth</button>`:'';
+  if(mine)return `<p class="eyebrow">Accusations</p><h1>Your answer is sealed</h1><p class="sub">You named ${FULL[mine]}. ${det?'':'Eyes on the detective.'}</p>${tail}`;
+  const opts=ALL.filter(x=>x!==n&&x!==S.det);
+  return `<p class="eyebrow">Accusations</p><h1>Name the one responsible</h1>
+    <p class="sub">${S.role==='murderer'?'Name anyone but yourself. Your answer is not counted.':'One answer. It cannot be changed.'}</p>
+    <div class="choices col">${opts.map(o=>`<label class="choice"><input type="radio" name="suspect" id="s${o}" value="${o}">${FULL[o]}</label>`).join('')}</div>
+    <button class="btn primary" type="button" data-act="lock">Seal my answer</button>${tail}`;
+}
+
+function reveal(){
+  const jury=ALL.filter(x=>x!==KILLER),right=jury.filter(x=>S.votes[x]===KILLER),caught=right.length>=3,n=me();
+  const verdict=caught?`${right.length} of 5 named him. Tim Ashby is caught.`:`Only ${right.length} of 5 named him. Tim Ashby walks free.`;
+  if(S.role==='detective')return `<p class="eyebrow">The truth</p><h1>Read this to the room</h1>
+    <div class="card key"><h2>Read aloud</h2><p class="aloud">It was Tim Ashby. He owed Mr. Crane four hundred pounds and could not pay. At 9:25 he took the decanter from the drawing room, followed Crane down the servants' stair, and struck him in the cellar.</p></div>
+    <div class="card"><h2>How the pieces fit</h2><ul class="plain"><li>Laura saw Tim by the servants' stair at 9:25, and the key hook empty.</li><li>The torn October page recorded his debt. The burnt scrap showed the sum.</li><li>The garden door was bolted, so nobody came in from outside.</li><li>Mike heard raised voices below the kitchen at half past nine.</li><li>Liam and Emily were together in the library the whole time.</li></ul></div>
+    <div class="card"><h2>Who saw through it</h2><div class="tally">${jury.map(x=>`<div><span>${FULL[x]}</span>${S.votes[x]===KILLER?'<em class="good">named him</em>':`<em class="bad">${S.votes[x]?'named '+S.votes[x]:'no answer'}</em>`}</div>`).join('')}</div></div>
+    <p class="aloud">${verdict}</p>`;
+  if(S.role==='murderer')return `<p class="eyebrow">The truth</p><h1>${caught?'You are found out':'You walk free'}</h1><p class="sub">${verdict}</p>`;
+  const ok=S.votes[n]===KILLER;
+  return `<p class="eyebrow">The truth</p><h1>It was Tim Ashby</h1>
+    <p class="sub">${S.votes[n]?`You named ${FULL[S.votes[n]]}. `:'You gave no answer. '}${ok?'You saw through it.':'You were fooled.'}</p>
+    <div class="card"><h2>The verdict</h2><p>${verdict}</p></div><p class="sub">The detective has the full account.</p>`;
+}
+
+function render(){
+  renderBar();
+  const el=$('screen');el.className='screen';
+  let h;
+  switch(S.stage){
+    case 'setup':h=setup();break;
+    case 'lobby':h=lobby();break;
+    case 'summon':el.className='screen wait';h=`${glass}<p class="aloud" id="line">${LINES[0]}</p><p class="sub">${S.role==='host'?'Nothing of the story will be shown to you here.':'Keep your phone close.'}</p>`;break;
+    case 'briefs':h=briefs();break;
+    case 'vote':h=vote();break;
+    case 'reveal':h=reveal();break;
+    default:h=room();
+  }
+  el.style.animation='none';el.offsetHeight;el.style.animation='';
+  el.innerHTML=h;tick();
+}
+function tick(){
+  const t=$('timer');if(!t||!t.firstChild)return;
+  const left=Math.max(0,600-Math.floor((Date.now()-S.roomStart)/1000));
+  t.firstChild.nodeValue=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+}
+setInterval(tick,1000);
+
+document.addEventListener('click',e=>{
+  const rm=e.target.closest('[data-room]');if(rm){showRoom(rm);return}
+  const r=e.target.closest('[data-role]');if(r){S.role=r.dataset.role;render();return}
+  const a=e.target.closest('[data-act]');if(!a||a.disabled)return;
+  const act=a.dataset.act,i=STAGES.indexOf(S.stage);
+  if(act==='restart')go('setup');
+  else if(act==='next'||act==='skip'){if(i<STAGES.length-1)go(STAGES[i+1])}
+  else if(act==='lock'){const c=document.querySelector('input[name=suspect]:checked');if(c){S.votes[me()]=c.value;render()}}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.det){S.det=t.dataset.det;render()}
+  if(t.dataset.place){const p=$('herePanel');if(p)p.hidden=t.dataset.place!=='here'}
+});
+
+function start(d){if(d&&d.S)S=Object.assign(S,d.S);if(S.stage==='summon')S.stage='briefs';render()}
+if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+</script>
