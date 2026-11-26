@@ -303,6 +303,10 @@ Do these in order. Stop after each and report.
 
 Payments, accounts, SMS, email, floor plan and photo upload, character portraits, pre-game character chat, late joiners, replays that remember past games, a second-model check that tries to solve the mystery from the clues alone. The last is the first thing to add if sample mysteries turn out too easy or unsolvable.
 
+### Ideas for after v1
+
+- Moving between rooms: when the evening moves on, every phone shows the plan of the house for two or three seconds, with footprints walking from the old room to the new one along the real route (through the connections, such as the back passage or the servants' stair). It doubles as a cue that everyone should look up. In real-house mode it runs on the plan built from the host's photos or floor plan. (Liam, 25 November.)
+
 ## 11. Known weak points
 
 The three weak points in the first draft of this spec are now handled: small groups get public evidence (4.3), leaving and returning is covered in "Staying in the game" (section 5), and spend is capped (4.4). What remains:
