@@ -167,6 +167,15 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     f.push("With 4 guests, at least one publicEvidence piece must have implicatesMurderer: true.");
   }
 
+  // 5b. No early giveaway: at most one piece in the first room points at the murderer
+  const firstRoom = roomIds[0];
+  const earlyPointers =
+    m.characters.flatMap((c) => c.clues).filter((x) => x.roomId === firstRoom && x.implicatesMurderer).length +
+    (m.detective.rooms[0]?.publicEvidence.filter((p) => p.implicatesMurderer).length ?? 0);
+  if (earlyPointers > 1) {
+    f.push(`In the first room ${earlyPointers} pieces of evidence point at the one responsible; at most 1 may. Move the rest to later rooms or make them point elsewhere.`);
+  }
+
   // 6. Physical evidence
   if (physical < 1) f.push("At least one clue must be physical evidence (physical: true).");
 

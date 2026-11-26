@@ -35,8 +35,8 @@ export function validMystery(input: GenerationInput): Mystery {
         roomId: r.id,
         text: `At nine you saw something in the ${r.name.toLowerCase()}.`,
         timelineRef: entry(r.id, [g, input.murderer]),
-        implicatesMurderer: i === 0,
-        physical: i === 1,
+        implicatesMurderer: i === 1,
+        physical: i === 2,
       })),
     ]),
   );
@@ -83,7 +83,7 @@ export function validMystery(input: GenerationInput): Mystery {
         publicEvidence: Array.from({ length: publicEvidenceCount(input.guests.length, i) }, () => ({
           text: "Mrs. Pell says the door was bolted.",
           timelineRef: publicRef,
-          implicatesMurderer: true,
+          implicatesMurderer: i > 0,
         })),
       })),
     },

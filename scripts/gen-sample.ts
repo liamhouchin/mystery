@@ -5,7 +5,8 @@
  *
  * Options: --guests (one count or a comma list), --rooms 3-5, --count per guest
  * count, --mood dry_serious|light_comedy|unsettling (default: rotate),
- * --concurrency (default 2), --model (default MYSTERY_MODEL or the engine default).
+ * --concurrency (default 2), --model (default MYSTERY_MODEL or the engine default),
+ * --effort low|medium|high (default MYSTERY_EFFORT or low).
  *
  * Reads ANTHROPIC_API_KEY and MYSTERY_MODEL from the environment or .env.local.
  * Set PRICE_INPUT_PER_MTOK and PRICE_OUTPUT_PER_MTOK (US dollars) to see cost.
@@ -13,7 +14,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  effortLevel,
   generateMystery,
+  type Effort,
   manorRooms,
   modelName,
   MOODS,
@@ -34,6 +37,7 @@ const count = Number(args.count ?? 1);
 const concurrency = Number(args.concurrency ?? 2);
 const model = String(args.model ?? modelName());
 const fixedMood = args.mood as Mood | undefined;
+const effort = (args.effort as Effort | undefined) ?? effortLevel();
 
 const NAMES = ["Laura", "Tim", "Erin", "Liam", "Emily", "Mike", "Priya", "Sam"];
 const VICTIMS = [
@@ -81,11 +85,11 @@ type Done = Job & { result?: GenerationResult; error?: string; file: string };
 const done: Done[] = [];
 
 async function main() {
-  console.log(`Writing ${jobs.length} mysteries with ${model} into ${dir}/`);
+  console.log(`Writing ${jobs.length} mysteries with ${model} at ${effort} effort into ${dir}/`);
   await runPool(jobs, concurrency, async (job) => {
     const file = join(dir, `${String(job.n).padStart(2, "0")}-g${job.guests}-r${roomCount}.md`);
     try {
-      const result = await generateMystery(job.input, { model });
+      const result = await generateMystery(job.input, { model, effort });
       writeFileSync(file, render(job, result));
       done.push({ ...job, result, file });
       const tag = result.ok ? "ok" : "FAILED";
@@ -114,7 +118,7 @@ function render(job: Job, r: GenerationResult): string {
   const { input } = job;
   const lines: string[] = [];
   const stats = [
-    `- Model: ${r.model}`,
+    `- Model: ${r.model}, ${effort} effort`,
     `- Attempts: ${r.attempts.length}${r.ok ? "" : " (all failed)"}`,
     `- Tokens: ${fmtTokens(r.usage)}${costText(r.usage)}`,
     `- Time: ${(r.attempts.reduce((a, x) => a + x.ms, 0) / 1000).toFixed(0)}s`,
@@ -181,7 +185,7 @@ function render(job: Job, r: GenerationResult): string {
 }
 
 function summarise(rows: Done[]): string {
-  const out = [`# Sample run ${stamp}`, "", `Model: ${model}. Rooms: ${roomCount}.`, ""];
+  const out = [`# Sample run ${stamp}`, "", `Model: ${model}, ${effort} effort. Rooms: ${roomCount}.`, ""];
   out.push("| Guests | Passed | Avg attempts | Avg input tokens | Avg output tokens | Avg time | Avg cost |", "|---|---|---|---|---|---|---|");
   for (const g of guestCounts) {
     const rs = rows.filter((r) => r.guests === g);

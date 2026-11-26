@@ -118,6 +118,11 @@ describe("validateMystery", () => {
       .toMatch(/With 4 guests/);
   });
 
+  it("5b: no more than one piece in the first room points at the murderer", () => {
+    expect(failuresAfter((m) => { guest(m, "Liam").clues[0]!.implicatesMurderer = true; guest(m, "Laura").clues[0]!.implicatesMurderer = true; }).join()).toMatch(/first room 2 pieces/);
+    expect(failuresAfter((m) => { m.detective.rooms[0]!.publicEvidence.forEach((p) => { p.implicatesMurderer = false; }); m.detective.rooms[1]!.publicEvidence[0]!.implicatesMurderer = true; }, 4)).toEqual([]);
+  });
+
   it("6: at least one physical clue", () => {
     expect(failuresAfter((m) => m.characters.forEach((c) => c.clues.forEach((x) => { x.physical = false; }))).join()).toMatch(/physical/);
   });

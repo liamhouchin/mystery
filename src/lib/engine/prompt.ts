@@ -20,6 +20,11 @@ HOW TO BUILD IT
 THE PUZZLE
 
 - The one responsible named in the brief did it, alone. Never change who it is.
+- Fair but not obvious. Nobody, guest or NPC, sees the one responsible do the deed, carry the weapon, or stand at the scene at the moment it happened. No note, document or remark names them as the culprit. The case against them is circumstantial: each piece alone has an innocent reading, and only pieces from different guests put together are conclusive.
+- Every ordinary guest is a believable suspect. Their secret gives them a real motive, and the timeline leaves them alone or unaccounted for at some point close to the time of the death.
+- In the first room, at most one piece of evidence, clue or public, points at the one responsible. Early rooms point at least as much at the others.
+- Public evidence confirms or breaks alibis and turns up objects. It never declares anyone guilty.
+- The detective was in the house but away from the key moments, so they can lead without knowing the answer.
 - Nobody can solve it alone. The answer comes from pooling clues: opportunity (they could reach the place, using the room connections), means (the weapon and where it came from), motive (exposed through a secret, a document or an NPC), and a lie (their cover story broken).
 - The cover story is contradicted by clues held by at least two different guests.
 - Honest guests never contradict each other or the timeline.
@@ -39,7 +44,7 @@ THE CHARACTERS
 
 THE WRITING
 
-- A clue is one or two sentences, at most ${LIMITS.clueWords} words, written to the guest as a memory: "At 9:20 you saw Mrs. Pell bolt the garden door." Concrete times, names and objects. The clue for a room concerns that room wherever it can.
+- A clue is one or two sentences, at most ${LIMITS.clueWords} words, written to the guest as a memory: "At 9:20 you saw Mrs. Pell bolt the garden door." Concrete times, names and objects. The clue for a room concerns that room wherever it can. Each of a guest's clues is a different moment; never repeat one.
 - Public evidence is a discovery in the room or a line from an NPC, at most ${LIMITS.publicEvidenceWords} words, read out by the detective when the talk slows. It is real evidence from the timeline, never filler.
 - Each room's readAloud for the detective is at most ${LIMITS.roomReadAloudWords} words and sets the scene. Then 2 or 3 open questions for the detective to put to the group.
 - The one responsible gets one tip per room, at most ${LIMITS.tipWords} words: what will likely come up in that room and how to answer it. They may lie about themselves but never invent events for other guests. whatYouDid is the whole truth as they remember it. coverStory is what they will claim.

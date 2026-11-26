@@ -7,7 +7,16 @@ import { validateMystery } from "./validate";
 
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 export const MAX_ATTEMPTS = 3;
-const MAX_TOKENS = 20000; // the largest a non-streaming request may ask for
+/** Streaming lets a call run long, so thinking can never crowd out the mystery itself. */
+const MAX_TOKENS = 32000;
+
+export type Effort = "low" | "medium" | "high";
+/**
+ * How hard the model thinks before writing. At its own default, Sonnet 5.5
+ * thought past 20,000 tokens and never wrote the mystery. "low" passed every
+ * check in testing at about a fifth of the cost.
+ */
+export const DEFAULT_EFFORT: Effort = "low";
 
 export type Usage = {
   inputTokens: number;
@@ -38,6 +47,11 @@ export function modelName(): string {
   return process.env.MYSTERY_MODEL?.trim() || DEFAULT_MODEL;
 }
 
+export function effortLevel(): Effort {
+  const e = process.env.MYSTERY_EFFORT?.trim();
+  return e === "low" || e === "medium" || e === "high" ? e : DEFAULT_EFFORT;
+}
+
 /**
  * Writes and checks a mystery. One call, then up to two corrections: each
  * correction sends the model its previous mystery and the list of failed
@@ -48,11 +62,12 @@ export function modelName(): string {
  */
 export async function generateMystery(
   rawInput: GenerationInput,
-  opts: { client?: Anthropic; model?: string; maxAttempts?: number } = {},
+  opts: { client?: Anthropic; model?: string; effort?: Effort; maxAttempts?: number } = {},
 ): Promise<GenerationResult> {
   const input = GenerationInputSchema.parse(rawInput);
   const client = opts.client ?? new Anthropic({ maxRetries: 4 });
   const model = opts.model ?? modelName();
+  const effort = opts.effort ?? effortLevel();
   const maxAttempts = opts.maxAttempts ?? MAX_ATTEMPTS;
 
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: buildUserPrompt(input) }];
@@ -61,13 +76,15 @@ export async function generateMystery(
 
   for (let n = 1; n <= maxAttempts; n++) {
     const started = Date.now();
-    const res = await client.messages.create({
-      model,
-      max_tokens: MAX_TOKENS,
-      system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-      output_config: { format: zodOutputFormat(MysterySchema) },
-      messages,
-    });
+    const res = await client.messages
+      .stream({
+        model,
+        max_tokens: MAX_TOKENS,
+        system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+        output_config: { format: zodOutputFormat(MysterySchema), effort },
+        messages,
+      })
+      .finalMessage();
 
     const u: Usage = {
       inputTokens: res.usage.input_tokens,
