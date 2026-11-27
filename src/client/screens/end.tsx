@@ -86,18 +86,24 @@ export function RevealScreen({ v }: GuestScreenProps) {
 
   if (v.role.kind === "detective") {
     return (
-      <Board blood={4}>
+      <Board
+        blood={4}
+        aside={
+          <>
+            <Paper label="HOW THE PIECES FIT" tilt={1} light>
+              <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[16px] leading-normal">
+                {r.howItFits.map((x) => (
+                  <li key={x} className="border-l-2 border-ink-soft pl-3">{x}</li>
+                ))}
+              </ul>
+            </Paper>
+          </>
+        }
+      >
         {top}
         <Title>Read this to the room</Title>
         <Paper label="READ ALOUD" stamp="CASE CLOSED">
           <Clue>{r.readAloud}</Clue>
-        </Paper>
-        <Paper label="HOW THE PIECES FIT" tilt={1} light>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[16px] leading-normal">
-            {r.howItFits.map((x) => (
-              <li key={x} className="border-l-2 border-ink-soft pl-3">{x}</li>
-            ))}
-          </ul>
         </Paper>
         <Paper label="WHO SAW THROUGH IT" tilt={-0.8}>
           <ul className="m-0 flex list-none flex-col p-0 text-[16px]">

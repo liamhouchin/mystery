@@ -18,7 +18,7 @@ export function JoinCode({ code }: { code: string }) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="qr w-[200px] max-w-full bg-paper p-2 shadow-card" role="img" aria-label={`Code to join this gathering: ${code}`}>
+      <div className="qr w-[200px] max-w-full lg:w-[300px] bg-paper p-2 shadow-card" role="img" aria-label={`Code to join this gathering: ${code}`}>
         {/* The SVG comes from the qrcode library, not from user input. */}
         {svg ? <div dangerouslySetInnerHTML={{ __html: svg }} /> : <div className="aspect-square" />}
       </div>

@@ -24,10 +24,12 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
   }
 
   return (
-    <Board>
+    <Board aside={<div className="hidden lg:block"><JoinCode code={v.code} /></div>}>
       <TopBar left="THE GATHERING" />
-      <Title sub="Each guest scans this and gives their own first name.">Guests are arriving</Title>
-      <JoinCode code={v.code} />
+      <Title sub="Each guest scans the code and gives their own first name.">Guests are arriving</Title>
+      <div className="lg:hidden">
+        <JoinCode code={v.code} />
+      </div>
       <GuestList names={names} detective={detective?.name} />
 
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">

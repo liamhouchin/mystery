@@ -56,7 +56,7 @@ export function BriefScreen(p: GuestScreenProps) {
 
   if (v.role.kind === "detective") {
     return (
-      <Board>
+      <Board aside={<><HousePlan rooms={v.rooms} current={-1} notes={{}} /><LetBackIn v={v} /></>}>
         {top}
         <Title sub="You did not do it. You know nothing more than that.">{fullName(v)}, detective</Title>
         <Paper label="YOUR TASK" stamp="DETECTIVE">
@@ -71,14 +71,20 @@ export function BriefScreen(p: GuestScreenProps) {
         <Button primary disabled={busy} onClick={() => act("/advance", { from: { stage: v.stage, roomIndex: v.roomIndex } })}>
           Begin in the {first}
         </Button>
-        <LetBackIn v={v} />
       </Board>
     );
   }
 
+  const briefAside = (
+    <>
+      <HousePlan rooms={v.rooms} current={-1} notes={{}} />
+      <HostFallback {...p} label={`Begin in the ${first}`} />
+    </>
+  );
+
   if (v.role.kind === "murderer") {
     return (
-      <Board>
+      <Board aside={briefAside}>
         {top}
         <Title sub={v.role.roleLine}>{fullName(v)}</Title>
         <Paper label="YOU ARE THE ONE RESPONSIBLE" stamp="CONFIDENTIAL">
@@ -97,15 +103,13 @@ export function BriefScreen(p: GuestScreenProps) {
             <li className="border-l-2 border-ink-soft pl-3">A quiet word of advice will reach you in each room.</li>
           </ul>
         </Paper>
-        <HousePlan rooms={v.rooms} current={-1} notes={{}} />
-        <HostFallback {...p} label={`Begin in the ${first}`} />
       </Board>
     );
   }
 
   if (v.role.kind === "guest") {
     return (
-      <Board>
+      <Board aside={briefAside}>
         {top}
         <Title sub={v.role.roleLine}>{fullName(v)}</Title>
         <Paper label="YOUR SECRET" stamp="PRIVATE">
@@ -116,8 +120,6 @@ export function BriefScreen(p: GuestScreenProps) {
           {v.you.isHost ? "You arranged the evening, but you know no more than anyone. " : ""}
           Your first recollection arrives in the {first}.
         </Hint>
-        <HousePlan rooms={v.rooms} current={-1} notes={{}} />
-        <HostFallback {...p} label={`Begin in the ${first}`} />
       </Board>
     );
   }
@@ -181,7 +183,7 @@ export function RoomScreen(p: GuestScreenProps) {
   if (v.role.kind === "detective") {
     const r = v.role.room;
     return (
-      <Board blood={blood}>
+      <Board blood={blood} aside={<><HousePlan rooms={v.rooms} current={i} notes={{}} /><LetBackIn v={v} /></>}>
         {header}
         {left !== null ? (
           <div className="flex items-baseline justify-between gap-3">
@@ -213,10 +215,6 @@ export function RoomScreen(p: GuestScreenProps) {
         ) : null}
         <Problem>{actionError}</Problem>
         <Button primary disabled={busy} onClick={() => act("/advance", { from: { stage: v.stage, roomIndex: v.roomIndex } })}>{moveLabel}</Button>
-        <Toggle label="THE HOUSE">
-          <HousePlan rooms={v.rooms} current={i} notes={{}} />
-        </Toggle>
-        <LetBackIn v={v} />
       </Board>
     );
   }
@@ -225,21 +223,21 @@ export function RoomScreen(p: GuestScreenProps) {
     const tip = v.role.tips[i];
     const notes = Object.fromEntries(v.role.tips.map((t) => [t.roomId, t.text]));
     return (
-      <Board blood={blood}>
+      <Board
+        blood={blood}
+        aside={<><HousePlan rooms={v.rooms} current={i} notes={notes} noteLabel="Your advice" /><HostFallback {...p} label={moveLabel} /><LetBackIn v={v} /></>}
+      >
         {header}
         <Paper label="A QUIET WORD" stamp="FOR YOU ALONE">
           <Clue>{tip?.text}</Clue>
           <Note>Read it once. Then put your phone away.</Note>
         </Paper>
-        <HousePlan rooms={v.rooms} current={i} notes={notes} noteLabel="Your advice" />
         <Toggle label="YOUR ACCOUNT OF THE EVENING">
           <Hint>{v.role.coverStory}</Hint>
         </Toggle>
         <Toggle label="WHAT YOU DID">
           <Hint>{v.role.whatYouDid}</Hint>
         </Toggle>
-        <HostFallback {...p} label={moveLabel} />
-        <LetBackIn v={v} />
       </Board>
     );
   }
@@ -248,18 +246,18 @@ export function RoomScreen(p: GuestScreenProps) {
     const clue = v.role.clues[i];
     const notes = Object.fromEntries(v.role.clues.map((c) => [c.roomId, c.text]));
     return (
-      <Board blood={blood}>
+      <Board
+        blood={blood}
+        aside={<><HousePlan rooms={v.rooms} current={i} notes={notes} /><HostFallback {...p} label={moveLabel} /><LetBackIn v={v} /></>}
+      >
         {header}
         <Paper label="YOU REMEMBER" stamp="WITNESS STATEMENT">
           <Clue>{clue?.text}</Clue>
           <Note>Statement {i + 1} of {v.rooms.length}. Read it once, then put your phone away and talk.</Note>
         </Paper>
-        <HousePlan rooms={v.rooms} current={i} notes={notes} />
         <Toggle label="YOUR SECRET">
           <Hint>{v.role.secret}</Hint>
         </Toggle>
-        <HostFallback {...p} label={moveLabel} />
-        <LetBackIn v={v} />
       </Board>
     );
   }

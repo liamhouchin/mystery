@@ -4,18 +4,48 @@ import { useEffect, useState, type ReactNode } from "react";
 
 /** Shared pieces of the case-file look. */
 
-export function Board({ children, blood = 0 }: { children: ReactNode; blood?: number }) {
+/**
+ * The page. On a phone it is one column. On a wide screen the optional aside
+ * (the plan of the house, the join code, extra controls) moves to a second
+ * column beside the main content and stays in view while it scrolls.
+ */
+export function Board({
+  children,
+  blood = 0,
+  aside,
+}: {
+  children: ReactNode;
+  blood?: number;
+  aside?: ReactNode;
+}) {
+  const gutter = {
+    paddingLeft: "max(20px, env(safe-area-inset-left, 0px))",
+    paddingRight: "max(20px, env(safe-area-inset-right, 0px))",
+  };
+  if (!aside) {
+    return (
+      <div className="relative min-h-screen overflow-x-hidden">
+        <Blood level={blood} />
+        <main
+          className="relative z-10 mx-auto flex min-h-screen w-full max-w-[440px] flex-col gap-5 pb-10 pt-6 md:max-w-[600px] md:pt-12"
+          style={gutter}
+        >
+          {children}
+        </main>
+      </div>
+    );
+  }
   return (
     <div className="relative min-h-screen overflow-x-hidden">
       <Blood level={blood} />
       <main
-        className="relative z-10 mx-auto flex min-h-screen w-full max-w-[440px] flex-col gap-5 pb-10 pt-6"
-        style={{
-          paddingLeft: "max(20px, env(safe-area-inset-left, 0px))",
-          paddingRight: "max(20px, env(safe-area-inset-right, 0px))",
-        }}
+        className="relative z-10 mx-auto flex min-h-screen w-full max-w-[440px] flex-col gap-5 pb-10 pt-6 md:max-w-[600px] md:pt-12 lg:grid lg:max-w-[1040px] lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-x-14"
+        style={gutter}
       >
-        {children}
+        <div className="flex min-w-0 flex-col gap-5">{children}</div>
+        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-10">
+          {aside}
+        </aside>
       </main>
     </div>
   );
@@ -24,11 +54,11 @@ export function Board({ children, blood = 0 }: { children: ReactNode; blood?: nu
 export function Title({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h1 className="m-0 text-[34px] font-normal leading-tight [text-wrap:balance]">{children}</h1>
+      <h1 className="m-0 text-[34px] font-normal leading-tight [text-wrap:balance] lg:text-[46px]">{children}</h1>
       <svg width="210" height="8" viewBox="0 0 210 8" fill="none" aria-hidden="true">
         <path d="M2 5c30-4 52 2 84-1s70-3 122 1" stroke="#ece8df" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
       </svg>
-      {sub ? <p className="m-0 mt-1 text-[15px] leading-relaxed text-chalk-dim">{sub}</p> : null}
+      {sub ? <p className="m-0 mt-1 text-[15px] leading-relaxed text-chalk-dim lg:text-[17px]">{sub}</p> : null}
     </div>
   );
 }
@@ -84,7 +114,7 @@ export function Paper({
 }
 
 export const Clue = ({ children }: { children: ReactNode }) => (
-  <p className="m-0 text-[19px] leading-normal">{children}</p>
+  <p className="m-0 text-[19px] leading-normal lg:text-[22px]">{children}</p>
 );
 
 export const Note = ({ children }: { children: ReactNode }) => (
@@ -263,7 +293,7 @@ export function Turning({ lines, every = 2600 }: { lines: string[]; every?: numb
 export function Blood({ level }: { level: number }) {
   if (level <= 0) return null;
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 mx-auto max-w-[480px]">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 mx-auto max-w-[480px] md:max-w-[680px] lg:max-w-[1120px]">
       {level >= 1 ? (
         <svg viewBox="0 0 110 90" className="absolute right-0 top-[38%] h-[90px] w-[110px]">
           <g fill="#a01c1c">
