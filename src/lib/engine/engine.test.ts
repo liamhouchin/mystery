@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { publicEvidenceCount } from "./evidence";
 import { sampleInput, validMystery } from "./fixture";
 import { GenerationInputSchema, pickMurderer } from "./input";
-import { manorRooms } from "./manor";
+import { manorRooms, presetRooms, PRESETS } from "./settings";
+import { repairMystery } from "./repair";
+import { fallbackRooms, roomsProblem } from "./rooms";
 import { buildUserPrompt } from "./prompt";
 import type { Mystery } from "./schema";
 import { validateMystery } from "./validate";
@@ -118,16 +120,16 @@ describe("validateMystery", () => {
       .toMatch(/With 4 guests/);
   });
 
-  it("5b: before the last two rooms, at most one piece per room points at the murderer", () => {
+  it("5b: early rooms point at the culprit sparingly", () => {
     expect(failuresAfter((m) => { guest(m, "Liam").clues[0]!.implicatesMurderer = true; guest(m, "Laura").clues[0]!.implicatesMurderer = true; }).join()).toMatch(/room 1 \(drawing-room\) 2 pieces/);
-    expect(failuresAfter((m) => { guest(m, "Liam").clues[1]!.implicatesMurderer = true; guest(m, "Laura").clues[1]!.implicatesMurderer = true; }).join()).toMatch(/room 2 \(library\) /);
-    expect(failuresAfter((m) => { guest(m, "Liam").clues[2]!.implicatesMurderer = true; guest(m, "Laura").clues[2]!.implicatesMurderer = true; })).toEqual([]);
-    expect(failuresAfter((m) => { m.detective.rooms[0]!.publicEvidence.forEach((p) => { p.implicatesMurderer = false; }); m.detective.rooms[1]!.publicEvidence[0]!.implicatesMurderer = true; }, 4)).toEqual([]);
+    expect(failuresAfter((m) => { guest(m, "Liam").clues[1]!.implicatesMurderer = true; guest(m, "Laura").clues[1]!.implicatesMurderer = true; })).toEqual([]);
+    expect(failuresAfter((m) => { ["Liam", "Laura", "Emily"].forEach((n) => { guest(m, n).clues[1]!.implicatesMurderer = true; }); }).join()).toMatch(/room 2 \(library\) /);
   });
 
-  it("5c: two guests never remember the same moment in one room", () => {
-    expect(failuresAfter((m) => { guest(m, "Liam").clues[0]!.timelineRef = guest(m, "Laura").clues[0]!.timelineRef; m.timeline.find((t) => t.id === guest(m, "Laura").clues[0]!.timelineRef)!.present.push("Liam"); }).join())
-      .toMatch(/more than one guest's clue comes from timeline entry/);
+  it("5c: two guests never remember a room in nearly the same words", () => {
+    expect(failuresAfter((m) => { guest(m, "Liam").clues[0]!.text = "At nine you saw Tim by the stair with the key."; guest(m, "Laura").clues[0]!.text = "At nine you saw Tim by the stair with a key."; }).join())
+      .toMatch(/nearly the same thing/);
+    expect(failuresAfter((m) => { guest(m, "Liam").clues[0]!.text = "At nine you saw Tim by the stair."; guest(m, "Laura").clues[0]!.text = "You heard the decanter smash in the hall."; })).toEqual([]);
   });
 
   it("6: at least one physical clue", () => {
@@ -136,9 +138,18 @@ describe("validateMystery", () => {
 
   it("7: word limits", () => {
     const long = (n: number) => Array.from({ length: n }, () => "word").join(" ");
-    expect(failuresAfter((m) => { guest(m, "Laura").clues[0]!.text = long(41); }).join()).toMatch(/41 words/);
-    expect(failuresAfter((m) => { guest(m, "Laura").clues[0]!.text = long(40); })).toEqual([]);
-    expect(failuresAfter((m) => { m.solution.readAloud = long(81); }).join()).toMatch(/solution.readAloud/);
+    // A quarter of slack: 50 words passes a 40-word limit, 51 fails.
+    expect(failuresAfter((m) => { guest(m, "Laura").clues[0]!.text = long(51); }).join()).toMatch(/51 words/);
+    expect(failuresAfter((m) => { guest(m, "Laura").clues[0]!.text = long(50); })).toEqual([]);
+    expect(failuresAfter((m) => { m.solution.readAloud = long(101); }).join()).toMatch(/solution.readAloud/);
+  });
+
+  it("character depth: talk points, a question for another guest, an evening", () => {
+    expect(failuresAfter((m) => { guest(m, "Laura").talkAbout = ["Only one."]; }).join()).toMatch(/2 or 3 talkAbout/);
+    expect(failuresAfter((m) => { guest(m, "Laura").ask = { guest: "Laura", question: "Why?" }; }).join()).toMatch(/another guest/);
+    expect(failuresAfter((m) => { guest(m, "Laura").evening = ""; }).join()).toMatch(/needs an evening/);
+    expect(failuresAfter((m) => { guest(m, "Tim").ask = { guest: "", question: "" }; }).join()).toMatch(/needs an ask/);
+    expect(failuresAfter((m) => { guest(m, "Erin").talkAbout = ["x"]; }).join()).toMatch(/talkAbout \[\]/);
   });
 
   it("8: banned words", () => {
@@ -162,5 +173,30 @@ describe("buildUserPrompt", () => {
     expect(p).toContain("drawing-room 2, library 2, kitchen 2, cellar 2");
     expect(p).toContain("at least one publicEvidence piece must have implicatesMurderer: true");
     expect(buildUserPrompt(sampleInput(6, 3))).toContain("drawing-room 0, library 1, kitchen 1");
+  });
+});
+
+describe("repairMystery", () => {
+  it("fixes small faults without a second call", () => {
+    const input = sampleInput(6, 4);
+    const m = clone(validMystery(input));
+    const ref = guest(m, "Laura").clues[0]!.timelineRef;
+    m.timeline.find((t) => t.id === ref)!.present = ["Tim"]; // Laura left off
+    m.detective.rooms[0]!.questions.push("Three?", "Four?");
+    m.detective.rooms[1]!.publicEvidence.push({ ...m.detective.rooms[1]!.publicEvidence[0]! });
+    guest(m, "Laura").clues[1]!.text = "You saw the killer leave.";
+    guest(m, "Liam").guest = "liam";
+    guest(m, "Erin").talkAbout = ["Something"];
+    expect(validateMystery(repairMystery(m, input), input)).toEqual([]);
+    expect(guest(m, "Laura").clues[1]!.text).toBe("You saw the one responsible leave.");
+  });
+});
+
+describe("settings", () => {
+  it.each(PRESETS.map((p) => p.id))("%s gives 3, 4 and 5 rooms that all connect", (id) => {
+    for (const n of [3, 4, 5]) expect(roomsProblem(presetRooms(id, n), n)).toBeNull();
+  });
+  it("has a plain fallback house for described settings", () => {
+    for (const n of [3, 4, 5]) expect(roomsProblem(fallbackRooms(n), n)).toBeNull();
   });
 });

@@ -39,7 +39,11 @@ export const MysterySchema = z.object({
       surname: z.string(),
       kind: z.enum(["guest", "murderer", "detective"]),
       roleLine: z.string(),
+      personality: z.string(),
       secret: z.string().nullable(),
+      evening: z.string(), // "" for the detective and the one responsible
+      talkAbout: z.array(z.string()),
+      ask: z.object({ guest: z.string(), question: z.string() }), // both "" for the detective
       clues: z.array(
         z.object({
           roomId: z.string(),

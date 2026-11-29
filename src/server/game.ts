@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { attemptMystery, addUsage, zeroUsage, type AttemptResult, type PreviousAttempt } from "@/lib/engine/generate";
 import { MOODS, pickMurderer, type GenerationInput } from "@/lib/engine/input";
-import { manorRooms } from "@/lib/engine/manor";
+import { roomsForSetting } from "@/lib/engine/rooms";
+import { PRESETS, presetById, presetRooms } from "@/lib/engine/settings";
+import type { Room } from "@/lib/engine/input";
 import { hashToken, newCode, newId, newToken, normaliseCode } from "./tokens";
 import type { Game, Guest, Store } from "./types";
 import { approversFor, buildView, generationRunning, MAX_ATTEMPTS_PER_RUN, MAX_RUNS, type View } from "./view";
@@ -18,6 +20,8 @@ export type Deps = {
   /** One model call. Replaced in tests. */
   attempt?: (input: GenerationInput, previous: PreviousAttempt) => Promise<AttemptResult>;
   pickMurderer?: (guests: string[], detective: string) => string;
+  /** Rooms for a setting the host described. Replaced in tests. */
+  rooms?: (description: string, count: number) => Promise<{ rooms: Room[] }>;
   limits?: { perCreatorPerDay: number; perDay: number };
   log?: (message: string) => void;
 };
@@ -69,6 +73,8 @@ export const CreateGameBody = z.object({
   mood: z.enum(MOODS),
   roomCount: z.number().int().min(3).max(5),
   minutesPerRoom: z.union([z.literal(8), z.literal(10), z.literal(15)]),
+  settingId: z.string().default("manor"),
+  customSetting: z.string().trim().max(300).optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -125,6 +131,20 @@ export async function createGame(
   if ((await d.store.countGamesSince(dayAgo)) >= limits.perDay) return err("rate_limited");
   await d.store.deleteGamesBefore(new Date(now.getTime() - GAME_TTL_DAYS * 86_400_000).toISOString());
 
+  let setting: Game["config"]["setting"];
+  let rooms: Room[];
+  if (b.settingId === "custom") {
+    const description = b.customSetting?.trim() ?? "";
+    if (description.length < 3) return err("bad_request");
+    setting = { id: "custom", name: description.slice(0, 60), description };
+    rooms = (await (d.rooms ?? roomsForSetting)(description, b.roomCount)).rooms;
+  } else {
+    const p = presetById(b.settingId);
+    if (!p) return err("bad_request");
+    setting = { id: p.id, name: p.name, description: p.description };
+    rooms = presetRooms(p.id, b.roomCount);
+  }
+
   const token = newToken();
   const hostId = newId();
   const game: Game = {
@@ -135,8 +155,8 @@ export async function createGame(
     config: {
       victim: { name: b.victimName, tie: b.victimTie },
       mood: b.mood,
-      setting: "manor",
-      rooms: manorRooms(b.roomCount),
+      setting,
+      rooms,
       minutesPerRoom: b.minutesPerRoom,
     },
     mystery: null,
@@ -290,7 +310,10 @@ function generationInput(game: Game, guests: Guest[]): GenerationInput {
   return {
     victim: game.config.victim,
     mood: game.config.mood,
-    setting: game.config.setting,
+    // Games made before settings existed hold the string "manor".
+    setting: typeof game.config.setting === "string"
+      ? { name: PRESETS[0]!.name, description: PRESETS[0]!.description }
+      : { name: game.config.setting.name, description: game.config.setting.description },
     rooms: game.config.rooms,
     minutesPerRoom: game.config.minutesPerRoom,
     guests: guests.map((g) => g.name),

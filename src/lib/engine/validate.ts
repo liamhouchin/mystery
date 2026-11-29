@@ -15,9 +15,21 @@ export const LIMITS = {
   tipWords: 40,
   roomReadAloudWords: 60,
   solutionReadAloudWords: 80,
+  talkWords: 25,
+  eveningWords: 60,
 } as const;
 
+/**
+ * Word limits are told to the model exactly, but enforced with a quarter of
+ * slack: a clue of 44 words plays fine, and failing it costs another minute.
+ */
+const over = (text: string, limit: number) => wordCount(text) > Math.ceil(limit * 1.25);
+
 const BANNED = /\b(murderers?|killers?)\b/i;
+
+/** How many pieces may point at the culprit in an early room. Scales with the number of clue holders. */
+export const earlyCap = (holders: number, roomIndex: number) =>
+  roomIndex === 0 ? Math.max(1, Math.floor(holders / 3)) : Math.max(2, Math.floor(holders / 2));
 
 export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
@@ -94,7 +106,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     else {
       sameRooms(mur.murderer.tips.map((t) => t.roomId), `${mur.guest}'s murderer.tips`);
       mur.murderer.tips.forEach((t, i) => {
-        if (wordCount(t.text) > LIMITS.tipWords) {
+        if (over(t.text, LIMITS.tipWords)) {
           f.push(`${mur.guest}'s tip ${i + 1} is ${wordCount(t.text)} words; the limit is ${LIMITS.tipWords}.`);
         }
       });
@@ -122,11 +134,39 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
       if (clue.implicatesMurderer) holders.add(g);
       if (clue.physical) physical++;
       // 7. Word limit, 8. banned words
-      if (wordCount(clue.text) > LIMITS.clueWords) {
+      if (over(clue.text, LIMITS.clueWords)) {
         f.push(`${where} is ${wordCount(clue.text)} words; the limit is ${LIMITS.clueWords}.`);
       }
       if (BANNED.test(clue.text)) f.push(`${where} uses the word "murderer" or "killer". Say "the one responsible" or leave it unsaid.`);
     });
+  }
+
+  // Character depth: everyone but the detective can talk for an evening.
+  for (const c of m.characters) {
+    if (!c.personality?.trim()) f.push(`${c.guest} needs a personality.`);
+    if (c.kind === "detective") {
+      if (c.talkAbout.length) f.push(`The detective ${c.guest} must have talkAbout [].`);
+      if (c.ask.guest || c.ask.question) f.push(`The detective ${c.guest} must have an empty ask.`);
+      if (c.evening) f.push(`The detective ${c.guest} must have an empty evening.`);
+      continue;
+    }
+    if (c.talkAbout.length < 2 || c.talkAbout.length > 3) f.push(`${c.guest} needs 2 or 3 talkAbout points, not ${c.talkAbout.length}.`);
+    c.talkAbout.forEach((t, i) => {
+      if (over(t, LIMITS.talkWords)) f.push(`${c.guest}'s talkAbout ${i + 1} is ${wordCount(t)} words; the limit is ${LIMITS.talkWords}.`);
+    });
+    if (!c.ask.guest || !c.ask.question) f.push(`${c.guest} needs an ask.`);
+    else {
+      if (!input.guests.includes(c.ask.guest) || c.ask.guest === c.guest) {
+        f.push(`${c.guest}'s ask.guest must be another guest's first name exactly, not "${c.ask.guest}".`);
+      }
+      if (over(c.ask.question, LIMITS.talkWords)) f.push(`${c.guest}'s ask question is ${wordCount(c.ask.question)} words; the limit is ${LIMITS.talkWords}.`);
+    }
+    if (c.kind === "guest") {
+      if (!c.evening?.trim()) f.push(`${c.guest} needs an evening.`);
+      else if (over(c.evening, LIMITS.eveningWords)) f.push(`${c.guest}'s evening is ${wordCount(c.evening)} words; the limit is ${LIMITS.eveningWords}.`);
+    } else if (c.evening) {
+      f.push(`${c.guest} (the one responsible) must have an empty evening; their version is coverStory.`);
+    }
   }
 
   // Detective rooms
@@ -141,7 +181,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     if (r.questions.length < 2 || r.questions.length > 3) {
       f.push(`${where} must have 2 or 3 questions, not ${r.questions.length}.`);
     }
-    if (wordCount(r.readAloud) > LIMITS.roomReadAloudWords) {
+    if (over(r.readAloud, LIMITS.roomReadAloudWords)) {
       f.push(`${where} readAloud is ${wordCount(r.readAloud)} words; the limit is ${LIMITS.roomReadAloudWords}.`);
     }
     if (BANNED.test(r.readAloud) || r.questions.some((q) => BANNED.test(q))) {
@@ -150,7 +190,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     r.publicEvidence.forEach((p, j) => {
       const at = `${where} publicEvidence ${j + 1}`;
       if (!timeline.has(p.timelineRef)) f.push(`${at} points to timeline entry ${p.timelineRef}, which does not exist.`);
-      if (wordCount(p.text) > LIMITS.publicEvidenceWords) {
+      if (over(p.text, LIMITS.publicEvidenceWords)) {
         f.push(`${at} is ${wordCount(p.text)} words; the limit is ${LIMITS.publicEvidenceWords}.`);
       }
       if (BANNED.test(p.text)) f.push(`${at} uses the word "murderer" or "killer".`);
@@ -167,34 +207,44 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     f.push("With 4 guests, at least one publicEvidence piece must have implicatesMurderer: true.");
   }
 
-  // 5b. No early giveaway: before the last two rooms, at most one piece per
-  // room points at the murderer. The case should build, not land at once.
+  // 5b. No early giveaway: few pieces point at the culprit before the last two rooms.
   const allClues = m.characters.flatMap((c) => c.clues);
   roomIds.slice(0, Math.max(1, roomIds.length - 2)).forEach((roomId, i) => {
     const pointers =
       allClues.filter((x) => x.roomId === roomId && x.implicatesMurderer).length +
       (m.detective.rooms[i]?.publicEvidence.filter((p) => p.implicatesMurderer).length ?? 0);
-    if (pointers > 1) {
-      f.push(`In room ${i + 1} (${roomId}) ${pointers} pieces of evidence point at the one responsible; before the last two rooms at most 1 per room may. Move the rest to the last two rooms or point them at someone else.`);
+    const cap = earlyCap(ordinary.length, i);
+    if (pointers > cap) {
+      f.push(`In room ${i + 1} (${roomId}) ${pointers} pieces of evidence point at the one responsible; at most ${cap} may this early. Move the rest to the last two rooms or point them at someone else.`);
     }
   });
 
-  // 5c. No echoes: two guests never remember the same moment in the same room.
+  // 5c. No echoes: two guests may see the same moment from different angles,
+  // but not remember it in nearly the same words.
   roomIds.forEach((roomId, i) => {
-    const refs = allClues.filter((x) => x.roomId === roomId).map((x) => x.timelineRef);
-    const repeated = [...new Set(refs.filter((r, j) => refs.indexOf(r) !== j))];
-    if (repeated.length) {
-      f.push(`In room ${i + 1} (${roomId}) more than one guest's clue comes from timeline entry ${repeated.join(", ")}. Give each guest a different moment.`);
-    }
+    const texts = allClues.filter((x) => x.roomId === roomId).map((x) => words(x.text));
+    for (let a = 0; a < texts.length; a++)
+      for (let b = a + 1; b < texts.length; b++)
+        if (overlap(texts[a]!, texts[b]!) > 0.7) {
+          f.push(`In room ${i + 1} (${roomId}) two guests' clues say nearly the same thing. Give each a different detail or angle.`);
+          return;
+        }
   });
 
   // 6. Physical evidence
   if (physical < 1) f.push("At least one clue must be physical evidence (physical: true).");
 
   // 7. Solution read-aloud
-  if (wordCount(m.solution.readAloud) > LIMITS.solutionReadAloudWords) {
+  if (over(m.solution.readAloud, LIMITS.solutionReadAloudWords)) {
     f.push(`solution.readAloud is ${wordCount(m.solution.readAloud)} words; the limit is ${LIMITS.solutionReadAloudWords}.`);
   }
 
   return f;
+}
+
+const words = (s: string) => new Set(s.toLowerCase().match(/[a-z0-9']+/g) ?? []);
+function overlap(a: Set<string>, b: Set<string>): number {
+  let same = 0;
+  a.forEach((w) => { if (b.has(w)) same++; });
+  return same / Math.max(1, Math.min(a.size, b.size));
 }

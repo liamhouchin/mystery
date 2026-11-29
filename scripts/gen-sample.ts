@@ -17,7 +17,8 @@ import {
   effortLevel,
   generateMystery,
   type Effort,
-  manorRooms,
+  presetRooms,
+  PRESETS,
   modelName,
   MOODS,
   pickMurderer,
@@ -60,14 +61,15 @@ for (const g of guestCounts) {
     const guests = NAMES.slice(0, g);
     const detective = guests[Math.floor(Math.random() * guests.length)]!;
     const k = jobs.length;
+    const preset = args.setting ? PRESETS.find((p) => p.id === args.setting)! : PRESETS[k % PRESETS.length]!;
     jobs.push({
       n: k + 1,
       guests: g,
       input: {
         victim: VICTIMS[k % VICTIMS.length]!,
         mood: fixedMood ?? MOODS[k % MOODS.length]!,
-        setting: "manor",
-        rooms: manorRooms(roomCount),
+        setting: { name: preset.name, description: preset.description },
+        rooms: presetRooms(preset.id, roomCount),
         minutesPerRoom: 10,
         guests,
         detective,

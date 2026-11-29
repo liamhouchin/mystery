@@ -23,8 +23,11 @@ export const GenerationInputSchema = z
       tie: z.string().trim().min(3).max(200),
     }),
     mood: z.enum(MOODS),
-    /** "manor": the built-in imagined house. "real": rooms the host described. */
-    setting: z.enum(["manor", "real"]),
+    /** Where it happens: a ready-made setting, or one the host described. */
+    setting: z.object({
+      name: z.string().trim().min(1).max(60),
+      description: z.string().trim().min(3).max(400),
+    }),
     rooms: z.array(RoomSchema).min(3).max(5),
     minutesPerRoom: z.number().int().min(5).max(30),
     guests: z.array(z.string().trim().min(1).max(24)).min(4).max(8),

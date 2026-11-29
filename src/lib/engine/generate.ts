@@ -3,6 +3,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { GenerationInputSchema, type GenerationInput } from "./input";
 import { buildCorrectionPrompt, buildUserPrompt, SYSTEM_PROMPT } from "./prompt";
 import { MysterySchema, type Mystery } from "./schema";
+import { repairMystery } from "./repair";
 import { validateMystery } from "./validate";
 
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
@@ -143,7 +144,7 @@ export async function attemptMystery(
     if (!checked?.success) {
       failures = ["The output did not match the required JSON shape."];
     } else {
-      mystery = checked.data;
+      mystery = repairMystery(checked.data, input);
       failures = validateMystery(mystery, input);
     }
   }
@@ -151,7 +152,7 @@ export async function attemptMystery(
   const base = { failures, usage, ms: Date.now() - started, stopReason: res.stop_reason, model };
   if (mystery && failures.length === 0) return { ...base, mystery, next: null };
   // Correct from this mystery if there is one; otherwise the next attempt starts over.
-  return { ...base, mystery: null, next: mystery ? { text, failures } : null };
+  return { ...base, mystery: null, next: mystery ? { text: JSON.stringify(mystery), failures } : null };
 }
 
 /** Writes and checks a mystery in one go, up to maxAttempts calls. Used by gen:sample. */

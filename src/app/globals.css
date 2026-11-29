@@ -13,27 +13,34 @@ body {
 
 body {
   margin: 0;
-  background-color: #1e2324;
-  /* Faint chalk smudges, the only gradients in the design. */
-  background-image:
-    radial-gradient(ellipse 60% 22% at 30% 12%, rgba(236, 232, 223, 0.07), transparent),
-    radial-gradient(ellipse 70% 18% at 70% 58%, rgba(236, 232, 223, 0.05), transparent),
-    radial-gradient(ellipse 50% 14% at 35% 92%, rgba(236, 232, 223, 0.06), transparent);
-  background-attachment: fixed;
-  color: #ece8df;
-  font-family: "Special Elite", "Courier New", monospace;
+  background: #15171c;
+  color: #e9eaec;
+  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 
 :focus-visible {
-  outline: 2px solid #efe3c4;
+  outline: 2px solid #e9eaec;
   outline-offset: 3px;
+}
+
+@keyframes dreadful-fade {
+  from { opacity: 0; }
+  12% { opacity: 1; }
+  85% { opacity: 1; }
+  to { opacity: 0; }
+}
+.cue {
+  animation: dreadful-fade 2.4s ease forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
-    animation: none !important;
+    animation-duration: 0.01ms !important;
     transition: none !important;
+  }
+  .cue {
+    animation: dreadful-fade 2.4s steps(1, end) forwards !important;
   }
 }
 

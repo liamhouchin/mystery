@@ -1,6 +1,6 @@
 import { publicEvidenceCount } from "./evidence";
 import { ordinaryGuests, type GenerationInput } from "./input";
-import { manorRooms } from "./manor";
+import { manorRooms } from "./settings";
 import type { Mystery } from "./schema";
 
 /** A small valid input and a mechanically built mystery that passes every check. For tests only. */
@@ -9,7 +9,7 @@ export function sampleInput(guestCount = 4, roomCount = 4): GenerationInput {
   return {
     victim: { name: "Alistair Crane", tie: "A wine merchant who hosted us every winter" },
     mood: "dry_serious",
-    setting: "manor",
+    setting: { name: "Country manor", description: "An English country house in the 1920s." },
     rooms: manorRooms(roomCount),
     minutesPerRoom: 10,
     guests,
@@ -17,6 +17,15 @@ export function sampleInput(guestCount = 4, roomCount = 4): GenerationInput {
     murderer: "Tim",
   };
 }
+
+const DETAILS = [
+  "A candle guttered out", "Somebody dropped a glove", "Rain hammered the window", "A clock struck nine",
+  "Mrs. Pell carried a tray", "The dog barked twice", "A cigar burned unattended", "Footsteps crossed the ceiling",
+  "Somebody whistled a tune", "Glass broke somewhere below", "A letter lay unopened", "The lamp flickered blue",
+  "Coins spilled across the floor", "A door slammed upstairs", "Someone laughed too loudly", "Wet boots stood drying",
+  "The piano lid banged shut", "A book fell open", "Perfume hung heavy", "Ashes stirred cold",
+  "A curtain moved oddly", "Ice cracked in glasses", "Mud streaked the tiles", "Smoke curled from nowhere",
+];
 
 export function validMystery(input: GenerationInput): Mystery {
   const ordinary = ordinaryGuests(input);
@@ -33,7 +42,7 @@ export function validMystery(input: GenerationInput): Mystery {
       g,
       input.rooms.map((r, i) => ({
         roomId: r.id,
-        text: `At nine you saw something in the ${r.name.toLowerCase()}.`,
+        text: `${DETAILS[(ordinary.indexOf(g) * 3 + i) % DETAILS.length]} in the ${r.name.toLowerCase()}.`,
         timelineRef: entry(r.id, [g, input.murderer]),
         implicatesMurderer: i === input.rooms.length - 1,
         physical: i === 2,
@@ -63,7 +72,11 @@ export function validMystery(input: GenerationInput): Mystery {
         surname: surnames[i]!,
         kind,
         roleLine: "An old friend.",
+        personality: "Talks too fast when nervous.",
         secret: kind === "detective" ? null : "A secret.",
+        evening: kind === "guest" ? "You played cards, then fetched your coat." : "",
+        talkAbout: kind === "detective" ? [] : ["The victim owed you money.", "You hate the cellar."],
+        ask: kind === "detective" ? { guest: "", question: "" } : { guest: g === input.detective ? input.guests.find((x) => x !== g)! : input.detective, question: "Where were you at nine?" },
         clues: kind === "guest" ? clues.get(g)! : [],
         murderer:
           kind === "murderer"

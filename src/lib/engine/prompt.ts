@@ -1,6 +1,6 @@
 import { publicEvidenceCount } from "./evidence";
 import { ordinaryGuests, type GenerationInput, type Mood } from "./input";
-import { LIMITS } from "./validate";
+import { earlyCap, LIMITS } from "./validate";
 
 /**
  * The fixed part of the prompt. It does not depend on the game, so it is sent
@@ -12,7 +12,7 @@ Your mystery is played once, by real friends, so it has to be fair, solvable by 
 
 HOW TO BUILD IT
 
-1. Plan the crime first. Write the timeline backwards from the death: the moment it happened, how the one responsible got there and away, what they touched or carried, who saw or heard what. Then add the ordinary comings and goings of the evening that give everyone else something to remember. Usually 15 to 30 entries, from early evening until the body is found.
+1. Plan the crime first. Write the timeline backwards from the death: the moment it happened, how the one responsible got there and away, what they touched or carried, who saw or heard what. Then add the ordinary comings and goings of the evening that give everyone else something to remember. 15 to 25 entries, from early evening until the body is found. Keep each event to one short sentence.
 2. Every clue and every piece of public evidence states a fact from one timeline entry and points to it with timelineRef. A guest's clue is something they saw, heard or found at an entry where they are listed in present. Never put a fact in a clue that the timeline does not contain; add the entry instead.
 3. present lists everyone at that moment: guests by first name exactly as given, NPCs by name, the victim by name.
 4. A timeline roomId is one of the given room ids, or "elsewhere" (garden, hall, upstairs) with the place named in the event.
@@ -22,8 +22,8 @@ THE PUZZLE
 - The one responsible named in the brief did it, alone. Never change who it is.
 - Fair but not obvious. Nobody, guest or NPC, sees the one responsible do the deed, carry the weapon, or stand at the scene at the moment it happened. No note, document or remark names them as the culprit. The case against them is circumstantial: each piece alone has an innocent reading, and only pieces from different guests put together are conclusive.
 - Every ordinary guest is a believable suspect. Their secret gives them a real motive, and the timeline leaves them alone or unaccounted for at some point close to the time of the death.
-- Before the last two rooms, at most one piece of evidence per room, clue or public, points at the one responsible. Early rooms point at least as much at the others.
-- In any one room, every guest's clue is a different moment. Two guests never remember the same thing.
+- Hold back. Before the last two rooms only a few pieces of evidence, clue or public, point at the one responsible; the exact limits are given with the gathering. Early rooms point at least as much at the others.
+- In any one room, guests' clues differ. Two guests may witness the same moment, but each remembers a different detail of it.
 - Public evidence confirms or breaks alibis and turns up objects. It never declares anyone guilty.
 - The detective was in the house but away from the key moments, so they can lead without knowing the answer.
 - Nobody can solve it alone. The answer comes from pooling clues: opportunity (they could reach the place, using the room connections), means (the weapon and where it came from), motive (exposed through a secret, a document or an NPC), and a lie (their cover story broken).
@@ -39,8 +39,13 @@ THE CHARACTERS
 
 - Guests keep their real first names. Give each a fictional surname that suits the setting, all different.
 - roleLine: one sentence on who they are to the victim.
+- personality: one sentence on how they carry themselves, with one habit or turn of phrase to play: "Talks over people, then apologises; calls everyone 'darling'."
+- Ordinary guests get evening: two or three sentences, in the second person, on what they did tonight as they would tell it. It is true and fits the timeline, and leaves out their secret. The one responsible and the detective have evening "" (empty); the one responsible's version is coverStory.
+- Everyone except the detective gets talkAbout: two or three things to bring up in conversation, at most 25 words each. Opinions, grudges, boasts and worries about the victim or another guest, things they can say freely and embroider. They must not be clues, must not reveal their secret, and must not contradict the timeline.
+- Everyone except the detective gets ask: one other guest (first name, never themselves) and a pointed question for them, at most 25 words, that pulls that guest's secret or movements into the open. The detective has talkAbout [] and ask with guest "" and question "".
+- Guests may invent anything about themselves, their past and their feelings. They must never contradict their clues or invent what they saw tonight. Write the brief so a guest has enough to talk for an hour, or can skim and improvise.
 - Every ordinary guest and the one responsible has a secret: a reason to want the victim gone, or something they must hide tonight. Secrets are embarrassing or compromising inside the story. Never cruel, and never about the real people (their real health, relationships, looks or money).
-- The detective is innocent, has secret null, no clues and murderer null.
+- The detective is innocent, has secret null, evening "", no clues, talkAbout [], ask { guest: "", question: "" } and murderer null.
 - 1 to 3 NPCs such as a housekeeper, a cook or a chauffeur. At least one is a witness. An NPC never did it.
 
 THE WRITING
@@ -90,10 +95,7 @@ export function buildUserPrompt(input: GenerationInput): string {
       ? "\n- Only two guests hold clues, so at least one publicEvidence piece must have implicatesMurderer: true."
       : "";
 
-  const setting =
-    input.setting === "manor"
-      ? "An imagined English country house in the 1920s. The guests need not move between real rooms; the rooms are rounds of the evening."
-      : "The real house the guests are standing in, in the present day. They will walk from room to room, so use the rooms and connections exactly as given.";
+  const setting = `${input.setting.name}. ${input.setting.description} The guests need not move between real rooms; each room is a round of the evening. Fit the names, period, NPCs, objects and weapon to this setting.`;
 
   return `THE GATHERING
 Guests, in no particular order (use these first names exactly): ${input.guests.join(", ")}.
@@ -117,12 +119,13 @@ ${MOOD_VOICE[input.mood]}
 
 EXACT SHAPE
 - characters: one entry per guest, ${input.guests.length} in all.
-- ${ordinary.join(", ")}: kind "guest", a secret, murderer null, and clues for these rooms in this order: ${roomOrder}.
-- ${input.murderer}: kind "murderer", a secret, clues [], and murderer.tips for these rooms in this order: ${roomOrder}.
-- ${input.detective}: kind "detective", secret null, clues [], murderer null.
+- ${ordinary.join(", ")}: kind "guest", a personality, a secret, an evening, 2 or 3 talkAbout, an ask, murderer null, and clues for these rooms in this order: ${roomOrder}.
+- ${input.murderer}: kind "murderer", a personality, a secret, evening "", 2 or 3 talkAbout, an ask, clues [], and murderer.tips for these rooms in this order: ${roomOrder}.
+- ${input.detective}: kind "detective", a personality, secret null, evening "", talkAbout [], ask with empty guest and question, clues [], murderer null.
 - detective.rooms in the order ${roomOrder}, with exactly this many publicEvidence pieces: ${evidence}.
 - 2 or 3 questions per room.
 - At least ${spread} different ordinary guests hold a clue with implicatesMurderer: true.${smallGroup}
+- Pieces of evidence, clues and public together, with implicatesMurderer: true: at most ${earlyCap(ordinary.length, 0)} in ${input.rooms[0]!.id}${input.rooms.length > 3 ? `, and at most ${earlyCap(ordinary.length, 1)} in each of ${input.rooms.slice(1, -2).map((r) => r.id).join(", ")}` : ""}. The rest go in the last two rooms.
 - solution.murderer is ${input.murderer}. solution.roomId is one of: ${roomOrder}.
 
 Write the mystery.`;

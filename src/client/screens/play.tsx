@@ -1,28 +1,88 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { Character } from "@/server/view";
 import { HousePlan } from "../plan";
 import { JoinCode } from "../qr";
 import type { GuestScreenProps, GuestView } from "../types";
-import { Board, bloodLevel, Button, Clue, Hint, Note, Paper, Problem, Tag, Title, Toggle, TopBar } from "../ui";
+import { Board, bloodLevel, Button, Clue, Hint, Label, Marked, Numbered, Panel, Problem, Sheet, Title, Toggle, TopBar } from "../ui";
 
-export const HOUSE_RULES = [
-  "Say only what you remember. Never invent events.",
-  "Your secret is yours to keep or to trade.",
-  "One guest among you may lie. That is their advantage.",
+/**
+ * The brief and the rooms. A guest's screen and the culprit's screen have the
+ * same parts in the same places, so nobody can tell them apart from across
+ * the room. Only the detective's screen differs, and the detective is known.
+ */
+
+const DO = [
+  "Talk. Make up anything you like about yourself: your past, your grudges, your feelings.",
+  "Share what you remember when it helps you, or keep it back.",
+];
+const DONT = [
+  "Don't read your screen out loud, show it, or describe what it tells you.",
+  "Never contradict what you remember about tonight.",
 ];
 
-const fullName = (v: GuestView) => ("surname" in v.role ? `${v.you.name} ${v.role.surname}` : v.you.name);
-
-function Rules({ readAloud = false }: { readAloud?: boolean }) {
+function HowToPlay({ readAloud = false }: { readAloud?: boolean }) {
   return (
-    <Paper label={readAloud ? "READ THESE RULES TO THE ROOM" : "THE RULES OF THE HOUSE"} tilt={1}>
-      <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[16px] leading-normal">
-        {HOUSE_RULES.map((r) => (
-          <li key={r} className="border-l-2 border-ink-soft pl-3">{r}</li>
+    <Panel label={readAloud ? "Read this to everyone" : "How to play"}>
+      <div className="flex flex-col gap-2 text-[15px] leading-relaxed">
+        {DO.map((t) => (
+          <p key={t} className="m-0 flex gap-2.5"><span className="font-semibold text-text">Do</span><span>{t}</span></p>
         ))}
-      </ul>
-    </Paper>
+        {DONT.map((t) => (
+          <p key={t} className="m-0 flex gap-2.5"><span className="font-semibold text-red">Don't</span><span>{t}</span></p>
+        ))}
+        <p className="m-0 text-muted">One player may lie about tonight. That's their advantage.</p>
+      </div>
+    </Panel>
+  );
+}
+
+const fullName = (v: GuestView) => ("surname" in v.role ? `${v.you.name} ${v.role.surname}` : v.you.name);
+const guestNames = (v: GuestView) => v.guests.map((g) => g.name);
+const moveFrom = (v: GuestView) => ({ from: { stage: v.stage, roomIndex: v.roomIndex } });
+
+function TalkAndAsk({ c, names }: { c: Character; names: string[] }) {
+  return (
+    <>
+      {c.talkAbout.length ? (
+        <section className="flex flex-col gap-2.5">
+          <Label>Talk about</Label>
+          <Numbered items={c.talkAbout} names={names} />
+        </section>
+      ) : null}
+      {c.ask ? (
+        <Panel label="Ask someone">
+          <p className="m-0 text-base leading-relaxed">
+            Ask <strong className="font-semibold">{c.ask.name}</strong>: <Marked text={c.ask.question} names={names} dark />
+          </p>
+        </Panel>
+      ) : null}
+    </>
+  );
+}
+
+/** The same two closed sections for every guest. The culprit's secret section also holds what they did. */
+function Private({ v, names }: { v: GuestView; names: string[] }) {
+  if (v.role.kind !== "guest" && v.role.kind !== "murderer") return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <Toggle label="Your secret">
+        <p className="m-0"><Marked text={v.role.secret} names={names} dark /></p>
+        {v.role.kind === "murderer" ? (
+          <p className="m-0">
+            <span className="font-semibold text-red">You did it. </span>
+            <Marked text={v.role.whatYouDid} names={names} dark />
+          </p>
+        ) : (
+          <p className="m-0 text-muted">You didn't do it.</p>
+        )}
+      </Toggle>
+      <Toggle label="Your evening">
+        <p className="m-0"><Marked text={v.role.evening} names={names} dark /></p>
+        {v.role.kind === "murderer" ? <p className="m-0 text-muted">This is your story. Stick to it.</p> : null}
+      </Toggle>
+    </div>
   );
 }
 
@@ -30,9 +90,9 @@ function Rules({ readAloud = false }: { readAloud?: boolean }) {
 export function HostFallback({ v, act, label }: GuestScreenProps & { label: string }) {
   if (!v.you.isHost || v.you.isDetective) return null;
   return (
-    <Toggle label="IF THE DETECTIVE'S PHONE HAS DIED">
-      <Hint>Only use this if the detective cannot. It moves everyone on.</Hint>
-      <Button onClick={() => act("/advance", { from: { stage: v.stage, roomIndex: v.roomIndex } })}>{label}</Button>
+    <Toggle label="If the detective's phone dies">
+      <Hint>Only use this if the detective can't. It moves everyone on.</Hint>
+      <Button onClick={() => act("/advance", moveFrom(v))}>{label}</Button>
     </Toggle>
   );
 }
@@ -40,8 +100,8 @@ export function HostFallback({ v, act, label }: GuestScreenProps & { label: stri
 export function LetBackIn({ v }: { v: GuestView }) {
   if (!v.you.isHost && !v.you.isDetective) return null;
   return (
-    <Toggle label="LET SOMEONE BACK IN">
-      <Hint>A guest who lost their page scans this and picks their name. You will be asked to let them in.</Hint>
+    <Toggle label="Let someone back in">
+      <Hint>Anyone who lost their page scans this and taps their name. You'll be asked to let them in.</Hint>
       <JoinCode code={v.code} />
     </Toggle>
   );
@@ -52,78 +112,51 @@ export function LetBackIn({ v }: { v: GuestView }) {
 export function BriefScreen(p: GuestScreenProps) {
   const { v, act, busy, actionError } = p;
   const first = v.rooms[0]?.name.toLowerCase() ?? "first room";
-  const top = <TopBar left={v.title?.toUpperCase()} right={<Tag>YOUR PART</Tag>} />;
+  const names = guestNames(v);
 
   if (v.role.kind === "detective") {
     return (
-      <Board aside={<><HousePlan rooms={v.rooms} current={-1} notes={{}} /><LetBackIn v={v} /></>}>
-        {top}
-        <Title sub="You did not do it. You know nothing more than that.">{fullName(v)}, detective</Title>
-        <Paper label="YOUR TASK" stamp="DETECTIVE">
-          <p className="m-0 text-[17px] leading-normal">
-            Lead the guests through {v.rooms.length} rooms. In each, read your lines aloud, ask your questions, and let
-            them talk. Move on when the talk runs dry; the timer is only a guide. At the end, everyone names a culprit,
-            you included, and you read the truth.
+      <Board aside={<><HousePlan rooms={v.rooms} current={-1} notes={{}} names={names} /><LetBackIn v={v} /></>}>
+        <TopBar name={`${fullName(v)} · detective`} right="YOUR PART" />
+        <Title sub="You didn't do it, and you don't know who did.">{fullName(v)}, detective</Title>
+        <Sheet label="Your job">
+          <p className="m-0 text-[17px] leading-relaxed">
+            Lead everyone through {v.rooms.length} rooms. In each, read your lines, ask your questions, and let them talk.
+            Move on when the talk runs dry; the timer is only a guide. At the end everyone names a suspect, you too, and you
+            read out the answer.
           </p>
-        </Paper>
-        <Rules readAloud />
+        </Sheet>
+        <HowToPlay readAloud />
         <Problem>{actionError}</Problem>
-        <Button primary disabled={busy} onClick={() => act("/advance", { from: { stage: v.stage, roomIndex: v.roomIndex } })}>
-          Begin in the {first}
+        <Button kind="primary" disabled={busy} onClick={() => act("/advance", moveFrom(v))}>
+          Start in the {first}
         </Button>
       </Board>
     );
   }
 
-  const briefAside = (
-    <>
-      <HousePlan rooms={v.rooms} current={-1} notes={{}} />
-      <HostFallback {...p} label={`Begin in the ${first}`} />
-    </>
+  if (v.role.kind !== "guest" && v.role.kind !== "murderer") return null;
+  const c = v.role;
+  return (
+    <Board
+      aside={<><HousePlan rooms={v.rooms} current={-1} notes={{}} names={names} /><HostFallback {...p} label={`Start in the ${first}`} /></>}
+    >
+      <TopBar name={fullName(v)} right="YOUR PART" />
+      <Title sub={c.roleLine}>{fullName(v)}</Title>
+      <Sheet label="Your secret">
+        <p className="m-0 font-display text-[20px] font-medium leading-[1.38]">
+          <Marked text={c.secret} names={names} />
+        </p>
+      </Sheet>
+      <Panel label="Who you are">
+        <p className="m-0 text-base leading-relaxed">{c.personality}</p>
+      </Panel>
+      <TalkAndAsk c={c} names={names} />
+      <Private v={v} names={names} />
+      <HowToPlay />
+      <Hint>{v.you.isHost ? "You set up the game, but you know no more than anyone. " : ""}Your first clue arrives in the {first}.</Hint>
+    </Board>
   );
-
-  if (v.role.kind === "murderer") {
-    return (
-      <Board aside={briefAside}>
-        {top}
-        <Title sub={v.role.roleLine}>{fullName(v)}</Title>
-        <Paper label="YOU ARE THE ONE RESPONSIBLE" stamp="CONFIDENTIAL">
-          <Clue>{v.role.whatYouDid}</Clue>
-        </Paper>
-        <Paper label="YOUR ACCOUNT OF THE EVENING" tilt={1.2} light>
-          <Clue>{v.role.coverStory}</Clue>
-        </Paper>
-        <Paper label="WHAT THEY MAY FIND" tilt={-0.8}>
-          <Clue>{v.role.secret}</Clue>
-        </Paper>
-        <Paper label="HOW TO CARRY IT" tilt={1}>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[16px] leading-normal">
-            <li className="border-l-2 border-ink-soft pl-3">You alone may lie. Lie about little.</li>
-            <li className="border-l-2 border-ink-soft pl-3">Never invent events for other guests.</li>
-            <li className="border-l-2 border-ink-soft pl-3">A quiet word of advice will reach you in each room.</li>
-          </ul>
-        </Paper>
-      </Board>
-    );
-  }
-
-  if (v.role.kind === "guest") {
-    return (
-      <Board aside={briefAside}>
-        {top}
-        <Title sub={v.role.roleLine}>{fullName(v)}</Title>
-        <Paper label="YOUR SECRET" stamp="PRIVATE">
-          <Clue>{v.role.secret}</Clue>
-        </Paper>
-        <Rules />
-        <Hint>
-          {v.you.isHost ? "You arranged the evening, but you know no more than anyone. " : ""}
-          Your first recollection arrives in the {first}.
-        </Hint>
-      </Board>
-    );
-  }
-  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -136,9 +169,10 @@ function useRoomTimer(v: GuestView) {
     return () => clearInterval(t);
   }, []);
   if (!v.roomStartedAt) return null;
-  const elapsed = (now + offset - new Date(v.roomStartedAt).getTime()) / 1000;
-  return Math.round(v.minutesPerRoom * 60 - elapsed);
+  const left = Math.round(v.minutesPerRoom * 60 - (now + offset - new Date(v.roomStartedAt).getTime()) / 1000);
+  return Math.max(0, left);
 }
+const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 /** Keeps the detective's screen awake during rooms, where the browser allows. */
 function useWakeLock(on: boolean) {
@@ -167,99 +201,67 @@ export function RoomScreen(p: GuestScreenProps) {
   const i = v.roomIndex;
   const room = v.rooms[i];
   const next = v.rooms[i + 1];
-  const last = !next;
   const left = useRoomTimer(v);
+  const names = guestNames(v);
   useWakeLock(v.role.kind === "detective");
-
-  const header = (
-    <>
-      <TopBar left={v.title?.toUpperCase()} right={<Tag>ROOM {i + 1} OF {v.rooms.length}</Tag>} />
-      <Title>{room?.name ?? "A room"}</Title>
-    </>
-  );
   const blood = bloodLevel(v.stage, i, v.rooms.length);
-  const moveLabel = last ? "Call for accusations" : `Move the guests to the ${next.name.toLowerCase()}`;
+  const where = `ROOM ${i + 1}/${v.rooms.length}`;
+  const moveLabel = next ? `Move everyone to the ${next.name.toLowerCase()}` : "Time to accuse";
 
   if (v.role.kind === "detective") {
     const r = v.role.room;
     return (
-      <Board blood={blood} aside={<><HousePlan rooms={v.rooms} current={i} notes={{}} /><LetBackIn v={v} /></>}>
-        {header}
-        {left !== null ? (
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[40px] leading-none tabular-nums">
-              {left > 0 ? `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}` : "00:00"}
-            </span>
-            <span className="text-right text-[13px] text-chalk-dim">{left > 0 ? "A guide, not a rule." : "Time to move on, when the talk is done."}</span>
-          </div>
-        ) : null}
+      <Board blood={blood} aside={<><HousePlan rooms={v.rooms} current={i} notes={{}} names={names} /><LetBackIn v={v} /></>}>
+        <TopBar name={`${fullName(v)} · detective`} right={where} />
+        <div className="flex items-end justify-between gap-3">
+          <Title>{room?.name ?? "A room"}</Title>
+          {left !== null ? <span className={`pb-1 font-mono text-[28px] leading-none tabular-nums ${left === 0 ? "text-red" : ""}`}>{clock(left)}</span> : null}
+        </div>
         {r ? (
           <>
-            <Paper label="READ ALOUD" stamp="DETECTIVE">
-              <Clue>{r.readAloud}</Clue>
-            </Paper>
-            <Paper label="ASK THE ROOM" tilt={1} light>
-              <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[17px] leading-normal">
-                {r.questions.map((q) => (
-                  <li key={q} className="border-l-2 border-ink-soft pl-3">{q}</li>
-                ))}
-              </ul>
-            </Paper>
+            <Sheet label="Read aloud">
+              <Clue names={names}>{r.readAloud}</Clue>
+            </Sheet>
+            <section className="flex flex-col gap-2.5">
+              <Label>Ask the room</Label>
+              <Numbered items={r.questions} names={names} />
+            </section>
             {r.publicEvidence.map((e, j) => (
-              <Paper key={j} label="FOR WHEN THE TALK SLOWS" stamp="EVIDENCE" tilt={j % 2 ? 1.2 : -0.8}>
-                <Clue>{e}</Clue>
-                <Note>Read it out to everyone.</Note>
-              </Paper>
+              <Panel key={j} label="When the talk slows · read out" tone="amber">
+                <p className="m-0 text-base leading-relaxed"><Marked text={e} names={names} dark /></p>
+              </Panel>
             ))}
           </>
         ) : null}
         <Problem>{actionError}</Problem>
-        <Button primary disabled={busy} onClick={() => act("/advance", { from: { stage: v.stage, roomIndex: v.roomIndex } })}>{moveLabel}</Button>
+        <div className="flex flex-col gap-2">
+          <div className="flex justify-between gap-3 text-[13px] text-muted">
+            <span>{next ? `Next: the ${next.name.toLowerCase()}` : "Last room"}</span>
+            <span>Move when the talk dries up</span>
+          </div>
+          <Button kind="primary" disabled={busy} onClick={() => act("/advance", moveFrom(v))}>{moveLabel}</Button>
+        </div>
       </Board>
     );
   }
 
-  if (v.role.kind === "murderer") {
-    const tip = v.role.tips[i];
-    const notes = Object.fromEntries(v.role.tips.map((t) => [t.roomId, t.text]));
-    return (
-      <Board
-        blood={blood}
-        aside={<><HousePlan rooms={v.rooms} current={i} notes={notes} noteLabel="Your advice" /><HostFallback {...p} label={moveLabel} /><LetBackIn v={v} /></>}
-      >
-        {header}
-        <Paper label="A QUIET WORD" stamp="FOR YOU ALONE">
-          <Clue>{tip?.text}</Clue>
-          <Note>Read it once. Then put your phone away.</Note>
-        </Paper>
-        <Toggle label="YOUR ACCOUNT OF THE EVENING">
-          <Hint>{v.role.coverStory}</Hint>
-        </Toggle>
-        <Toggle label="WHAT YOU DID">
-          <Hint>{v.role.whatYouDid}</Hint>
-        </Toggle>
-      </Board>
-    );
-  }
-
-  if (v.role.kind === "guest") {
-    const clue = v.role.clues[i];
-    const notes = Object.fromEntries(v.role.clues.map((c) => [c.roomId, c.text]));
-    return (
-      <Board
-        blood={blood}
-        aside={<><HousePlan rooms={v.rooms} current={i} notes={notes} /><HostFallback {...p} label={moveLabel} /><LetBackIn v={v} /></>}
-      >
-        {header}
-        <Paper label="YOU REMEMBER" stamp="WITNESS STATEMENT">
-          <Clue>{clue?.text}</Clue>
-          <Note>Statement {i + 1} of {v.rooms.length}. Read it once, then put your phone away and talk.</Note>
-        </Paper>
-        <Toggle label="YOUR SECRET">
-          <Hint>{v.role.secret}</Hint>
-        </Toggle>
-      </Board>
-    );
-  }
-  return null;
+  if (v.role.kind !== "guest" && v.role.kind !== "murderer") return null;
+  const role = v.role;
+  const notes = Object.fromEntries((role.kind === "guest" ? role.clues : role.tips).map((x) => [x.roomId, x.text]));
+  const text = notes[room?.id ?? ""] ?? "";
+  return (
+    <Board
+      blood={blood}
+      aside={<><HousePlan rooms={v.rooms} current={i} notes={notes} names={names} /><HostFallback {...p} label={moveLabel} /><LetBackIn v={v} /></>}
+    >
+      <TopBar name={fullName(v)} right={left !== null ? `${where} · ${clock(left)}` : where} />
+      <Title>{room?.name ?? "A room"}</Title>
+      <Sheet label="This room">
+        <Clue names={names}>{text}</Clue>
+      </Sheet>
+      <Hint>Read it, then put your phone down and talk.</Hint>
+      <TalkAndAsk c={role} names={names} />
+      <Private v={v} names={names} />
+    </Board>
+  );
 }

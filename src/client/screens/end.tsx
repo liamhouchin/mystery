@@ -3,10 +3,33 @@
 import { useState } from "react";
 import type { PublicGuest } from "@/server/view";
 import type { GuestScreenProps } from "../types";
-import { Board, Button, Clue, Hint, Paper, Problem, Tag, Title, TopBar } from "../ui";
+import { Board, Button, Clue, Hint, Label, Numbered, Panel, Problem, Sheet, Title, TopBar } from "../ui";
 import { HostFallback } from "./play";
 
 const full = (g: PublicGuest | undefined) => (g ? `${g.name}${g.surname ? ` ${g.surname}` : ""}` : "someone");
+const nameOf = (v: GuestScreenProps["v"]) =>
+  "surname" in v.role ? `${v.you.name} ${v.role.surname}` : v.you.name;
+
+/** The big "4 / 5 sealed" count, so the detective knows when to read the answer. */
+function Sealed({ sealed, expected, waiting }: { sealed: number; expected: number; waiting: string[] }) {
+  return (
+    <section className="flex flex-col gap-2.5 border-t border-line pt-4">
+      <Label>Answers locked in</Label>
+      <div className="flex items-baseline gap-2.5">
+        <span className="font-display text-[44px] font-bold leading-none">
+          {sealed}
+          <span className="text-faint"> / {expected}</span>
+        </span>
+      </div>
+      <div className="flex gap-1.5" aria-hidden="true">
+        {Array.from({ length: expected }, (_, i) => (
+          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < sealed ? "bg-red" : "bg-line"}`} />
+        ))}
+      </div>
+      {waiting.length ? <Hint>Waiting on {waiting.join(", ")}.</Hint> : <Hint>Everyone has answered.</Hint>}
+    </section>
+  );
+}
 
 export function VotingScreen(p: GuestScreenProps) {
   const { v, act, busy, actionError } = p;
@@ -14,17 +37,16 @@ export function VotingScreen(p: GuestScreenProps) {
   const [choice, setChoice] = useState<string | null>(null);
   const named = v.guests.find((g) => g.id === voting.mine);
   const isDetective = v.role.kind === "detective";
+  const top = <TopBar name={isDetective ? `${nameOf(v)} · detective` : nameOf(v)} right="ACCUSE" />;
 
-  const top = <TopBar left={v.title?.toUpperCase()} right={<Tag>ACCUSATIONS</Tag>} />;
   const detectiveFoot = isDetective ? (
     <>
-      <Hint>
-        {voting.sealed} of {voting.expected} answers sealed. Anyone who does not answer is counted as fooled.
-      </Hint>
-      <Button primary disabled={busy || !voting.mine} onClick={() => act("/advance", { from: { stage: v.stage, roomIndex: v.roomIndex } })}>
-        Read the truth
+      <Sealed sealed={voting.sealed} expected={voting.expected} waiting={voting.waiting} />
+      <Hint>Anyone who doesn't answer counts as fooled.</Hint>
+      <Button kind="primary" disabled={busy || !voting.mine} onClick={() => act("/advance", { from: { stage: v.stage, roomIndex: v.roomIndex } })}>
+        Reveal the answer
       </Button>
-      {!voting.mine ? <Hint>Seal your own answer first.</Hint> : null}
+      {!voting.mine ? <Hint>Lock in your own answer first.</Hint> : null}
     </>
   ) : null;
 
@@ -32,10 +54,10 @@ export function VotingScreen(p: GuestScreenProps) {
     return (
       <Board blood={4}>
         {top}
-        <Title sub={`You named ${full(named)}. ${isDetective ? "" : "Eyes on the detective."}`}>Your answer is sealed</Title>
+        <Title sub={`You named ${full(named)}. ${isDetective ? "" : "Wait for the detective to reveal the answer."}`}>Answer locked in</Title>
         <Problem>{actionError}</Problem>
         {detectiveFoot}
-        <HostFallback {...p} label="Read the truth now" />
+        <HostFallback {...p} label="Reveal the answer now" />
       </Board>
     );
   }
@@ -43,22 +65,16 @@ export function VotingScreen(p: GuestScreenProps) {
   return (
     <Board blood={4}>
       {top}
-      <Title
-        sub={
-          v.role.kind === "murderer"
-            ? "Name anyone but yourself. Your answer is not counted."
-            : "One answer. Once sealed, it cannot be changed."
-        }
-      >
-        Name the one responsible
+      <Title sub={v.role.kind === "murderer" ? "Pick anyone but yourself. Your answer isn't counted." : "Pick one. You can't change it."}>
+        Who did it?
       </Title>
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="sr-only">Suspects</legend>
         {voting.suspects.map((s) => (
           <label
             key={s.id}
-            className={`flex min-h-[52px] cursor-pointer items-center gap-3 rounded-sm px-4 text-[17px] ${
-              choice === s.id ? "bg-paper text-ink" : "border-[1.5px] border-chalk-dim bg-board text-chalk"
+            className={`flex min-h-[52px] cursor-pointer items-center gap-3 rounded-md px-4 text-[17px] ${
+              choice === s.id ? "bg-text font-semibold text-desk" : "border border-line-strong bg-desk text-text"
             }`}
           >
             <input type="radio" name="suspect" id={`suspect-${s.id}`} checked={choice === s.id} onChange={() => setChoice(s.id)} className="sr-only" />
@@ -67,55 +83,51 @@ export function VotingScreen(p: GuestScreenProps) {
         ))}
       </fieldset>
       <Problem>{actionError}</Problem>
-      <Button primary disabled={busy || !choice} onClick={() => act("/vote", { suspectId: choice })}>
-        Seal my answer
+      <Button kind="primary" disabled={busy || !choice} onClick={() => act("/vote", { suspectId: choice })}>
+        Lock in my answer
       </Button>
       {detectiveFoot}
-      <HostFallback {...p} label="Read the truth now" />
+      <HostFallback {...p} label="Reveal the answer now" />
     </Board>
   );
 }
 
 export function RevealScreen({ v }: GuestScreenProps) {
   const r = v.reveal!;
-  const nameOf = (id: string | null) => full(v.guests.find((g) => g.id === id));
+  const names = v.guests.map((g) => g.name);
+  const guestName = (id: string | null) => full(v.guests.find((g) => g.id === id));
   const verdict = r.caught
-    ? `${r.rightCount} of ${r.juryCount} named ${r.murderer.name}. ${full(r.murderer)} is caught.`
-    : `Only ${r.rightCount} of ${r.juryCount} named ${r.murderer.name}. ${full(r.murderer)} walks free.`;
-  const top = <TopBar left={v.title?.toUpperCase()} right={<Tag>THE TRUTH</Tag>} />;
+    ? `${r.rightCount} of ${r.juryCount} named ${r.murderer.name}. Caught.`
+    : `Only ${r.rightCount} of ${r.juryCount} named ${r.murderer.name}. They got away with it.`;
 
   if (v.role.kind === "detective") {
     return (
       <Board
         blood={4}
         aside={
-          <>
-            <Paper label="HOW THE PIECES FIT" tilt={1} light>
-              <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[16px] leading-normal">
-                {r.howItFits.map((x) => (
-                  <li key={x} className="border-l-2 border-ink-soft pl-3">{x}</li>
-                ))}
-              </ul>
-            </Paper>
-          </>
+          <Panel label="How the clues fit">
+            <Numbered items={r.howItFits} names={names} />
+          </Panel>
         }
       >
-        {top}
-        <Title>Read this to the room</Title>
-        <Paper label="READ ALOUD" stamp="CASE CLOSED">
-          <Clue>{r.readAloud}</Clue>
-        </Paper>
-        <Paper label="WHO SAW THROUGH IT" tilt={-0.8}>
-          <ul className="m-0 flex list-none flex-col p-0 text-[16px]">
+        <TopBar name={`${nameOf(v)} · detective`} right="THE ANSWER" />
+        <Title>Read this to everyone</Title>
+        <Sheet label="Read aloud">
+          <Clue names={names}>{r.readAloud}</Clue>
+        </Sheet>
+        <Panel label="Who got it right">
+          <ul className="m-0 flex list-none flex-col p-0 text-base">
             {r.tally.map((t) => (
-              <li key={t.guestId} className="flex justify-between gap-3 border-b border-dashed border-ink-soft py-2 last:border-0">
-                <span>{nameOf(t.guestId)}</span>
-                <span className={t.right ? "text-ink" : "text-blood"}>{t.named ? (t.right ? "saw it" : `named ${nameOf(t.named)}`) : "no answer"}</span>
+              <li key={t.guestId} className="flex justify-between gap-3 border-b border-line py-2 last:border-0">
+                <span>{guestName(t.guestId)}</span>
+                <span className={t.right ? "font-semibold text-text" : "text-muted"}>
+                  {t.named ? (t.right ? "Got it" : `Named ${guestName(t.named)}`) : "No answer"}
+                </span>
               </li>
             ))}
           </ul>
-        </Paper>
-        <p className="m-0 text-[20px] leading-snug">{verdict}</p>
+        </Panel>
+        <p className="m-0 font-display text-[24px] font-bold leading-snug">{verdict}</p>
       </Board>
     );
   }
@@ -123,22 +135,21 @@ export function RevealScreen({ v }: GuestScreenProps) {
   if (v.role.kind === "murderer") {
     return (
       <Board blood={4}>
-        {top}
-        <Title sub={verdict}>{r.caught ? "You are found out" : "You walk free"}</Title>
-        <Hint>The detective has the full account.</Hint>
+        <TopBar name={nameOf(v)} right="THE ANSWER" />
+        <Title sub={verdict}>{r.caught ? "You've been caught" : "You got away with it"}</Title>
+        <Hint>The detective is reading out the full story.</Hint>
       </Board>
     );
   }
 
   return (
     <Board blood={4}>
-      {top}
-      <Title sub={`${r.youWereRight ? "You saw through it." : "You were fooled."} The detective has the full account.`}>
-        It was {full(r.murderer)}
-      </Title>
-      <Paper label="THE VERDICT" stamp="CASE CLOSED">
-        <Clue>{verdict}</Clue>
-      </Paper>
+      <TopBar name={nameOf(v)} right="THE ANSWER" />
+      <Title sub={r.youWereRight ? "You got it right." : "You were fooled."}>It was {full(r.murderer)}</Title>
+      <Sheet label="The verdict">
+        <p className="m-0 font-display text-[21px] font-medium leading-[1.38]">{verdict}</p>
+      </Sheet>
+      <Hint>The detective is reading out the full story.</Hint>
     </Board>
   );
 }

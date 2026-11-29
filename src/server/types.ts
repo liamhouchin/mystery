@@ -8,7 +8,8 @@ export type Stage = "lobby" | "generating" | "briefs" | "room" | "voting" | "rev
 export type GameConfig = {
   victim: { name: string; tie: string };
   mood: Mood;
-  setting: "manor" | "real";
+  /** A ready-made setting by id, or "custom" with the host's own words. */
+  setting: { id: string; name: string; description: string };
   rooms: Room[];
   minutesPerRoom: number;
 };

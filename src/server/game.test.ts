@@ -5,6 +5,7 @@ import type { GenerationInput } from "@/lib/engine/input";
 import type { Mystery } from "@/lib/engine/schema";
 import * as game from "./game";
 import { MemoryStore } from "./memory-store";
+import { fallbackRooms } from "@/lib/engine/rooms";
 import type { View } from "./view";
 
 /** The fixture mystery, with every secret and clue made unique so leaks can be spotted. */
@@ -116,6 +117,29 @@ describe("joining", () => {
     for (let i = 0; i < 5; i++) must(await game.createGame(d, body, "ip-9"));
     expect(await game.createGame(d, body, "ip-9")).toEqual({ ok: false, error: "rate_limited" });
     expect((await game.createGame(d, body, "ip-10")).ok).toBe(true);
+  });
+});
+
+describe("settings", () => {
+  const body = { hostName: "Liam", victimName: "V", victimTie: "Our host", mood: "dry_serious", roomCount: 4, minutesPerRoom: 10 };
+  it("uses a ready-made setting's rooms", async () => {
+    const { d } = setup();
+    const c = must(await game.createGame(d, { ...body, settingId: "night-train" }, "ip"));
+    const v = guestView(must(await game.view(d, c.code, c.token)));
+    expect(v.rooms.map((r) => r.id)).toEqual(["dining-car", "lounge", "sleeper", "compartment"]);
+  });
+  it("asks for rooms when the host describes their own", async () => {
+    const { d } = setup();
+    let asked = "";
+    d.rooms = async (description) => { asked = description; return { rooms: fallbackRooms(4) }; };
+    const c = must(await game.createGame(d, { ...body, settingId: "custom", customSetting: "A frat house on game night" }, "ip"));
+    expect(asked).toBe("A frat house on game night");
+    expect(guestView(must(await game.view(d, c.code, c.token))).rooms).toHaveLength(4);
+  });
+  it("refuses an unknown setting or an empty description", async () => {
+    const { d } = setup();
+    expect(await game.createGame(d, { ...body, settingId: "moon-base" }, "ip")).toEqual({ ok: false, error: "bad_request" });
+    expect(await game.createGame(d, { ...body, settingId: "custom", customSetting: " " }, "ip")).toEqual({ ok: false, error: "bad_request" });
   });
 });
 

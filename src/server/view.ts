@@ -1,5 +1,5 @@
 import type { Room } from "@/lib/engine/input";
-import type { Character } from "@/lib/engine/schema";
+import type { Character as MysteryCharacter } from "@/lib/engine/schema";
 import type { Game, Guest, Vote } from "./types";
 
 /**
@@ -11,18 +11,26 @@ import type { Game, Guest, Vote } from "./types";
 
 export type PublicGuest = { id: string; name: string; surname: string | null };
 
+/** What a guest or the culprit can talk about. Both get the same shape, so their screens look alike. */
+export type Character = {
+  surname: string;
+  roleLine: string;
+  personality: string;
+  secret: string;
+  evening: string; // the culprit's is their cover story
+  talkAbout: string[];
+  ask: { name: string; question: string } | null;
+};
+
 export type GuestRole =
   | { kind: "unassigned" }
-  | { kind: "guest"; surname: string; roleLine: string; secret: string; clues: { roomId: string; text: string }[] }
-  | {
+  | ({ kind: "guest"; clues: { roomId: string; text: string }[] } & Character)
+  | ({
       kind: "murderer";
-      surname: string;
-      roleLine: string;
-      secret: string;
       whatYouDid: string;
       coverStory: string;
       tips: { roomId: string; text: string }[];
-    }
+    } & Character)
   | {
       kind: "detective";
       surname: string;
@@ -39,6 +47,7 @@ export type BaseView = {
   hostId: string | null;
   detectiveId: string | null;
   victimName: string;
+  settingName: string;
   minutesPerRoom: number;
   rooms: Room[]; // the plan of the house; not secret
   roomIndex: number;
@@ -52,6 +61,8 @@ export type VotingView = {
   mine: string | null;
   sealed: number;
   expected: number;
+  /** Who has not answered yet. Names only; never what anyone chose. */
+  waiting: string[];
 };
 
 export type RevealView = {
@@ -85,7 +96,7 @@ export const MAX_ATTEMPTS_PER_RUN = 3;
 /** An attempt that has not reported back after this long is treated as lost. */
 export const ATTEMPT_STALE_MS = 330_000;
 
-const characterOf = (game: Game, name: string): Character | undefined =>
+const characterOf = (game: Game, name: string): MysteryCharacter | undefined =>
   game.mystery?.characters.find((c) => c.guest === name);
 
 const publicGuest = (game: Game, g: Guest): PublicGuest => ({
@@ -115,6 +126,20 @@ export function approversFor(game: Game, guests: Guest[], requesterId: string): 
   if (named.length) return [...new Set(named)];
   // The host is also the detective and is the one locked out: anyone else may approve.
   return guests.filter((g) => g.id !== requesterId).map((g) => g.id);
+}
+
+function characterFields(c: MysteryCharacter, evening: string): Character {
+  // Older mysteries were written before these fields existed.
+  const ask = c.ask as MysteryCharacter["ask"] | null | undefined;
+  return {
+    surname: c.surname,
+    roleLine: c.roleLine,
+    personality: c.personality ?? "",
+    secret: c.secret ?? "",
+    evening,
+    talkAbout: c.talkAbout ?? [],
+    ask: ask?.guest && ask.question ? { name: ask.guest, question: ask.question } : null,
+  };
 }
 
 export function verdict(game: Game, guests: Guest[], votes: Vote[]) {
@@ -147,6 +172,7 @@ export function buildView(
     hostId: game.hostGuestId,
     detectiveId: game.detectiveGuestId,
     victimName: game.config.victim.name,
+    settingName: typeof game.config.setting === "string" ? "Country manor" : game.config.setting.name,
     minutesPerRoom: game.config.minutesPerRoom,
     rooms: game.config.rooms,
     roomIndex: game.roomIndex,
@@ -184,9 +210,7 @@ export function buildView(
     } else if (c.kind === "murderer" && c.murderer) {
       role = {
         kind: "murderer",
-        surname: c.surname,
-        roleLine: c.roleLine,
-        secret: c.secret ?? "",
+        ...characterFields(c, c.murderer.coverStory),
         whatYouDid: c.murderer.whatYouDid,
         coverStory: c.murderer.coverStory,
         tips: c.murderer.tips.slice(0, through + 1).map((t) => ({ roomId: t.roomId, text: t.text })),
@@ -194,9 +218,7 @@ export function buildView(
     } else {
       role = {
         kind: "guest",
-        surname: c.surname,
-        roleLine: c.roleLine,
-        secret: c.secret ?? "",
+        ...characterFields(c, c.evening ?? ""),
         clues: c.clues.slice(0, through + 1).map((x) => ({ roomId: x.roomId, text: x.text })),
       };
     }
@@ -215,6 +237,7 @@ export function buildView(
       mine,
       sealed: votes.length,
       expected: guests.length,
+      waiting: guests.filter((g) => !votes.some((x) => x.guestId === g.id)).map((g) => g.name),
     };
   }
 

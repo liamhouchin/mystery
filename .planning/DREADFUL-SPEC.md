@@ -27,7 +27,7 @@ Two references sit beside this file:
 10. After the last room everyone, the detective included, seals one accusation. It cannot be changed.
 11. The murderer is caught when strictly more than half of the non-murderer guests name them. A missing answer counts as wrong. The murderer's own answer is not counted.
 12. Once the mystery is written the guest list is fixed. No late joiners.
-13. Setting: an imagined manor by default (no moving about needed), or the real house, described by the host.
+13. Setting: one of six ready-made places (country manor, ski lodge, ocean liner, Highland castle, Hollywood mansion, night train), or one the host describes in a sentence, for which a short model call draws the rooms. The real house is a later option.
 14. Free and without accounts in v1.
 
 ## 3. The flow
@@ -109,7 +109,11 @@ type Mystery = {
     surname: string;            // fictional
     kind: 'guest' | 'murderer' | 'detective';
     roleLine: string;           // one sentence: who they are to the victim
+    personality: string;        // one sentence and a habit to play
     secret: string | null;      // null for the detective
+    evening: string;            // guests: what they did tonight, as they tell it; "" otherwise
+    talkAbout: string[];        // 2 or 3 things to bring up; [] for the detective
+    ask: { guest: string; question: string };  // a pointed question for another guest; empty for the detective
     clues: { roomId: string; text: string; timelineRef: number;
              implicatesMurderer: boolean; physical: boolean }[];  // guests only, one per room
     murderer: { whatYouDid: string; coverStory: string;
@@ -253,29 +257,26 @@ Mobile first at 390px wide. It must work in mobile Safari and Chrome with no ins
 
 ## 7. Look and copy
 
-Direction "case file": evidence pinned to a blackboard. `reference/style-case-file.dc.html` is the reference screen.
+Direction "Dossier", chosen 29 November after the family playtest. The earlier blackboard and typewriter look read as home-made. Reference: the "New look" page of the design canvas.
 
 | Token | Value | Use |
 |---|---|---|
-| board | `#1e2324` | Page background, with very faint chalk smudges |
-| chalk | `#ece8df` | Text and outlines on the board |
-| chalk-dim | `#cfcbc2` | Secondary text on the board |
-| paper | `#efe3c4` | Statement cards, tags, primary buttons |
-| paper-light | `#f7f2e6` | The pinned plan card |
-| ink | `#2a2118` | Text on paper |
-| ink-soft | `#5a4a36` | Secondary text on paper |
-| blood | `#9c2b22` | Labels, stamps, room names on the plan, the pin |
-| blood-wet | `#a01c1c` | Splatter only |
-| here | `#f1d9cf` | Fill of the current room on the plan |
+| desk | `#15171c` | Page background |
+| surface / raised | `#1d2027` / `#222630` | Inputs, visited rooms |
+| line / line-strong | `#343944` / `#434956` | Borders |
+| text / muted / faint | `#e9eaec` / `#9aa0ab` / `#6c7280` | Text |
+| paper / ink | `#f3f1ec` / `#1b1c20` | The one main sheet per screen |
+| red | `#c8283a` | The one action per screen, the sheet's top edge, the current room |
+| amber | `#e0a64a` | Evidence the detective reads out, times on dark |
+| mark-time / mark-name | `#f6dcb0` / `#f3c9cd` | Highlighter on times and guests' names in a sheet |
 
-- One typeface everywhere: Special Elite (Google Fonts), falling back to Courier New, monospace. Headings 36px, clue text 19px at 1.5 line height, labels 12px uppercase with wide tracking.
-- Paper cards sit slightly crooked (rotate about 1.2 to 1.4 degrees, alternating), with a hard shadow and square corners. A red rubber stamp marks the card type ("witness statement").
-- Room titles are underlined with a hand-drawn chalk stroke.
-- Buttons: chalk outline on the board for secondary, solid paper for primary. Minimum height 48px.
-- Blood builds through the night. None at the brief, a few spots in the first room, more each room, heaviest in the last room and through the accusation and reveal. Draw it as layered SVG, decorative only. It sits on corners and edges and must never make a clue hard to read.
-- No emoji. No gradients beyond the faint chalk smudges.
-
-Copy: sentence case, plain and a little ominous, in the voice of the house. Always "guests", never "players" or "users". Errors stay in voice ("That name is already at the table"). The screens in the flow prototype set the tone.
+- Fraunces for titles and the main sheet's text, IBM Plex Sans for everything else, IBM Plex Mono for small labels.
+- Each screen has one paper sheet with a red top edge (the clue, the secret, the read-aloud) and at most one red button.
+- Guests' names and times of night are highlighted wherever they appear.
+- Blood builds room by room around the edges, behind solid boxes, never over text.
+- A guest's screen and the culprit's screen have exactly the same parts in the same places.
+- When the evening moves on, every phone shows "Everyone moves to the kitchen" for two seconds.
+- Copy is plain and short. Always "guests" or "players", never "users".
 
 ## 8. What to do with the existing repo
 
