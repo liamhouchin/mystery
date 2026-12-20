@@ -24,14 +24,14 @@ body {
   outline-offset: 3px;
 }
 
-@keyframes dreadful-fade {
+@keyframes cue-fade {
   from { opacity: 0; }
   12% { opacity: 1; }
   85% { opacity: 1; }
   to { opacity: 0; }
 }
 .cue {
-  animation: dreadful-fade 2.4s ease forwards;
+  animation: cue-fade 2.4s ease forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -40,7 +40,7 @@ body {
     transition: none !important;
   }
   .cue {
-    animation: dreadful-fade 2.4s steps(1, end) forwards !important;
+    animation: cue-fade 2.4s steps(1, end) forwards !important;
   }
 }
 

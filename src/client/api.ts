@@ -8,9 +8,9 @@ import type { View } from "@/server/view";
  * every access is guarded.
  */
 
-const TOKEN_KEY = (code: string) => `dreadful:token:${code}`;
-const PENDING_KEY = (code: string) => `dreadful:pending:${code}`;
-const COOKIE = (code: string) => `dreadful_${code}`;
+const TOKEN_KEY = (code: string) => `mystery:token:${code}`;
+const PENDING_KEY = (code: string) => `mystery:pending:${code}`;
+const COOKIE = (code: string) => `mystery_${code}`;
 const YEAR = 60 * 60 * 24 * 365;
 
 function readLocal(key: string): string | null {
@@ -61,7 +61,7 @@ export async function api<T = View>(path: string, opts: { body?: unknown; token?
       method: opts.body === undefined ? "GET" : "POST",
       headers: {
         "content-type": "application/json",
-        ...(opts.token ? { "x-dreadful-token": opts.token } : {}),
+        ...(opts.token ? { "x-game-token": opts.token } : {}),
       },
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
       cache: "no-store",

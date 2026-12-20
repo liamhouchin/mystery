@@ -1,8 +1,10 @@
-# Dreadful
+# Whodini (working name)
+
+The product name is set in `src/lib/brand.ts` only. Internal identifiers are neutral, so renaming means editing that one file.
 
 A murder mystery written for a group of 4 to 8 friends and the house they are in, played on their phones for one evening.
 
-The plan is `.planning/DREADFUL-SPEC.md`. Older plans for the earlier "Whodunit" version are in `.planning/archive/` and no longer apply.
+The plan is `.planning/SPEC.md`. Older plans for the earlier "Whodunit" version are in `.planning/archive/` and no longer apply.
 
 ## Status
 

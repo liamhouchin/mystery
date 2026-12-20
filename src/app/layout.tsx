@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Dreadful",
-  description: "A murder mystery written for your friends and your house, played on your phones for one evening.",
+  title: BRAND.name,
+  description: BRAND.tagline,
 };
 
 export const viewport: Viewport = {

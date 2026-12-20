@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { BRAND } from "@/lib/brand";
 
 /** Shared pieces of the dossier look. */
 
@@ -68,7 +69,7 @@ export function TopBar({ name, right }: { name?: string; right?: ReactNode }) {
           <span className="truncate">{name}</span>
         </span>
       ) : (
-        <span className="font-display text-lg font-bold">Dreadful</span>
+        <span className="font-display text-lg font-bold">{BRAND.name}</span>
       )}
       {right ? <span className="shrink-0 font-mono text-xs tracking-[0.08em] text-muted">{right}</span> : null}
     </div>

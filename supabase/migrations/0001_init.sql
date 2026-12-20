@@ -1,4 +1,4 @@
--- Dreadful: games, guests and sealed accusations.
+-- games, guests and sealed accusations.
 -- Paste into the Supabase SQL Editor and run once.
 --
 -- Phones never talk to the database. Only the server does, with the secret

@@ -6,7 +6,7 @@ import { SupabaseStore } from "./supabase-store";
 import type { Store } from "./types";
 
 /** The header each phone sends its token in. */
-export const TOKEN_HEADER = "x-dreadful-token";
+export const TOKEN_HEADER = "x-game-token";
 
 let store: Store | null = null;
 
@@ -20,8 +20,8 @@ function getStore(): Store {
     // Local play without a database. Lost when the dev server restarts. Kept
     // on globalThis because the dev server loads each route separately.
     console.warn("SUPABASE_URL or SUPABASE_SECRET_KEY is not set; games are kept in memory.");
-    const g = globalThis as { __dreadfulStore?: MemoryStore };
-    store = g.__dreadfulStore ??= new MemoryStore();
+    const g = globalThis as { __gameStore?: MemoryStore };
+    store = g.__gameStore ??= new MemoryStore();
   } else {
     throw new Error("SUPABASE_URL and SUPABASE_SECRET_KEY must be set.");
   }
