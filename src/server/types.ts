@@ -54,6 +54,23 @@ export type Guest = {
 
 export type Vote = { gameId: string; guestId: string; suspectGuestId: string; createdAt: string };
 
+/**
+ * The status row for one run of writing the mystery: one row per game and
+ * run. Server only. Holds no story text, so payments and ops can read it.
+ */
+export type Generation = {
+  gameId: string;
+  run: number;
+  status: "running" | "passed" | "failed";
+  attempts: number;
+  /** Short reason the last attempt failed ("error", "checks failed"); never story text. */
+  lastError: string | null;
+  usage: Usage;
+  startedAt: string;
+  updatedAt: string;
+  finishedAt: string | null;
+};
+
 export type GamePatch = Partial<Omit<Game, "id" | "code" | "version" | "creatorKey" | "createdAt">>;
 export type GuestPatch = Partial<Pick<Guest, "tokenHash" | "rejoinTokenHash" | "rejoinRequestedAt">>;
 
@@ -73,6 +90,9 @@ export interface Store {
   deleteGuest(id: string): Promise<void>;
   insertVote(vote: Vote): Promise<"ok" | "duplicate">;
   votes(gameId: string): Promise<Vote[]>;
+  /** Inserts or replaces the status row for (gameId, run). */
+  saveGeneration(gen: Generation): Promise<void>;
+  generation(gameId: string, run: number): Promise<Generation | null>;
   countGamesSince(since: string, creatorKey?: string): Promise<number>;
   deleteGamesBefore(before: string): Promise<void>;
 }

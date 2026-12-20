@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Game, GamePatch, Guest, GuestPatch, Store, Vote } from "./types";
+import type { Game, GamePatch, Generation, Guest, GuestPatch, Store, Vote } from "./types";
 
 type Row = Record<string, unknown>;
 
@@ -130,6 +130,31 @@ export class SupabaseStore implements Store {
       gameId: r.game_id as string, guestId: r.guest_id as string,
       suspectGuestId: r.suspect_guest_id as string, createdAt: r.created_at as string,
     }));
+  }
+
+  async saveGeneration(gen: Generation) {
+    const { error } = await this.db.from("generations").upsert(
+      {
+        game_id: gen.gameId, run: gen.run, status: gen.status, attempts: gen.attempts, last_error: gen.lastError,
+        usage: gen.usage, started_at: gen.startedAt, updated_at: gen.updatedAt, finished_at: gen.finishedAt,
+      },
+      { onConflict: "game_id,run" },
+    );
+    if (error) fail("save generation", error);
+  }
+
+  async generation(gameId: string, run: number) {
+    const { data, error } = await this.db
+      .from("generations").select("*").eq("game_id", gameId).eq("run", run).maybeSingle();
+    if (error) fail("read generation", error);
+    if (!data) return null;
+    const r = data as Row;
+    return {
+      gameId: r.game_id as string, run: r.run as number, status: r.status as Generation["status"],
+      attempts: r.attempts as number, lastError: (r.last_error ?? null) as string | null,
+      usage: r.usage as Generation["usage"], startedAt: r.started_at as string,
+      updatedAt: r.updated_at as string, finishedAt: (r.finished_at ?? null) as string | null,
+    };
   }
 
   async countGamesSince(since: string, creatorKey?: string) {

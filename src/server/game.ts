@@ -5,7 +5,7 @@ import { roomsForSetting } from "@/lib/engine/rooms";
 import { PRESETS, presetById, presetRooms } from "@/lib/engine/settings";
 import type { Room } from "@/lib/engine/input";
 import { hashToken, newCode, newId, newToken, normaliseCode } from "./tokens";
-import type { Game, Guest, Store } from "./types";
+import type { Game, GamePatch, Generation, Guest, Store } from "./types";
 import { approversFor, buildView, generationRunning, MAX_ATTEMPTS_PER_RUN, MAX_RUNS, type View } from "./view";
 
 /**
@@ -24,6 +24,11 @@ export type Deps = {
   rooms?: (description: string, count: number) => Promise<{ rooms: Room[] }>;
   limits?: { perCreatorPerDay: number; perDay: number };
   log?: (message: string) => void;
+  /**
+   * Runs slow work after the response is sent. Without it, the work runs
+   * before the response (tests, scripts).
+   */
+  defer?: (task: Promise<unknown>) => void;
 };
 
 export type ErrorCode =
@@ -226,12 +231,16 @@ export async function setDetective(d: Deps, code: string, token: string | null, 
 }
 
 // ---------------------------------------------------------------------------
-// Writing the mystery, one model call per request
+// Writing the mystery, one model call per attempt, in the background
 
 /**
  * In the lobby, the host starts a run. While generating, any guest's phone may
- * call this to run the next attempt, so the evening does not stall if the
- * host's phone sleeps. Only one attempt runs at a time.
+ * call this to start the next attempt when none is running, so the evening
+ * does not stall if the host's phone sleeps. Only one attempt runs at a time.
+ *
+ * The call returns as soon as the attempt is claimed; the model call itself
+ * runs after the response (d.defer) and reports back through the game row
+ * and the generation status row. Phones see progress by polling the view.
  */
 export async function generate(d: Deps, code: string, token: string | null): Promise<Result<View>> {
   const l = await load(d, code, token);
@@ -264,45 +273,97 @@ export async function generate(d: Deps, code: string, token: string | null): Pro
   }
   if (!claimed) return err("busy"); // another phone got there first
 
-  const input = generationInput(claimed, guests);
-  let result: AttemptResult | null = null;
-  try {
-    result = await (d.attempt ?? ((i, p) => attemptMystery(i, p)))(input, claimed.gen.previous);
-  } catch (e) {
-    d.log?.(`[${claimed.code}] attempt ${claimed.gen.attempt} threw: ${e instanceof Error ? e.message : String(e)}`);
-  }
+  // The status row is a record, not what phones read; a failed write must not
+  // strand a claimed attempt.
+  await saveStatus(d, claimed, { status: "running", lastError: null, finishedAt: null }).catch((e) =>
+    d.log?.(`[${claimed.code}] status row not saved: ${messageOf(e)}`),
+  );
+  const work = runAttempt(d, claimed, guests);
+  if (d.defer) d.defer(work);
+  else await work;
+  return view(d, code, token);
+}
 
+/** One model call for a claimed attempt, then records the outcome. Never throws. */
+async function runAttempt(d: Deps, claimed: Game, guests: Guest[]): Promise<void> {
+  const tag = `[${claimed.code}] attempt ${claimed.gen.attempt}`;
+  try {
+    let result: AttemptResult | null = null;
+    try {
+      result = await (d.attempt ?? ((i, p) => attemptMystery(i, p)))(generationInput(claimed, guests), claimed.gen.previous);
+    } catch (e) {
+      d.log?.(`${tag} threw: ${messageOf(e)}`);
+    }
+    if (result && !result.mystery) d.log?.(`${tag} failed: ${result.failures.join(" | ")}`);
+
+    const { status, lastError, patch } = attemptOutcome(claimed, result);
+    // A stale attempt finishing late fails the version check and is ignored.
+    const saved = await d.store.updateGame(claimed.id, claimed.version, patch);
+    if (!saved) return;
+    const finishedAt = status === "running" ? null : nowOf(d).toISOString();
+    await saveStatus(d, saved, { status, lastError, finishedAt });
+  } catch (e) {
+    // Nothing is waiting on this promise, so log rather than throw. The game
+    // row still has startedAt set; a phone takes over once it goes stale.
+    d.log?.(`${tag} could not be recorded: ${messageOf(e)}`);
+  }
+}
+
+/**
+ * What one attempt's result does to the game: passed moves to briefs, a
+ * failure with attempts left keeps generating, the last failure returns to
+ * the lobby. A null result means the call threw.
+ */
+function attemptOutcome(
+  claimed: Game,
+  result: AttemptResult | null,
+): { status: Generation["status"]; lastError: string | null; patch: GamePatch } {
+  let summary = "error";
+  if (result) summary = result.mystery ? "passed" : result.failures.join(" | ");
   const gen = {
     ...claimed.gen,
     startedAt: null,
     usage: result ? addUsage(claimed.gen.usage, result.usage) : claimed.gen.usage,
-    log: [
-      ...claimed.gen.log,
-      `run ${claimed.gen.run} attempt ${claimed.gen.attempt}: ${
-        result ? (result.mystery ? "passed" : result.failures.join(" | ")) : "error"
-      }`,
-    ].slice(-30),
+    log: [...claimed.gen.log, `run ${claimed.gen.run} attempt ${claimed.gen.attempt}: ${summary}`].slice(-30),
   };
-  if (result && !result.mystery) d.log?.(`[${claimed.code}] attempt ${claimed.gen.attempt} failed: ${result.failures.join(" | ")}`);
 
   if (result?.mystery) {
-    // A stale request finishing late fails this version check and is ignored.
-    await d.store.updateGame(claimed.id, claimed.version, {
-      stage: "briefs",
-      mystery: result.mystery,
-      roomIndex: 0,
-      gen: { ...gen, previous: null },
-    });
-  } else if (claimed.gen.attempt < MAX_ATTEMPTS_PER_RUN) {
-    await d.store.updateGame(claimed.id, claimed.version, { gen: { ...gen, previous: result?.next ?? null } });
-  } else {
-    await d.store.updateGame(claimed.id, claimed.version, {
-      stage: "lobby",
-      murdererGuestId: null,
-      gen: { ...gen, previous: null, failed: true },
-    });
+    return {
+      status: "passed",
+      lastError: null,
+      patch: { stage: "briefs", mystery: result.mystery, roomIndex: 0, gen: { ...gen, previous: null } },
+    };
   }
-  return view(d, code, token);
+  const lastError = result ? "checks failed" : "error";
+  if (claimed.gen.attempt < MAX_ATTEMPTS_PER_RUN) {
+    return { status: "running", lastError, patch: { gen: { ...gen, previous: result?.next ?? null } } };
+  }
+  return {
+    status: "failed",
+    lastError,
+    patch: { stage: "lobby", murdererGuestId: null, gen: { ...gen, previous: null, failed: true } },
+  };
+}
+
+const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** Writes the status row for the game's current run from its gen state. */
+async function saveStatus(
+  d: Deps,
+  game: Game,
+  s: Pick<Generation, "status" | "lastError" | "finishedAt">,
+): Promise<void> {
+  const now = nowOf(d).toISOString();
+  const existing = await d.store.generation(game.id, game.gen.run);
+  await d.store.saveGeneration({
+    gameId: game.id,
+    run: game.gen.run,
+    attempts: game.gen.attempt,
+    usage: game.gen.usage,
+    startedAt: existing?.startedAt ?? now,
+    updatedAt: now,
+    ...s,
+  });
 }
 
 function generationInput(game: Game, guests: Guest[]): GenerationInput {
