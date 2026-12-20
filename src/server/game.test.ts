@@ -6,7 +6,7 @@ import type { Mystery } from "@/lib/engine/schema";
 import * as game from "./game";
 import { MemoryStore } from "./memory-store";
 import { fallbackRooms } from "@/lib/engine/rooms";
-import type { View } from "./view";
+import { MAX_ATTEMPTS_PER_RUN as MAX_ATTEMPTS, type View } from "./view";
 
 /** The fixture mystery, with every secret and clue made unique so leaks can be spotted. */
 function markedMystery(input: GenerationInput): Mystery {
@@ -184,6 +184,86 @@ describe("writing the mystery", () => {
     expect(await game.generate(d, l.code, l.tokens.Laura!)).toEqual({ ok: false, error: "busy" });
     tick(400_000);
     expect(guestView(must(await game.generate(d, l.code, l.tokens.Laura!))).stage).toBe("briefs");
+  });
+});
+
+describe("writing in the background", () => {
+  /** Deps whose model calls wait until the test calls settle(). */
+  function deferred(attempt: typeof passing = passing) {
+    let release = () => {};
+    let gate = new Promise<void>((r) => { release = r; });
+    const s = setup({ attempt: async (input: GenerationInput) => { await gate; return attempt(input); } });
+    const pending: Promise<unknown>[] = [];
+    s.d.defer = (p) => { pending.push(p); };
+    const settle = async () => {
+      release();
+      await Promise.all(pending.splice(0));
+      gate = new Promise<void>((r) => { release = r; });
+    };
+    return { ...s, settle };
+  }
+
+  it("answers straight away while the attempt runs, then moves to briefs", async () => {
+    const { d, store, settle } = deferred();
+    const l = await lobby(d);
+    const v = guestView(must(await game.generate(d, l.code, l.tokens.Liam!)));
+    expect(v.stage).toBe("generating");
+    expect(v.generation.running).toBe(true);
+    const g = (await store.gameByCode(l.code))!;
+    expect((await store.generation(g.id, 1))?.status).toBe("running");
+
+    await settle();
+    expect(guestView(must(await game.view(d, l.code, l.tokens.Mike!))).stage).toBe("briefs");
+    const row = (await store.generation(g.id, 1))!;
+    expect(row).toMatchObject({ status: "passed", attempts: 1, lastError: null });
+    expect(row.finishedAt).not.toBeNull();
+  });
+
+  it("refuses a second start while the background attempt runs", async () => {
+    const { d } = deferred();
+    const l = await lobby(d);
+    must(await game.generate(d, l.code, l.tokens.Liam!));
+    expect(await game.generate(d, l.code, l.tokens.Laura!)).toEqual({ ok: false, error: "busy" });
+  });
+
+  it("marks the run failed after the last attempt, with no story text in the row", async () => {
+    const { d, store, settle } = deferred(failing);
+    const l = await lobby(d);
+    must(await game.generate(d, l.code, l.tokens.Liam!));
+    await settle();
+    const g = (await store.gameByCode(l.code))!;
+    expect((await store.generation(g.id, 1))).toMatchObject({ status: "running", attempts: 1, lastError: "checks failed" });
+    for (const who of ["Mike", "Laura"] as const) {
+      must(await game.generate(d, l.code, l.tokens[who]!));
+      await settle();
+    }
+    const row = (await store.generation(g.id, 1))!;
+    expect(row).toMatchObject({ status: "failed", attempts: MAX_ATTEMPTS });
+    expect(JSON.stringify(row)).not.toContain("Laura's clue");
+    expect(guestView(must(await game.view(d, l.code, l.tokens.Liam!))).stage).toBe("lobby");
+
+    // A second run gets its own row.
+    must(await game.generate(d, l.code, l.tokens.Liam!));
+    expect((await store.generation(g.id, 2))?.status).toBe("running");
+  });
+
+  it("records a thrown attempt as an error and lets a phone retry", async () => {
+    let calls = 0;
+    const flaky = async (input: GenerationInput) => {
+      calls++;
+      if (calls === 1) throw new Error("socket hang up");
+      return passing(input);
+    };
+    const { d, store, settle } = deferred(flaky as typeof passing);
+    const l = await lobby(d);
+    must(await game.generate(d, l.code, l.tokens.Liam!));
+    await settle();
+    const g = (await store.gameByCode(l.code))!;
+    expect((await store.generation(g.id, 1))?.lastError).toBe("error");
+    expect(guestView(must(await game.view(d, l.code, l.tokens.Erin!))).generation.running).toBe(false);
+    must(await game.generate(d, l.code, l.tokens.Erin!));
+    await settle();
+    expect((await store.generation(g.id, 1))).toMatchObject({ status: "passed", attempts: 2 });
   });
 });
 

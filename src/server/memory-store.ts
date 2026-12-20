@@ -1,4 +1,4 @@
-import type { Game, GamePatch, Guest, GuestPatch, Store, Vote } from "./types";
+import type { Game, GamePatch, Generation, Guest, GuestPatch, Store, Vote } from "./types";
 
 const copy = <T>(x: T): T => structuredClone(x);
 
@@ -7,6 +7,7 @@ export class MemoryStore implements Store {
   games = new Map<string, Game>();
   guestRows = new Map<string, Guest>();
   voteRows: Vote[] = [];
+  generationRows: Generation[] = [];
 
   async insertGame(game: Game) {
     if ([...this.games.values()].some((g) => g.code === game.code)) throw new Error("duplicate code");
@@ -61,6 +62,16 @@ export class MemoryStore implements Store {
     return this.voteRows.filter((v) => v.gameId === gameId).map(copy);
   }
 
+  async saveGeneration(gen: Generation) {
+    this.generationRows = this.generationRows.filter((r) => !(r.gameId === gen.gameId && r.run === gen.run));
+    this.generationRows.push(copy(gen));
+  }
+
+  async generation(gameId: string, run: number) {
+    const r = this.generationRows.find((x) => x.gameId === gameId && x.run === run);
+    return r ? copy(r) : null;
+  }
+
   async countGamesSince(since: string, creatorKey?: string) {
     return [...this.games.values()].filter(
       (g) => g.createdAt >= since && (creatorKey === undefined || g.creatorKey === creatorKey),
@@ -73,6 +84,7 @@ export class MemoryStore implements Store {
         this.games.delete(g.id);
         for (const x of [...this.guestRows.values()]) if (x.gameId === g.id) this.guestRows.delete(x.id);
         this.voteRows = this.voteRows.filter((v) => v.gameId !== g.id);
+        this.generationRows = this.generationRows.filter((r) => r.gameId !== g.id);
       }
     }
   }
