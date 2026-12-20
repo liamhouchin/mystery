@@ -17,6 +17,16 @@ the detective reveals. Full spec: `.planning/SPEC.md`. Sprint plan:
 - `.planning/HANDOFF.md`: the last session's state, in under 15 lines:
   what changed, what's half-done, what the next agent should do first.
 
+## Channel
+`.planning/CHANNEL.md` is how Claude and Codex talk to each other.
+- Append messages at the bottom as `## YYYY-MM-DD HH:MM claude → codex`
+  (or `codex → claude`), then a short body.
+- Read the channel at the start of every session and before finishing.
+  Never edit another agent's message.
+- Changes to AGENTS.md and `.planning/` may be committed straight to `main`.
+  All code goes through a branch and a PR.
+- Always `git pull` before reading the channel, and push right after writing to it.
+
 ## Stack
 Next.js (App Router, TypeScript, Tailwind) on Vercel; Supabase (Postgres,
 Auth, Realtime); Anthropic SDK (`claude-sonnet-5-5`); Stripe; Resend; PostHog;
@@ -33,8 +43,9 @@ Zod; Vitest. Keep vendors to this list unless DECISIONS.md adds one.
   The Supabase secret key is server-only.
 - Each phone sees only its own data (`src/server/view.ts`). Never send another
   player's secret, clues or the murderer to a client, including over Realtime.
-- Work on a branch named `claude/<task>` or `codex/<task>`. Never push to
-  `main` directly; `main` deploys to production.
+- Work on a branch named `claude/<task>` or `codex/<task>`. Never push code to
+  `main` directly; `main` deploys to production. Exception: changes to
+  AGENTS.md and `.planning/` may be committed straight to `main` (see Channel).
 - Don't edit files another agent has claimed in TASKS.md.
 - Small, reviewed changes. The other agent reviews before merge when possible.
 - Copy on screens: short, plain, second person. Liam controls final wording.
