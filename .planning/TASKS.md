@@ -1,0 +1,28 @@
+# Task board
+Format: - [ ] task (owner: claude | codex | liam | unclaimed)
+
+## Liam
+- [ ] Upgrade Vercel and Supabase to Pro (owner: liam)
+- [ ] Create a staging Supabase project (owner: liam)
+- [ ] Rotate Anthropic and Supabase keys; set Anthropic monthly cap (owner: liam)
+- [ ] Open Stripe (ynotus), Resend, PostHog accounts (owner: liam)
+- [ ] Holiday playtests; report back (owner: liam)
+
+## Build
+- [ ] Financial projections, $5 vs $10 (owner: claude)
+- [ ] Upgrade Next.js to current (owner: unclaimed)
+- [ ] Background story generation with status row (owner: unclaimed)
+- [ ] Rate limits in Postgres (owner: unclaimed)
+- [ ] Moderation check on custom setting and victim text (owner: claude)
+- [ ] Host sign-in: Supabase Auth, Google + email link via Resend (owner: unclaimed)
+- [ ] Stripe 7-day pass, webhooks, auto-refund on failed generation (owner: codex)
+- [ ] Practice round: pre-written, 2 rooms (owner: claude)
+- [ ] Supabase Realtime pings + polling fallback (owner: unclaimed)
+- [ ] Load test: 100 games at once (owner: codex)
+- [ ] PostHog funnel + error tracking (owner: unclaimed)
+- [ ] Landing page, legal pages (owner: claude)
+- [ ] Remove leftover railway.json / nixpacks.toml (owner: unclaimed)
+
+## Later
+- [ ] Character art in Blender (archetypes first, for the ad and landing page)
+- [ ] Single-player mode research

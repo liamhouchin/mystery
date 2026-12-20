@@ -1,0 +1,236 @@
+DREADFUL: CHRISTMAS SPRINT PRD
+Sprint: Sun 20 Dec 2026 to Sun 3 Jan 2027 (two weeks)
+Owner: Liam
+Version 2 (decisions folded in, 20 Dec)
+
+0. DECISIONS
+  - Goal changed: public launch and start advertising at the end of the
+    break (~3-4 Jan), not a closed beta.
+  - 7-day pass, no auto-renew. Price pending projections ($5 vs $10).
+  - Naming: a dedicated spitball session. It blocks the domain, the Stripe
+    account name and the landing page, so it happens first (this week).
+  - Financial projections before locking the price.
+  - Tech bar: build it like a team that has shipped at scale. Pay for
+    the right base now, but don't overbuild for users we don't have yet.
+  - Security audits: ad hoc, not scheduled.
+  - Holiday playtests: Liam reports back; fixes go into week 2.
+  - Liam's availability: any day.
+  - Single-player mode: new idea, parked for after launch (section 9).
+  - Everything else: defaults (18+, email link + Google, practice round
+    is the free trial, auto-refund on failure, Stripe under ynotus,
+    $25/day AI cap, lean on Claude usage).
+
+  Stack decisions (scale-first, not overbuilt):
+  - Vercel Pro ($20/mo). Required anyway: Hobby is non-commercial only.
+  - Supabase Pro ($25/mo): daily backups, no pausing, room for Realtime.
+  - Website at launch (add to home screen); native app only after traction.
+  - Vendors kept to six: Vercel, Supabase, Anthropic, Stripe, Resend, PostHog.
+  - Supabase Auth for hosts: Google + email link (emails sent via Resend).
+  - Stripe Checkout + webhooks; the pass lives in our database, not in
+    Stripe lookups at game time.
+  - Supabase Realtime pings for game state; each phone fetches its own
+    view; polling kept as fallback.
+  - Story generation runs in the background on Vercel (after the response,
+    long function timeout) with a status row. No separate job vendor.
+  - PostHog for funnel analytics and error tracking (no Sentry).
+  - Rate limits in Postgres (no Redis); hard monthly cap set in Anthropic.
+  - Separate staging and production (two Supabase projects, Vercel
+    preview deploys), so nothing is tested on live players.
+
+
+1. SUMMARY
+By 3 January, Dreadful should be ready for people outside the family to pay
+for and play. That means a name, a $5 price, safe and stable under load, and
+a free practice round. The game already works end to end, and two family
+playtests went well. This sprint turns a working prototype into a product
+and ends in a public launch.
+
+
+2. GOALS AND NON-GOALS
+Goals:
+  1. A host can pay $5 and run a game with no help from Liam.
+  2. A first-time group can learn the game from the screens alone, starting
+     with a free practice round.
+  3. The site survives 100 games running at once without falling over or
+     running up the AI bill.
+  4. Nothing a guest types can make the AI write something harmful, and no
+     one can see another player's secrets.
+  5. A name, a domain and enough launch material (landing page, one ad
+     script, legal pages) to push to production.
+
+Not in this sprint:
+  - Public marketing push 
+  - A native phone app (it stays a website)
+  - Full visual redesign. That runs in the separate design-styles session.
+    This sprint keeps the Dossier look unless that session finishes first.
+
+
+3. CURRENT STATE
+Live: mysterygame-azure.vercel.app (Vercel, deploys from main)
+Code: github.com/liamhouchin/mystery
+Data: Supabase. Stories are written by Claude Sonnet 5.5.
+
+Area             | Built                                  | Gap
+-----------------|----------------------------------------|---------------------------------
+Mystery writing  | ~1 min, 9-30 cents/game, auto-repair   | 8-player games sometimes take
+                 |                                        | ~2.5 min; not re-measured
+Game flow        | QR lobby, detective, rooms, votes,     | No practice round, no replay
+                 | reveal                                 | with the same group
+Settings         | 6 presets + describe your own          | Custom setting untested live
+Reconnecting     | Refresh / lost signal / rejoin work    | Polling every 3s won't scale far
+Payments/accounts| None                                   | Needed to charge
+Security         | Per-guest views, daily spend cap       | Next.js security warnings; keys
+                 |                                        | pasted in chat (rotate); no filter
+                 |                                        | on what hosts type
+Monitoring       | None                                   | No error tracking or usage stats
+Legal            | None                                   | Privacy, terms, age note
+
+
+4. SCOPE: WORKSTREAMS
+A. Name and brand
+   Pick from a shortlist, check the domain, social handles and a basic
+   trademark search, then swap the name across the app.
+
+B. Pricing and payments
+   Stripe Checkout. Recommended: a $5 one-time 7-day pass with unlimited
+   games, no auto-renew. It's easier to trust, there's nothing to cancel,
+   and it fits how people actually play (one weekend, one party). Only the
+   host pays; guests never pay or sign up.
+
+C. Host accounts
+   Sign-in with an email link or Google, only for the host. It ties a pass
+   to a person and lets them see past games. Guests still join with no
+   account.
+
+D. Practice round
+   A free, short, pre-written mystery (no AI cost) that teaches the flow
+   in about 5 minutes. It doubles as the free trial before paying.
+
+E. Production readiness
+   - Upgrade Next.js, rotate the Anthropic and Supabase keys
+   - Hard spend limits per pass and per day in Anthropic and in the app
+   - Switch phones from polling to Supabase Realtime (polling as fallback)
+   - Load test: 100 games at once
+   - Error tracking (Sentry) and basic product analytics
+   - Re-measure 8-player timing; test the custom setting live
+
+F. Safety and legal
+   - Moderate the host's custom setting and victim text before generating
+   - Privacy policy, terms, refund policy, 18+ or 13+ note
+   - Delete game data after 30 days
+
+G. Launch assets
+   - Landing page (what it is, 30-second explainer, price, start button)
+   - Ad script for the dinner-party voiceover idea (script only; Blender
+     production comes later)
+   - Closed beta: 5 to 10 groups, a feedback form
+
+
+5. QUESTIONS FOR LIAM
+Name and brand
+  Q1. Which 3 names should I check for domain and trademark?
+      [Default: I propose 8, you pick 3] Yeah lets do a complete session where i talk and spitball ideas, you form those into naming ideas
+  Q2. Is "Dreadful" still in the running?           [Default: yes, as fallback]
+  Q3. Budget for a domain?                          [Default: up to $50/yr]
+
+Pricing
+  Q4. 7-day pass or $5/week subscription?           [Default: 7-day pass] 7 day pass, is $10 too much?
+  Q5. Price?                                        [Default: $5] i want to do some financial projectiosn to see what this looks like at scale. is it going to be worth the time/money i'll have to put in
+  Q6. Is the practice round the free trial, or is there also one free
+      full game?                                    [Default: practice round only] 
+  Q7. Refunds: automatic if the story fails to generate?  [Default: yes]
+  Q8. Is the Stripe account under you or under ynotus?    [Default: ynotus] 
+
+Accounts
+  Q9.  Sign-in method?                              [Default: email link + Google]
+  Q10. Should hosts see a history of past games?    [Default: yes, simple list]
+
+Game
+  Q11. Practice round length?                       [Default: 2 rooms, ~5 min]
+  Q12. "Play again with the same group" button?     [Default: yes, if time allows]
+  Q13. Any game changes from the family playtests still bugging you?
+       [Default: none; free text] will play this holiday and report back
+
+Production and cost
+  Q14. Max AI spend per day before the site pauses new games?
+       [Default: $25/day during beta]
+  Q15. OK to use paid tools (Sentry free tier, Vercel Pro $20/mo,
+       Supabase Pro $25/mo)?                        [Default: free tiers first] Yes but think about scale as well. I'd rather do the right thing up front instead of paying for it later. Make all technical decisions from the lens of a industry expert thats been building scalable software systems and mobile games for decades.
+  Q16. Want an outside AI audit of security (costs usage)?
+       [Default: one audit at the end, ask before running] doesn't need to determined right now, we can do ad hoc auditing
+
+Safety and legal
+  Q17. Minimum age?                                 [Default: 18+; it's a murder game]
+  Q18. OK with generated legal pages (not lawyer-reviewed) for the beta?
+       [Default: yes, for beta only]
+
+Launch
+  Q19. Target date for the closed beta?             [Default: Sat 2 Jan]
+  Q20. Who are the beta groups?                     [Default: you name 5-10] want to start advertising at the end of this break
+  Q21. Target for public launch?                    [Default: mid-February] end of this trip
+  Q22. Ad: script only this sprint?                 [Default: yes]
+
+Your time
+  Q23. Which days are you unavailable?              [Default: 24-26 Dec, 31 Dec-1 Jan] doesn't matter ill come to u
+  Q24. How should I spend your Claude usage: lean builds, or move fast?
+       [Default: lean, discuss before big builds] 
+
+
+6. TWO-WEEK SCHEDULE (revised for a public launch)
+Week 1: decide and lay foundations
+  Sun 20 Dec  PRD answered. Rotate keys. Financial projections.
+  Mon 21 Dec  Naming session. Staging/production split, Pro plans,
+              Next.js upgrade, Sentry, spend limits.
+  Tue 22 Dec  Name picked; domain bought. Host accounts.
+  Wed 23 Dec  Stripe pass + webhooks + refunds. Stripe account review starts.
+  24-26 Dec   Holiday playtests (Liam). Light build only.
+  Sun 27 Dec  Practice round. Background-job story generation.
+
+Week 2: harden and launch
+  Mon 28 Dec  Realtime. Input moderation. Rate limits. Playtest fixes.
+  Tue 29 Dec  Load test (100 games). 8-player timing. Custom setting test.
+  Wed 30 Dec  Name swap, landing page, legal pages, analytics events.
+  Thu 31 Dec  Ad script. Soft launch to 5-10 friend groups (paid, real cards).
+  Fri  1 Jan  Watch soft launch; fix.
+  Sat  2 Jan  Fixes. Security check (ad hoc). Go/no-go.
+  Sun  3 Jan  Public launch. First small paid ad test.
+
+Gates
+  - No payments until keys are rotated and spend limits are on.
+  - No public launch until: the load test passes, moderation is on, at
+    least 3 soft-launch groups finish a paid game, and no open bug that
+    stops a game.
+
+
+7. RISKS
+Risk                                   | Fallback
+---------------------------------------|---------------------------------------------
+Holidays eat the schedule              | Cut order: replay button, game history,
+                                       | ad script, realtime (keep polling)
+Stripe account review delays payouts   | Beta runs free with invite codes
+Chosen name is taken / trademarked     | Keep "Dreadful" for beta, rename before launch
+AI bill spikes under load              | Daily cap pauses new games; pass limits
+8-player games too slow                | Loading screen with the footsteps idea;
+                                       | cap beta at 6 players
+Someone types abusive custom settings  | Moderation blocks it; presets still work
+Legal pages not lawyer-reviewed        | Accept for launch; review once revenue starts
+Naming session slips                   | Launch as "Dreadful"; rename later is costly
+                                       | (domain, ads, Stripe), so don't let it slip
+Public launch is two weeks out         | Soft launch is the real test; public launch
+                                       | moves by days, not the gates
+
+
+8. LATER (AFTER THE SPRINT)
+  - Separate design-styles session (new looks for the whole app)
+  - Premium tier: blueprints, house renderings, character portraits
+    (Mr. Peabody & Sherman-inspired, original style, not a copy)
+  - Footsteps-between-rooms loading animation
+  - Ad production in Blender
+  - Branded text messages / SMS invites
+  - Real-house mode (use your own rooms)
+  - Single-player mode (see section 9)
+
+
+  9. THOUGHTS WHILE FILLING THIS OUT
+  - It'd be a nice feature to also have a single player version. Where you walk through a house or pre-written stories and have to piece together a murder. Build a light bones to this before we fully flesh it out. I'd want to test other versions out there today to see what works well, and how we could make it engaging to keep peopel playing in a session, maybe add in upgrades to make it like a game where you buy in and don't want ot quit.
+
