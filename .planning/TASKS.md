@@ -11,7 +11,7 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 ## Build
 - [ ] Financial projections, $5 vs $10 (owner: claude)
 - [ ] Upgrade Next.js to current (owner: codex; branch codex/nextjs-upgrade)
-- [ ] Background story generation with status row (owner: claude; branch claude/background-generation)
+- [ ] Background story generation with status row (owner: claude; PR #1 in review; run migration 0002 before deploy)
 - [ ] Rate limits in Postgres (owner: unclaimed)
 - [ ] Moderation check on custom setting and victim text (owner: claude)
 - [ ] Host sign-in: Supabase Auth, Google + email link via Resend (owner: unclaimed)
