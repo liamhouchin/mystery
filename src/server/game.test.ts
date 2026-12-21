@@ -144,10 +144,10 @@ describe("settings", () => {
       setting: { id: "custom", name: "Opera", description: "Opera house" } } });
     expect(guestView(must(await game.view(d, c.code, c.token))).rooms).toHaveLength(4);
   });
-  it("reserves creator and global capacity under concurrent starts", async () => {
+  it("bounds each creator without counting lobbies as written stories", async () => {
     const { d } = setup();
     d.limits = { perCreatorPerDay: 5, perDay: 7 };
-    for (const [ip, expected] of [["one", 5], ["two", 2]] as const) {
+    for (const [ip, expected] of [["one", 5], ["two", 5]] as const) {
       const results = await Promise.all(Array.from({ length: 200 }, () => game.createGame(d, body, ip)));
       expect(results.filter(r => r.ok)).toHaveLength(expected);
     }
@@ -773,4 +773,15 @@ describe("ready-made cases", () => {
     expect(JSON.stringify(after.mystery)).not.toContain("{{p");
     expect(JSON.stringify(v)).not.toContain("solution");
   });
+});
+
+it("reserves global written capacity at start and refuses excess calls", async () => {
+  let calls = 0;
+  const { d } = setup({ attempt: async input => { calls++; return passing(input); } });
+  d.limits = { perCreatorPerDay: 5, perDay: 1 };
+  const rooms = await Promise.all([lobby(d), lobby(d)]);
+  const results = await Promise.allSettled(rooms.map(l => game.generate(d, l.code, l.tokens.Liam!)));
+  expect(calls).toBe(1);
+  expect(results.filter(r => r.status === "fulfilled")).toHaveLength(1);
+  expect(results.find(r => r.status === "rejected")).toMatchObject({ reason: { reason: "rate_limited" } });
 });

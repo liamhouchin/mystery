@@ -1,3 +1,4 @@
+import { HostingDenied, dailyLimit } from "./hosting";
 import { storyById, castStory } from "./stories";
 import { accessories, portraitCount } from "@/lib/appearance";
 import { z } from "zod";
@@ -25,6 +26,7 @@ export type Deps = {
 };
 
 export type ErrorCode =
+  | "paused" | "pass_required" | "sign_in"
   | "not_found"
   | "bad_request"
   | "answered"
@@ -45,6 +47,9 @@ export type ErrorCode =
 
 /** What a phone shows for each error. In the voice of the house. */
 export const ERROR_COPY: Record<ErrorCode, string> = {
+  paused: "Written stories are paused. Choose a ready-made game.",
+  pass_required: "You need an active pass to host this game.",
+  sign_in: "Sign in to host. Guests can still join without an account.",
   not_found: "There is no gathering with that code.",
   bad_request: "Something in that was not quite right. Try again.",
   answered: "This request was already answered or expired.",
@@ -70,7 +75,7 @@ const err = <T>(error: ErrorCode): Result<T> => ({ ok: false, error });
 
 const nowOf = (d: Deps) => (d.now ? d.now() : new Date());
 const GAME_TTL_DAYS = 7;
-const DEFAULT_LIMITS = { perCreatorPerDay: 5, perDay: Number(process.env.MAX_GAMES_PER_DAY ?? 50) };
+const DEFAULT_LIMITS = { perCreatorPerDay: 5, perDay: dailyLimit };
 
 const Name = z.string().trim().min(1).max(24);
 
@@ -144,6 +149,7 @@ export async function createGame(
   d: Deps,
   body: unknown,
   creatorKey: string,
+  account?: string,
 ): Promise<Result<{ code: string; token: string }>> {
   const raw = z.object({ storyId: z.string().optional() }).passthrough().safeParse(body);
   if (!raw.success) return err("bad_request");
@@ -195,9 +201,10 @@ export async function createGame(
 
   for (let i = 0; ; i++) {
     try {
-      if (!await d.store.insertGame(game, limits)) return err("rate_limited");
+      if (!await d.store.insertGame(game, limits, account)) return err("rate_limited");
       break;
     } catch (e) {
+      if (e instanceof HostingDenied) return err(e.reason);
       if (i >= 4) throw e;
       game.code = newCode(); // a code clash; try another
     }
@@ -361,6 +368,7 @@ export async function generate(d: Deps, code: string, token: string | null): Pro
       return failed ? view(d, code, token) : err("busy");
     }
     claimed = await d.store.updateGame(game.id, game.version, {
+      stage: "generating",
       gen: { ...game.gen, attempt: game.gen.attempt + 1, startedAt: now.toISOString() },
     });
   } else {

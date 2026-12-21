@@ -1,3 +1,4 @@
+import { HostingDenied } from "./hosting";
 import type { Appearance } from "@/lib/appearance";
 import type { Game, GamePatch, Guest, ExitReason, Rejoin, SeatChange, Store, Vote } from "./types";
 
@@ -11,11 +12,16 @@ export class MemoryStore implements Store {
   private exits = new Map<string, Map<string, ExitReason>>();
   voteRows: Vote[] = [];
 
+  private writtenLimit = 50;
+  private starts = new Map<string, string>();
+
   async insertGame(game: Game, limits: Parameters<Store["insertGame"]>[1]) {
     const since = new Date(Date.parse(game.createdAt) - 86_400_000).toISOString();
     const recent = [...this.games.values()].filter(g => g.createdAt >= since);
-    if (recent.length >= limits.perDay ||
-        recent.filter(g => g.creatorKey === game.creatorKey).length >= limits.perCreatorPerDay) return false;
+    if (process.env.ENFORCE_PASSES === "true") throw new HostingDenied("sign_in");
+    this.writtenLimit = limits.perDay;
+    if (!game.config.storyId && recent.filter(g => !g.config.storyId && g.creatorKey === game.creatorKey)
+      .length >= limits.perCreatorPerDay) return false;
     if (recent.some(g => g.code === game.code)) throw new Error("duplicate code");
     this.games.set(game.id, copy(game));
     return true;
@@ -29,6 +35,11 @@ export class MemoryStore implements Store {
   async updateGame(id: string, expectedVersion: number, patch: GamePatch) {
     const g = this.games.get(id);
     if (!g || g.version !== expectedVersion) return null;
+    if (patch.stage === "generating" && !this.starts.has(id)) {
+      const day = patch.gen!.startedAt!.slice(0, 10);
+      if ([...this.starts.values()].filter(d => d === day).length >= this.writtenLimit) throw new HostingDenied("rate_limited");
+      this.starts.set(id, day);
+    }
     const next = { ...g, ...copy(patch), version: g.version + 1 };
     this.games.set(id, next);
     return copy(next);
@@ -135,6 +146,7 @@ export class MemoryStore implements Store {
     for (const g of [...this.games.values()]) {
       if (g.createdAt < before) {
         this.games.delete(g.id);
+        this.starts.delete(g.id);
         this.exits.delete(g.id);
         for (const r of await this.requests(g.id)) this.open.delete(r.id);
         for (const x of [...this.guestRows.values()]) if (x.gameId === g.id) {
