@@ -131,7 +131,8 @@ body:has(.opening dialog[open]) { overflow: hidden; }
   .study::after { background: linear-gradient(#171310bb, transparent 20% 39%, #171310 72%); }
 }
 @media (max-width: 560px) {
-  .start-actions { flex-direction: column; width: min(100%, 360px); gap: 10px; }
+  .start-actions { flex-direction: column; flex-wrap: nowrap; width: min(100%, 360px); gap: 10px; }
+  .start-actions .join { flex-basis: auto; }
   .start-actions > * { flex: auto; min-height: 48px; }
   .opening .wordmark { font-size: 22px; gap: 6px; }
   .opening header button { font-size: 13px; padding-inline: 12px; }

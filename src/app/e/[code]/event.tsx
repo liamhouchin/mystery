@@ -75,7 +75,8 @@ function Invite({ view, tokenRef, onChange }: {
       <div className="flex flex-col gap-1">
         <p className="text-lg font-semibold">{formatWhen(view.startsAt)}</p>
         {differentClock(view.startsAt, view.timeZone, here) && (
-          <p className="text-sm text-muted">That’s {formatWhen(view.startsAt, view.timeZone)} where {host ? "you set it" : view.host} is.</p>
+          <p className="text-sm text-muted">{host ? `That’s ${formatWhen(view.startsAt, view.timeZone)} in the party’s time zone.`
+            : `That’s ${formatWhen(view.startsAt, view.timeZone)} where ${view.host} is.`}</p>
         )}
         {view.venue && <p>{view.venue}</p>}
         <a className="text-sm underline" href={`/api/events/${view.code}/calendar`} download>Add to calendar</a>
@@ -127,7 +128,7 @@ function Reply({ view, tokenRef, onChange }: { view: EventView; tokenRef: React.
     <div className="flex flex-col gap-3">
       {mine ? <p>You replied <strong>{ANSWERS.find(a => a.value === mine.answer)!.label.toLowerCase()}</strong>, {mine.name}. Change it any time.</p>
         : <Field id="rsvp-name" label="Your first name" value={name} onChange={setName} maxLength={24} autoCapitalize="words" />}
-      <div className="party-answers" role="group" aria-label="Your reply">
+      <div className="party-answers party-reply" role="group" aria-label="Your reply">
         {ANSWERS.map(a => (
           <Button key={a.value} kind={mine?.answer === a.value ? "primary" : "secondary"} disabled={busy} onClick={() => answer(a.value)}>{a.label}</Button>
         ))}

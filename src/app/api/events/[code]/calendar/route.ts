@@ -13,7 +13,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
     if (!result.ok) return respond(result);
     const origin = new URL(req.url);
     const url = `${origin.origin}/e/${result.value.code}`;
-    const file = calendarFile(result.value, url, `${result.value.code}@${origin.host}`, new Date());
+    const file = calendarFile(result.value, url, `${result.value.code}@${origin.hostname}`, new Date());
     return new NextResponse(file, {
       headers: {
         "Content-Type": "text/calendar; charset=utf-8",
