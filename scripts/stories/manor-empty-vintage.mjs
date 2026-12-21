@@ -136,6 +136,15 @@ const story = {
   seats: {
     p1: {
       surname: "Vane",
+      card: {
+        tagline: "A wine critic who sniffs everything, even the tea, and says “how very interesting” when it isn’t.",
+        knows: "You’ve written about Sir Oswin’s cellar for years. He sends you a case every Christmas. Pure coincidence.",
+        wear: "Dress to be noticed: a cravat, a loud waistcoat, reading glasses on a chain and a very judgemental nose.",
+        facts: [
+          "You once called a claret “a tax return in a glass”. It was a compliment.",
+          "You can name any vintage blindfolded. Your rivals say the blindfold does the work.",
+        ],
+      },
       kind: "guest",
       roleLine: "A wine critic whose column can make or ruin a vintage.",
       personality: "Sniffs everything, even the tea; says “how very interesting” when something isn’t.",
@@ -155,6 +164,15 @@ const story = {
     },
     p2: {
       surname: "Ashby",
+      card: {
+        tagline: "The calmest person in any room, and a little smug about it. Says “quite so” far too often.",
+        knows: "You’ve run Fairley Hall for Sir Oswin for twenty years. He calls you indispensable when he wants something.",
+        wear: "Country-house tidy: a tweed waistcoat, a crisp shirt, a tie you could set a clock by and a pencil.",
+        facts: [
+          "You haven’t taken a day off since you arrived. The staff think you just switch off at night.",
+          "You think selling Fairley is a dreadful shame, and you’ll say so, politely, to anyone who asks.",
+        ],
+      },
       kind: "murderer",
       roleLine: "The estate steward, who has kept Fairley Hall’s books for twenty years.",
       personality: "Calm, precise, never without a pencil; says “quite so” when cornered.",
@@ -175,12 +193,30 @@ const story = {
     },
     p3: {
       surname: "Holt",
+      card: {
+        tagline: "A retired Scotland Yard inspector who lets silences stretch until somebody panics and fills them.",
+        knows: "Sir Oswin’s oldest friend. You’ve spent thirty years losing to him at billiards and pretending you let him win.",
+        wear: "Old-school detective: a tweed overcoat, a trilby and a small black notebook you write in very pointedly.",
+        facts: [
+          "You once solved a case because a man ate his peas with a knife. You still won’t explain it.",
+          "You’re down for the weekend to say goodbye to the old house before it’s sold.",
+        ],
+      },
       kind: "detective",
       roleLine: "A retired Scotland Yard inspector and Sir Oswin’s oldest friend, down for the weekend.",
       personality: "Lets silences stretch; writes everything in a small black notebook.",
     },
     p4: {
       surname: "Thorne",
+      card: {
+        tagline: "The family solicitor, who corrects every exaggeration and twirls a fountain pen when nervous.",
+        knows: "You’ve handled the Fairley family’s affairs for fifteen years. Tomorrow you’re here to see the sale signed.",
+        wear: "Pinstripes, a sober tie, half-moon glasses and a fountain pen. Always the fountain pen.",
+        facts: [
+          "You bill in six-minute units, including small talk. Especially small talk.",
+          "Nobody has ever seen you without your briefcase. Some say you sleep with it. Some say worse.",
+        ],
+      },
       kind: "guest",
       roleLine: "The family solicitor, here to see the sale signed tomorrow.",
       personality: "Corrects every exaggeration; twirls a fountain pen when nervous.",
@@ -201,6 +237,15 @@ const story = {
     p5: {
       from: 5,
       surname: "Marsh",
+      card: {
+        tagline: "Brisk, cheerful and relentlessly upbeat. Everything is “a marvellous opportunity”, including funerals.",
+        knows: "You’re the buyer’s agent, up from London to close the sale of Fairley Hall. Sir Oswin haggled you to the bone.",
+        wear: "City smart in the country: a sharp suit, shiny shoes that hate mud and a smile that never switches off.",
+        facts: [
+          "You’ve sold three castles, a lighthouse and a haunted vicarage. The ghost drove a hard bargain.",
+          "You call everyone “darling” within four minutes of meeting them. Bishops included.",
+        ],
+      },
       kind: "guest",
       roleLine: "The buyer’s agent, up from London to close the sale.",
       personality: "Brisk and cheerful; calls everything “a marvellous opportunity”.",
@@ -221,6 +266,15 @@ const story = {
     p6: {
       from: 6,
       surname: "Calloway",
+      card: {
+        tagline: "Dramatic, romantic and prone to quoting poetry when upset, almost always wrongly.",
+        knows: "Sir Oswin is your godparent. You grew up running about Fairley’s corridors and still know every hiding place.",
+        wear: "Bohemian heir: a flowing scarf, a floppy hat and an air of tragic beauty you’ve practised in the mirror.",
+        facts: [
+          "You learned to ride on the front lawn, and fell off on it more often than you’ll admit.",
+          "You think selling Fairley is a crime against England and will tell anyone within earshot.",
+        ],
+      },
       kind: "guest",
       roleLine: "Sir Oswin’s godchild, who grew up running about these corridors.",
       personality: "Dramatic; quotes poetry when upset, usually wrongly.",
@@ -241,6 +295,15 @@ const story = {
     p7: {
       from: 7,
       surname: "Reed",
+      card: {
+        tagline: "The vicar of Fairley: kind, flustered and in possession of absolutely no poker face.",
+        knows: "Sir Oswin’s whist partner for thirty years. He cheated, gently, every single week. You never minded.",
+        wear: "A dog collar, a cardigan with elbow patches and sensible shoes for a long night of tutting.",
+        facts: [
+          "The roof of St Bede’s won’t survive another winter. You will mention this. Give generously.",
+          "Your strongest oath is “goodness me”. Nobody has ever heard you go further. Yet.",
+        ],
+      },
       kind: "guest",
       roleLine: "The vicar of Fairley, and Sir Oswin’s partner at whist for thirty years.",
       personality: "Kind, flustered, no poker face at all; says “goodness me”.",
@@ -261,6 +324,15 @@ const story = {
     p8: {
       from: 8,
       surname: "Shah",
+      card: {
+        tagline: "Charming, well travelled and wonderfully vague about what exactly you do for a living.",
+        knows: "You came as a guest of the buyer, introduced only as “a friend in hotels”. You’d never met Sir Oswin before tonight.",
+        wear: "Effortlessly expensive: a silk scarf, a very good watch and sunglasses indoors, if you dare.",
+        facts: [
+          "You hold every glass up to the light before you drink from it. Old habit, you say.",
+          "You find country houses charming and absolutely freezing. You’d put radiators in all of them.",
+        ],
+      },
       kind: "guest",
       roleLine: "A guest of the buyer’s, introduced only as “a friend in hotels”.",
       personality: "Charming, vague about work; holds every glass up to the light.",
