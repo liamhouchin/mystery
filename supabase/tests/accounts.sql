@@ -9,7 +9,7 @@ begin
   insert into auth.users(id) values (a),(b);
   insert into profiles(id) values (a),(b);
   insert into games(id,code,stage,config,gen,host_guest_id,murderer_guest_id,detective_guest_id,creator_key)
-    values(gid,code1,'lobby','{"storyId":"sample"}','{}',h,c,h,'sample');
+    values(gid,code1,'lobby','{"storyId":"sample","rooms":[]}','{}',h,c,h,'sample');
   perform join_seat(gid,h,'Robin','one',now());
   perform join_seat(gid,c,'Taylor','two',now());
   assert not link_seat(code1,'invalid',a);

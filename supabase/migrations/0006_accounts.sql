@@ -40,7 +40,9 @@ language sql set search_path = public, pg_temp as $$
   join guests culprit on culprit.id=g.murderer_guest_id and culprit.game_id=g.id
   left join votes mine on mine.guest_id=seat.id and mine.game_id=g.id
   cross join lateral (select array_agg(name order by joined_at) as names from guests where game_id=g.id) roster
-  where g.id=gid and g.stage='reveal' and seat.profile_id is not null
+  -- Only once the detective has shown everyone the answer (room_index past the last room).
+  where g.id=gid and g.stage='reveal' and g.room_index >= jsonb_array_length(g.config->'rooms')
+    and seat.profile_id is not null
   on conflict (profile_id, game_id) do nothing;
 $$;
 
@@ -49,8 +51,9 @@ begin
   perform record_results(new.id);
   return new;
 end $$;
-create trigger save_history after update of stage on public.games
-  for each row when (new.stage='reveal' and old.stage is distinct from new.stage)
+create trigger save_history after update of stage, room_index on public.games
+  for each row when (new.stage='reveal'
+    and (old.stage is distinct from new.stage or old.room_index is distinct from new.room_index))
   execute function public.on_reveal();
 
 create function public.link_seat(room_code text, digest text, account uuid) returns boolean
