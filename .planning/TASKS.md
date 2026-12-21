@@ -23,7 +23,7 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 - [ ] Landing page, legal pages (owner: claude)
 - [ ] Remove leftover railway.json / nixpacks.toml (owner: unclaimed)
 - [ ] Moving setting scenes drawn in code, replacing the glossy pictures (owner: claude; branch claude/moving-scenes; draft PR #4, waiting on Liam)
-- [ ] Fully 3D posable detective (owner: codex, codex/detective-3d, stage 1 clay pending Liam review)
+- [ ] Fully 3D posable detective (owner: codex, codex/detective-3d, stage 1 approved, stage 2 clay pending Liam review)
 - [ ] Other Blender characters: doctor, man with bow tie, woman with red scarf (parked until the detective is approved)
 
 ## Later
