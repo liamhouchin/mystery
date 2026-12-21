@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Appearance } from "@/lib/appearance";
 import type { Game, GamePatch, Guest, Rejoin, SeatChange, ExitReason, Store, Vote } from "./types";
 
 type Row = Record<string, unknown>;
@@ -92,8 +93,24 @@ export class SupabaseStore implements Store {
     return data as "ok" | "duplicate" | "started" | "full";
   }
 
+  async saveAppearance(game: Game, viewer: Guest, look: Appearance, photo: string | null) {
+    const { data, error } = await this.db.rpc("save_appearance", {
+      gid: game.id, seat: viewer.id, digest: viewer.tokenHash, expected_version: game.version, look, photo,
+    });
+    if (error) fail("save appearance", error);
+    return data === true;
+  }
+
+  async readSelfie(gameId: string, guestId: string, selfieId: string) {
+    const { data, error } = await this.db.from("guests").select("selfie")
+      .eq("game_id", gameId).eq("id", guestId).eq("selfie_id", selfieId).maybeSingle();
+    if (error) fail("read selfie", error);
+    return data?.selfie ?? null;
+  }
+
   async guests(gameId: string) {
-    const { data, error } = await this.db.from("guests").select("*").eq("game_id", gameId).order("joined_at");
+    const { data, error } = await this.db.from("guests")
+      .select("id,game_id,name,token_hash,joined_at,last_seen_at").eq("game_id", gameId).order("joined_at");
     if (error) fail("read guests", error);
     return (data ?? []).map(rowToGuest);
   }

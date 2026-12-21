@@ -57,7 +57,33 @@
   background: #241c18;
 }
 .wardrobe::backdrop { background: #130e0bd9; backdrop-filter: blur(8px); }
-.wardrobe > .portrait { width: min(16vh, 126px); margin: 0 auto 12px; }
+.selfie {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #30231d center / cover;
+  box-shadow: inset 0 0 0 1px #efc58399, inset 0 0 16px #32180940;
+}
+.selfie-picker {
+  display: grid;
+  grid-template-columns: min(32%, 118px) 1fr;
+  gap: 18px;
+  align-items: center;
+  margin: 8px 0 20px;
+}
+.selfie-picker button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  color: #ffda99;
+  border: 1px solid #b68d5388;
+  background: #38281f;
+  border-radius: var(--control-radius);
+}
+.selfie-picker p { margin-top: 6px; color: #decbb3; font-size: 13px; line-height: 1.3; }
 .wardrobe fieldset { margin: 0 0 20px; }
 .wardrobe legend { margin-bottom: 10px; font-size: 14px; }
 .wardrobe label { cursor: pointer; }

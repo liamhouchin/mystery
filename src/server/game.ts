@@ -241,14 +241,42 @@ export async function join(d: Deps, code: string, rawName: unknown, existing: st
   return ok({ token });
 }
 
+export async function getSelfie(d: Deps, code: string, token: string | null, id: string): Promise<Result<string>> {
+  const loaded = await load(d, code, token);
+  if (!loaded.ok) return loaded;
+  const { game, guests, viewer } = loaded.value;
+  if (!viewer) return err("unauthorised");
+  const owner = guests.find(g => game.config.appearances?.[g.id]?.selfieId === id);
+  if (!id || !owner) return err("not_found");
+  const photo = await d.store.readSelfie(game.id, owner.id, id);
+  return photo ? ok(photo) : err("not_found");
+}
+
+// Only accept a small square JPEG. Re-encoding discards EXIF and trailing data.
+async function cleanSelfie(data: string) {
+  if (!data.startsWith("/9j/")) return null;
+  const { default: sharp } = await import("sharp");
+  try {
+    const image = sharp(Buffer.from(data, "base64"), { limitInputPixels: 320 * 320 });
+    const meta = await image.metadata();
+    if (meta.format !== "jpeg" || meta.width !== 320 || meta.height !== 320) return null;
+    return (await image.rotate().jpeg({ quality: 82 }).toBuffer()).toString("base64");
+  } catch {
+    return null;
+  }
+}
+
 const AppearanceBody = z.object({
   portrait: z.number().int().min(0).lt(portraitCount),
   accessory: z.number().int().min(0).lt(accessories.length),
+  selfieId: z.string().uuid().optional(),
+  selfie: z.string().min(1).max(131072).optional(),
 }).strict();
 
 /** Only the authenticated player can choose their public appearance. */
 export async function setAppearance(d: Deps, code: string, token: string | null, body: unknown): Promise<Result<View>> {
   const parsed = AppearanceBody.safeParse(body);
+  let photo: string | null = null;
   if (!parsed.success) return err("bad_request");
   for (let attempt = 0; attempt < 5; attempt++) {
     const loaded = await load(d, code, token);
@@ -256,10 +284,15 @@ export async function setAppearance(d: Deps, code: string, token: string | null,
     const { game, viewer } = loaded.value;
     if (!viewer) return err("unauthorised");
     if (game.stage !== "lobby") return err("started");
-    const appearances = { ...game.config.appearances, [viewer.id]: parsed.data };
-    const updated = await d.store.updateGame(game.id, game.version, {
-      config: { ...game.config, appearances },
-    });
+    const { selfie, selfieId, portrait, accessory } = parsed.data;
+    if (selfieId && (selfie || selfieId !== game.config.appearances?.[viewer.id]?.selfieId)) return err("bad_request");
+    if (selfie && !photo) {
+      photo = await cleanSelfie(selfie);
+      if (!photo) return err("bad_request");
+    }
+    const id = photo ? newId() : selfieId;
+    const look = { portrait, accessory, ...(id && { selfieId: id }) };
+    const updated = await d.store.saveAppearance(game, viewer, look, photo);
     if (updated) return view(d, code, token);
   }
   return err("busy");

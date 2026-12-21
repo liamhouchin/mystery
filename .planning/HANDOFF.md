@@ -8,7 +8,7 @@
 - #8 HTTP 400 reproduced. Nested citation schema exceeded provider grammar limit. Wire citations now use tagged strings, validated as structured data in the app.
 - Two live requests used. Second produced a complete four-player manor story. Fixed false positive on a verified absence and replayed that response offline through briefs and reveal. Ask before more paid tests.
 - Local preview 3125 is a snapshot with live generation and in-memory games. 3124 is UI-only.
-- 100 tests including 90 fixture flows across six settings, 4–8 guests and 3–5 rooms. Lint, typecheck, dev and build passed. Hosted DB, real phones and larger live stories unverified.
 - D includes create tap guard. Draft recovery, browser Back and refusal wording outstanding. #1 needs generation race fix. Blender parked per Liam.
 - codex/case-difficulty stacks on #8. Preview 3125 updated. Verified ZSDGBD casing and all difficulty selections on mobile Chrome emulation. Mocks in .planning/design/storybook-noir.
-- 110 tests pass, including 270 fixture combinations. Saved live story replayed under Classic. No new paid calls. Playtest family difficulty and review mock art with Liam before shipping.
+- 110 tests pass, including 270 fixture combinations. Saved live story replayed under Classic. No new paid calls. Illustrated cast, manor trim and train silhouettes enabled on 3124 and 3125, checked in Chrome. Local changes only. Playtest family difficulty before shipping.
+- codex/selfie-portraits on case-difficulty. Local preview 3125 verified photo preview, save, joined access and removal. 112 tests, lint, types, build and disposable PostgreSQL passed. Apply 0005 before deployment. Test native camera on phones.
