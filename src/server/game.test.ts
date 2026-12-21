@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { PRESETS } from "@/lib/engine/settings";
+import { validateMystery } from "@/lib/engine/validate";
 import { validMystery } from "@/lib/engine/fixture";
 import { zeroUsage, type AttemptResult } from "@/lib/engine/generate";
 import type { GenerationInput } from "@/lib/engine/input";
@@ -63,13 +65,13 @@ const guestView = (v: View) => {
 };
 
 /** A lobby with six guests and Erin as detective. Returns each guest's token. */
-async function lobby(d: game.Deps) {
+async function lobby(d: game.Deps, settingId = "manor", roomCount = 4, names = NAMES) {
   const created = must(await game.createGame(d, {
     hostName: "Liam", victimName: "Alistair Crane", victimTie: "Our host every winter",
-    mood: "dry_serious", roomCount: 4, minutesPerRoom: 10,
+    mood: "dry_serious", roomCount, minutesPerRoom: 10, settingId,
   }, "ip-1"));
   const tokens: Record<string, string> = { Liam: created.token };
-  for (const n of NAMES.slice(1)) tokens[n] = must(await game.join(d, created.code, n)).token;
+  for (const n of names.slice(1)) tokens[n] = must(await game.join(d, created.code, n)).token;
   const v = guestView(must(await game.view(d, created.code, tokens.Liam!)));
   const id = (n: string) => v.guests.find((g) => g.name === n)!.id;
   must(await game.setDetective(d, created.code, tokens.Liam!, id("Erin")));
@@ -87,6 +89,9 @@ const fromOf = async (d: game.Deps, code: string, token: string) => {
   return { stage: v.stage, roomIndex: v.roomIndex };
 };
 
+async function revealEarly(d: game.Deps, code: string, token: string) {
+  return game.advance(d, code, token, { ...await fromOf(d, code, token), confirmMissing: true });
+}
 async function advance(d: game.Deps, code: string, token: string) {
   return game.advance(d, code, token, await fromOf(d, code, token));
 }
@@ -236,7 +241,7 @@ describe("what each phone sees", () => {
     const l = await started(d);
     for (let i = 0; i < 5; i++) must(await advance(d, l.code, l.tokens.Erin!));
     must(await game.vote(d, l.code, l.tokens.Erin!, l.id("Tim")));
-    const v = guestView(must(await advance(d, l.code, l.tokens.Erin!)));
+    const v = guestView(must(await revealEarly(d, l.code, l.tokens.Erin!)));
     expect(v.stage).toBe("reveal");
     expect(v.reveal?.readAloud).toBe("SOLUTION-READ");
     expect(guestView(must(await game.view(d, l.code, l.tokens.Laura!))).reveal?.murderer.name).toBe("Tim");
@@ -289,15 +294,15 @@ describe("moving the evening on", () => {
     // Other guests vote after the detective's phone last looked.
     must(await game.vote(d, l.code, l.tokens.Laura!, l.id("Tim")));
     must(await game.vote(d, l.code, l.tokens.Mike!, l.id("Tim")));
-    expect(guestView(must(await game.advance(d, l.code, l.tokens.Erin!, from))).stage).toBe("reveal");
+    expect(guestView(must(await game.advance(d, l.code, l.tokens.Erin!, { ...from, confirmMissing: true }))).stage).toBe("reveal");
   });
 
-  it("the detective reveals only after sealing their own answer; the host can always", async () => {
+  it("the detective reveals only after sealing their own answer; the host can confirm a skip", async () => {
     const { d } = setup();
     const l = await started(d);
     for (let i = 0; i < 5; i++) must(await advance(d, l.code, l.tokens.Erin!));
     expect(await advance(d, l.code, l.tokens.Erin!)).toEqual({ ok: false, error: "not_ready" });
-    expect(guestView(must(await advance(d, l.code, l.tokens.Liam!))).stage).toBe("reveal");
+    expect(guestView(must(await revealEarly(d, l.code, l.tokens.Liam!))).stage).toBe("reveal");
   });
 });
 
@@ -318,7 +323,7 @@ describe("accusations", () => {
       const l = await started(d);
       for (let i = 0; i < 5; i++) must(await advance(d, l.code, l.tokens.Erin!));
       for (const n of rightVoters) must(await game.vote(d, l.code, l.tokens[n]!, l.id("Tim")));
-      return guestView(must(await advance(d, l.code, l.tokens.Liam!))).reveal!;
+      return guestView(must(await revealEarly(d, l.code, l.tokens.Liam!))).reveal!;
     };
     // Jury is everyone but Tim: 5 guests. Three is more than half; missing answers count as wrong.
     expect((await run(["Laura", "Erin", "Mike"])).caught).toBe(true);
@@ -582,4 +587,62 @@ it("keeps a generation result when a phone asks to rejoin during writing", async
     return passing(input);
   };
   expect(must(await game.generate(d, code, tokens.Liam!)).stage).toBe("briefs");
+});
+
+describe("party voting", () => {
+  it("requires confirmation to skip votes and closes the ballot even for a racing submit", async () => {
+    const { d, store } = setup();
+    const l = await started(d);
+    const host = l.tokens.Liam!;
+    const submit = () => game.vote(d, l.code, l.tokens.Laura!, l.id("Tim"));
+    expect(await submit()).toMatchObject({ error: "voting_closed" });
+    for (let i = 0; i < 5; i++) must(await advance(d, l.code, host));
+    expect(await advance(d, l.code, host)).toMatchObject({ error: "votes_missing" });
+    const from = { ...await fromOf(d, l.code, host), confirmMissing: true };
+    expect(await game.advance(d, l.code, l.tokens.Erin!, from)).toMatchObject({ error: "not_ready" });
+    const insert = store.insertVote.bind(store);
+    store.insertVote = async vote => {
+      must(await game.advance(d, l.code, host, from));
+      return insert(vote);
+    };
+    expect(await submit()).toMatchObject({ error: "voting_closed" });
+    expect(store.voteRows).toHaveLength(0);
+  });
+
+  it("accepts a retry only for the original suspect and reveals normally with every vote", async () => {
+    const { d } = setup();
+    const l = await started(d);
+    for (let i = 0; i < 5; i++) must(await advance(d, l.code, l.tokens.Erin!));
+    for (const name of [...NAMES, "Laura"]) {
+      must(await game.vote(d, l.code, l.tokens[name]!, l.id(name === "Tim" ? "Laura" : "Tim")));
+    }
+    expect(guestView(must(await advance(d, l.code, l.tokens.Erin!))).stage).toBe("reveal");
+  });
+});
+
+describe("no-notebook party flow", () => {
+  it.each(PRESETS)("finishes $name at every party size and room count", async ({ id }) => {
+    for (const count of [4, 5, 6, 7, 8]) {
+      for (const rounds of [3, 4, 5]) {
+        const names = [...NAMES, "Sam", "Priya"].slice(0, count);
+        const { d } = setup({ attempt: async input => {
+          const mystery = validMystery(input);
+          expect(validateMystery(mystery, input)).toEqual([]);
+          return { ...await passing(input), mystery };
+        } });
+        const l = await lobby(d, id, rounds, names);
+        const host = l.tokens.Liam!;
+        const detective = l.tokens.Erin!;
+        expect(guestView(must(await game.generate(d, l.code, host))).stage).toBe("briefs");
+        for (let i = 0; i < rounds; i++) {
+          expect(guestView(must(await advance(d, l.code, detective)))).toMatchObject({ stage: "room", roomIndex: i });
+        }
+        expect(guestView(must(await advance(d, l.code, detective))).stage).toBe("voting");
+        for (const name of names) must(await game.vote(d, l.code, l.tokens[name]!, l.id(name === "Tim" ? "Laura" : "Tim")));
+        const result = guestView(must(await advance(d, l.code, detective)));
+        expect(result.reveal?.rightCount).toBe(count - 1);
+        expect(result.reveal?.howItFits[0]).toContain(result.rooms[0]!.name);
+      }
+    }
+  });
 });

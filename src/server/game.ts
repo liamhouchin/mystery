@@ -40,6 +40,8 @@ export type ErrorCode =
   | "not_ready"
   | "busy"
   | "out_of_tries"
+  | "votes_missing"
+  | "voting_closed"
   | "sealed"
   | "rate_limited"
   | "unauthorised";
@@ -58,6 +60,8 @@ export const ERROR_COPY: Record<ErrorCode, string> = {
   not_ready: "A gathering needs four to eight guests and a detective.",
   busy: "The game changed. Try again.",
   out_of_tries: "The story would not come together tonight.",
+  votes_missing: "Some people haven’t voted yet.",
+  voting_closed: "Voting isn’t open.",
   sealed: "Your answer is already sealed.",
   rate_limited: "Too many gatherings today. Try again tomorrow.",
   unauthorised: "We do not know you at this table yet.",
@@ -400,7 +404,7 @@ export async function advance(d: Deps, code: string, token: string | null, from:
   const isHost = viewer.id === game.hostGuestId;
   const isDetective = viewer.id === game.detectiveGuestId;
   if (!isHost && !isDetective) return err("not_yours");
-  const f = from as { stage?: unknown; roomIndex?: unknown } | null;
+  const f = from as { confirmMissing?: unknown; stage?: unknown; roomIndex?: unknown } | null;
   if (!f || typeof f !== "object" || typeof f.stage !== "string" || typeof f.roomIndex !== "number") return err("bad_request");
   if (f.stage !== game.stage || (game.stage === "room" && f.roomIndex !== game.roomIndex)) return view(d, code, token);
 
@@ -421,6 +425,7 @@ export async function advance(d: Deps, code: string, token: string | null, from:
       // The host can always move on, in case the detective's phone has died.
       const votes = await d.store.votes(game.id);
       if (!isHost && !votes.some((v) => v.guestId === viewer.id)) return err("not_ready");
+      if (votes.length < l.value.guests.length && f.confirmMissing !== true) return err("votes_missing");
       patch = { stage: "reveal" };
       break;
     }
@@ -443,11 +448,15 @@ export async function vote(d: Deps, code: string, token: string | null, suspectI
   if (!l.ok) return l;
   const { game, guests, viewer } = l.value;
   if (!viewer) return err("unauthorised");
-  if (game.stage !== "voting") return err("not_ready");
+  if (game.stage !== "voting") return err("voting_closed");
   const valid = guests.some((g) => g.id === suspectId && g.id !== viewer.id && g.id !== game.detectiveGuestId);
   if (typeof suspectId !== "string" || !valid) return err("bad_request");
   const r = await d.store.insertVote({ gameId: game.id, guestId: viewer.id, suspectGuestId: suspectId, createdAt: nowOf(d).toISOString() });
-  if (r === "duplicate") return err("sealed");
+  if (r === "closed") return err("voting_closed");
+  if (r === "duplicate") {
+    const original = (await d.store.votes(game.id)).find(v => v.guestId === viewer.id);
+    return original?.suspectGuestId === suspectId ? view(d, code, token) : err("sealed");
+  }
   await touch(d, game);
   return view(d, code, token);
 }

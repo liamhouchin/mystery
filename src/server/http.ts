@@ -66,6 +66,8 @@ const STATUS: Record<ErrorCode, number> = {
   busy: 409,
   out_of_tries: 409,
   sealed: 409,
+  votes_missing: 409,
+  voting_closed: 409,
   rate_limited: 429,
   unauthorised: 401,
 };

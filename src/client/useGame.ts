@@ -21,6 +21,8 @@ export function useGame(code: string) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [rejoinError, setRejoinError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const pendingVote = useRef<{ token: string; suspectId: string } | null>(null);
+  const sendingVote = useRef(false);
   const failures = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const generating = useRef(false);
@@ -39,10 +41,32 @@ export function useGame(code: string) {
         // Refused: forget the request so the guest can ask again.
         setPending(code, null);
       }
-      setView(v);
+      setView(old => old?.auth === "guest" && v.auth === "guest" && old.you.id === v.you.id &&
+        (old.version > v.version || (old.voting?.mine && v.voting && !v.voting.mine)) ? old : v);
     },
     [code],
   );
+
+  // Only a vote can be replayed. Reuse the same seat and suspect after a lost response.
+  const sendVote = useCallback(async () => {
+    const vote = pendingVote.current;
+    if (!vote || sendingVote.current) return false;
+    sendingVote.current = true;
+    setBusy(true);
+    const r = await api(`/${code}/vote`, { body: { suspectId: vote.suspectId }, token: vote.token });
+    sendingVote.current = false;
+    if (vote !== pendingVote.current) return false;
+    if (!r.ok && r.status === 0 && token() === vote.token) {
+      setActionError("Not sent yet. Keep this tab open. We’ll retry when you reconnect.");
+      return false;
+    }
+    pendingVote.current = null;
+    setBusy(false);
+    if (vote.token !== token()) return false;
+    setActionError(r.ok ? null : r.message);
+    if (r.ok) accept(r.data);
+    return r.ok;
+  }, [accept, code, token]);
 
   const refresh = useCallback(async () => {
     const sent = token();
@@ -53,13 +77,24 @@ export function useGame(code: string) {
       setReconnecting(false);
       setNotFound(false);
       accept(r.data);
+      const vote = pendingVote.current;
+      if (vote && !sendingVote.current) {
+        const ballot = r.data.auth === "guest" ? r.data.voting : null;
+        if (sent !== vote.token || !ballot || ballot.mine) {
+          pendingVote.current = null;
+          setBusy(false);
+          setActionError(ballot?.mine && ballot.mine !== vote.suspectId ? "A different vote was already locked in." : null);
+        } else {
+          await sendVote();
+        }
+      }
     } else if (r.status === 404) {
       setNotFound(true);
     } else {
       failures.current++;
       setReconnecting(true);
     }
-  }, [code, token, accept]);
+  }, [code, token, accept, sendVote]);
 
   // Polling loop.
   useEffect(() => {
@@ -94,6 +129,14 @@ export function useGame(code: string) {
   /** Posts an action. Most actions answer with the new view. */
   const act = useCallback(
     async (path: string, body: unknown = {}): Promise<boolean> => {
+      if (path === "/vote") {
+        const sent = token();
+        const suspectId = (body as { suspectId?: unknown })?.suspectId;
+        if (!sent || typeof suspectId !== "string" || pendingVote.current) return false;
+        pendingVote.current = { token: sent, suspectId };
+        setActionError(null);
+        return sendVote();
+      }
       setBusy(true);
       setActionError(null);
       setRejoinError(null);
@@ -108,7 +151,7 @@ export function useGame(code: string) {
       else refresh();
       return true;
     },
-    [code, token, accept, refresh],
+    [code, token, accept, refresh, sendVote],
   );
 
   // While the mystery is being written, any phone runs the next attempt when

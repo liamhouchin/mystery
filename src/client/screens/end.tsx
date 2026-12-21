@@ -1,12 +1,14 @@
 "use client";
 
+import { Notebook } from "../notebook";
+
 import Link from "next/link";
 import { useState } from "react";
 import type { PublicGuest } from "@/server/view";
 import type { GuestScreenProps } from "../types";
 import { Board, Button, Clue, Hint, Label, Numbered, Panel, Problem, Sheet, Title, TopBar } from "../ui";
 import { Face, Spotlight } from "../cast";
-import { HostFallback, ReviewNotes } from "./play";
+import { advanceWithCheck, HostFallback, ReviewNotes } from "./play";
 
 const full = (g: PublicGuest | undefined) => (g ? `${g.name}${g.surname ? ` ${g.surname}` : ""}` : "someone");
 const nameOf = (v: GuestScreenProps["v"]) =>
@@ -39,13 +41,13 @@ export function VotingScreen(p: GuestScreenProps) {
   const [choice, setChoice] = useState<string | null>(null);
   const named = v.guests.find((g) => g.id === voting.mine);
   const isDetective = v.role.kind === "detective";
-  const top = <TopBar name={isDetective ? `${nameOf(v)} · detective` : nameOf(v)} right="ACCUSE" />;
+  const top = <TopBar name={isDetective ? `${nameOf(v)} · detective` : nameOf(v)} right="ACCUSE"><Notebook key={v.you.id} v={v} /></TopBar>;
 
   const detectiveFoot = isDetective ? (
     <>
       <Sealed sealed={voting.sealed} expected={voting.expected} waiting={voting.waiting} />
-      <Hint>Anyone who doesn&apos;t answer counts as fooled.</Hint>
-      <Button kind="primary" disabled={busy || !voting.mine} onClick={() => act("/advance", { from: { stage: v.stage, roomIndex: v.roomIndex } })}>
+      {voting.waiting.length ? <Hint>Missing votes count as wrong.</Hint> : null}
+      <Button kind="primary" disabled={busy || !voting.mine} onClick={() => advanceWithCheck(v, act)}>
         Reveal the answer
       </Button>
       {!voting.mine ? <Hint>Lock in your own answer first.</Hint> : null}
@@ -79,7 +81,7 @@ export function VotingScreen(p: GuestScreenProps) {
             key={s.id}
             className="suspect"
           >
-            <input type="radio" name="suspect" id={`suspect-${s.id}`} checked={choice === s.id} onChange={() => setChoice(s.id)} className="sr-only" />
+            <input type="radio" name="suspect" id={`suspect-${s.id}`} disabled={busy} checked={choice === s.id} onChange={() => setChoice(s.id)} className="sr-only" />
             <Face v={v} guest={s} />
             <span>{full(s)}</span>
           </label>
@@ -124,7 +126,7 @@ export function RevealScreen({ v }: GuestScreenProps) {
           </Panel>
         }
       >
-        <TopBar name={`${nameOf(v)} · detective`} right="THE ANSWER" />
+        <TopBar name={`${nameOf(v)} · detective`} right="THE ANSWER"><Notebook key={v.you.id} v={v} /></TopBar>
         {culprit}
         <Hint>Read this to everyone.</Hint>
         <Sheet label="Read aloud">
@@ -151,7 +153,7 @@ export function RevealScreen({ v }: GuestScreenProps) {
   if (v.role.kind === "murderer") {
     return (
       <Board settingName={v.settingName}>
-        <TopBar name={nameOf(v)} right="THE ANSWER" />
+        <TopBar name={nameOf(v)} right="THE ANSWER"><Notebook key={v.you.id} v={v} /></TopBar>
         {culprit}
         <Title sub={verdict}>{r.caught ? "You've been caught" : "You got away with it"}</Title>
         {explanation}
@@ -161,7 +163,7 @@ export function RevealScreen({ v }: GuestScreenProps) {
 
   return (
     <Board settingName={v.settingName}>
-      <TopBar name={nameOf(v)} right="THE ANSWER" />
+      <TopBar name={nameOf(v)} right="THE ANSWER"><Notebook key={v.you.id} v={v} /></TopBar>
       {culprit}
       <p className="text-center text-xl">{r.youWereRight ? "You got it right." : "You were fooled."}</p>
       <Sheet label="The verdict">

@@ -1,11 +1,12 @@
 # Handoff
 2026-12-21 Codex
-- codex/game-ui stacks on #6 (seat recovery), which stacks on #5 (Next). No merges approved. Apply migration 0003 before deployment.
-- Includes the src changes from #4 at c49f7b1 with UI refinements. Coordinate with Claude before integrating to avoid duplicating those changes. Old ski lodge games retain their static backdrop.
-- Liam parked Blender. Detective remains separate at dbf087e and wardrobe at 46b9ec3.
-- B 2.1 and parts of D implemented. Covered clue recall and vote review, detective exhibit history, full explanation, replay link, wait copy, scroll reset, action errors, talk prompts only at brief.
-- Next tackle B 2.2–2.3 (missing votes, races, offline), then C including prompts and validation. No paid calls here. Ask before exceeding six.
-- D still needs refusal and vote errors, draft recovery and Back, duplicate submit protection and a full copy pass.
-- #1 needs attempt/version handling and migration 0002. Security and map proposals on wardrobe branch.
-- 84 tests, typecheck, lint, build and dev passed. Chrome desktop and mobile emulation with local four-seat lobby and simulated later views. Verified zero open notes after room move.
-- Real phones, hosted Supabase, paid story replay and Safari portrait filter still untested. Review with Liam.
+- codex/party-flow stacks on #7, #6 and #5. No merge approved. #7 includes scene source from #4. Coordinate before integrating.
+- Apply 0003 and 0004 before deployment. Local disposable PostgreSQL verified both lock orderings for a vote racing a reveal.
+- B includes missing vote confirmation, idempotent same-choice retry, closed ballot guard and page-scoped offline recovery. Chrome mobile emulation verified note retention and dropped vote retry.
+- Optional Notes uses sessionStorage per game and seat. Short rules and nonblocking cues. No cinematic opening. No gameplay dependency.
+- C partial. Structured evidence references with legacy reveal support, clock and simultaneous location checks. Prompt asks for fair suspicion and harmless observations. No semantic proof or travel checks.
+- #8 HTTP 400 reproduced. Nested citation schema exceeded provider grammar limit. Wire citations now use tagged strings, validated as structured data in the app.
+- Two live requests used. Second produced a complete four-player manor story. Fixed false positive on a verified absence and replayed that response offline through briefs and reveal. Ask before more paid tests.
+- Local preview 3125 is a snapshot with live generation and in-memory games. 3124 is UI-only.
+- 100 tests including 90 fixture flows across six settings, 4–8 guests and 3–5 rooms. Lint, typecheck, dev and build passed. Hosted DB, real phones and larger live stories unverified.
+- D includes create tap guard. Draft recovery, browser Back and refusal wording outstanding. #1 needs generation race fix. Blender parked per Liam.

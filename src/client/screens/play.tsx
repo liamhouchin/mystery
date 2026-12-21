@@ -1,5 +1,7 @@
 "use client";
 
+import { Notebook } from "../notebook";
+
 import { useEffect, useState } from "react";
 import type { Character } from "@/server/view";
 import { Evidence, Spotlight } from "../cast";
@@ -14,27 +16,11 @@ import { Board, Button, Clue, Hint, Label, Marked, Numbered, Panel, Problem, She
  * the room. Only the detective's screen differs, and the detective is known.
  */
 
-const DO = [
-  "Talk. Make up anything you like about yourself: your past, your grudges, your feelings.",
-  "Share what you remember when it helps you, or keep it back.",
-];
-const DONT = [
-  "Don't read your screen out loud, show it, or describe what it tells you.",
-  "Never contradict what you remember about tonight.",
-];
-
 function HowToPlay({ readAloud = false }: { readAloud?: boolean }) {
   return (
     <Panel label={readAloud ? "Read this to everyone" : "How to play"}>
-      <div className="flex flex-col gap-2 text-[15px] leading-relaxed">
-        {DO.map((t) => (
-          <p key={t} className="m-0 flex gap-2.5"><span className="font-semibold text-text">Do</span><span>{t}</span></p>
-        ))}
-        {DONT.map((t) => (
-          <p key={t} className="m-0 flex gap-2.5"><span className="font-semibold text-red">Don&apos;t</span><span>{t}</span></p>
-        ))}
-        <p className="m-0 text-muted">One player may lie about tonight. That&apos;s their advantage.</p>
-      </div>
+      <p>Keep your screen private. Tell the group what you remember in your own words, or keep it to yourself.</p>
+      <p>You can invent your past. Only the person who did it can lie about tonight.</p>
     </Panel>
   );
 }
@@ -104,13 +90,19 @@ export function ReviewNotes({ v }: { v: GuestView }) {
   );
 }
 
+export function advanceWithCheck(v: GuestView, act: GuestScreenProps["act"]) {
+  const waiting = v.voting?.waiting ?? [];
+  if (waiting.length && !window.confirm(`${waiting.join(", ")} still need to vote. Reveal now and skip those votes?`)) return;
+  return act("/advance", { from: { ...moveFrom(v).from, confirmMissing: waiting.length > 0 } });
+}
+
 /** The host's quiet way to move on if the detective's phone has died. */
-export function HostFallback({ v, act, label }: GuestScreenProps & { label: string }) {
+export function HostFallback({ v, act, label, busy }: GuestScreenProps & { label: string }) {
   if (!v.you.isHost || v.you.isDetective) return null;
   return (
     <Toggle label="If the detective's phone dies">
       <Hint>Only use this if the detective can&apos;t. It moves everyone on.</Hint>
-      <Button onClick={() => act("/advance", moveFrom(v))}>{label}</Button>
+      <Button disabled={busy} onClick={() => advanceWithCheck(v, act)}>{label}</Button>
     </Toggle>
   );
 }
@@ -136,20 +128,19 @@ export function BriefScreen(p: GuestScreenProps) {
   if (v.role.kind === "detective") {
     return (
       <Board settingName={v.settingName} aside={<><HousePlan key={v.roomIndex} rooms={v.rooms} current={-1} notes={{}} names={names} /><LetBackIn v={v} /></>}>
-        <TopBar name={`${fullName(v)} · detective`} right="YOUR PART" />
+        <TopBar name={`${fullName(v)} · detective`} right="YOUR PART"><Notebook key={v.you.id} v={v} /></TopBar>
         <Spotlight v={v} guest={me} caption="The detective" />
         <Hint>You didn’t do it, and you don’t know who did.</Hint>
         <Sheet label="Your job">
           <p className="m-0 text-[17px] leading-relaxed">
-            Lead everyone through {v.rooms.length} rooms. In each, read your lines, ask your questions, and let them talk.
-            Move on when the talk runs dry; the timer is only a guide. At the end everyone names a suspect, you too, and you
-            read out the answer.
+            Read each room’s introduction and ask a question. Move on when the conversation slows.
+            The timer is a guide. After {v.rooms.length} rooms, everyone votes and you reveal the answer.
           </p>
         </Sheet>
         <HowToPlay readAloud />
         <Problem>{actionError}</Problem>
         <Button kind="primary" disabled={busy} onClick={() => act("/advance", moveFrom(v))}>
-          Start in the {first}
+          Start in {first}
         </Button>
       </Board>
     );
@@ -161,17 +152,17 @@ export function BriefScreen(p: GuestScreenProps) {
     <Board settingName={v.settingName}
       aside={<><HousePlan key={v.roomIndex} rooms={v.rooms} current={-1} notes={{}} names={names} /><HostFallback {...p} label={`Start in ${first}`} /></>}
     >
-      <TopBar name={fullName(v)} right="YOUR PART" />
+      <TopBar name={fullName(v)} right="YOUR PART"><Notebook key={v.you.id} v={v} /></TopBar>
       <Spotlight v={v} guest={me} caption="Your character" />
       <p className="text-center text-lg">{c.roleLine}</p>
-      <Hint>Open your secret privately before you begin.</Hint>
+      <Hint>Read your secret privately. The detective starts the first room.</Hint>
       <Private key={`private-${v.roomIndex}`} v={v} names={names} />
       <Panel label="Who you are">
         <p className="m-0 text-base leading-relaxed">{c.personality}</p>
       </Panel>
       <TalkAndAsk c={c} names={names} />
       <HowToPlay />
-      <Hint>{v.you.isHost ? "You set up the game, but you know no more than anyone. " : ""}Wait for the detective to open {v.rooms[0]?.name ?? "the first room"}. Your clue will appear here.</Hint>
+
     </Board>
   );
 }
@@ -230,7 +221,7 @@ export function RoomScreen(p: GuestScreenProps) {
     const r = v.role.room;
     return (
       <Board settingName={v.settingName} aside={<><HousePlan key={v.roomIndex} rooms={v.rooms} current={i} notes={{}} names={names} /><LetBackIn v={v} /></>}>
-        <TopBar name={`${fullName(v)} · detective`} right={where} />
+        <TopBar name={`${fullName(v)} · detective`} right={where}><Notebook key={v.you.id} v={v} /></TopBar>
         <div className="flex items-end justify-between gap-3">
           <Title>{room?.name ?? "A room"}</Title>
           {left !== null ? <span className={`pb-1 font-mono text-[28px] leading-none tabular-nums ${left === 0 ? "text-red" : ""}`}>{clock(left)}</span> : null}
@@ -271,7 +262,7 @@ export function RoomScreen(p: GuestScreenProps) {
     <Board settingName={v.settingName}
       aside={<><HousePlan key={v.roomIndex} rooms={v.rooms} current={i} notes={notes} names={names} /><HostFallback {...p} label={moveLabel} /><LetBackIn v={v} /></>}
     >
-      <TopBar name={fullName(v)} right={left !== null ? `${where} · ${clock(left)}` : where} />
+      <TopBar name={fullName(v)} right={left !== null ? `${where} · ${clock(left)}` : where}><Notebook key={v.you.id} v={v} /></TopBar>
       <Title>{room?.name ?? "A room"}</Title>
       <Evidence key={i} index={i} text={text} names={names} label="Your private clue" />
       <Hint>Read it, then put your phone down and talk.</Hint>

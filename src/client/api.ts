@@ -75,6 +75,6 @@ export async function api<T = View>(path: string, opts: { body?: unknown; token?
       message: (json as { message?: string }).message ?? "Something went wrong in the house. Try again.",
     };
   } catch {
-    return { ok: false, status: 0, error: "offline", message: "The line to the house is down. Trying again." };
+    return { ok: false, status: 0, error: "offline", message: "Connection lost. Try again when you’re back online." };
   }
 }

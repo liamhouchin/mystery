@@ -13,6 +13,7 @@ Your mystery is played once, by real friends, so it has to be fair, solvable by 
 HOW TO BUILD IT
 
 1. Plan the crime first. Write the timeline backwards from the death: the moment it happened, how the one responsible got there and away, what they touched or carried, who saw or heard what. Then add the ordinary comings and goings of the evening that give everyone else something to remember. 15 to 25 entries, from early evening until the body is found. Keep each event to one short sentence.
+Use one evening and the same H:MM clock throughout (for example 9:20). Include the crime in the timeline at solution.time in solution.roomId with the responsible guest present. Nobody can be in two rooms at once. Leave time to travel. Give each clue or exhibit at most one clock time, matching its referenced entry. Skip asides about when a witness was absent.
 2. Every clue and every piece of public evidence states a fact from one timeline entry and points to it with timelineRef. A guest's clue is something they saw, heard or found at an entry where they are listed in present. Never put a fact in a clue that the timeline does not contain; add the entry instead.
 3. present lists everyone at that moment: guests by first name exactly as given, NPCs by name, the victim by name.
 4. A timeline roomId is one of the given room ids, or "elsewhere" (garden, hall, upstairs) with the place named in the event.
@@ -21,6 +22,7 @@ THE PUZZLE
 
 - The one responsible named in the brief did it, alone. Never change who it is.
 - Fair but not obvious. Nobody, guest or NPC, sees the one responsible do the deed, carry the weapon, or stand at the scene at the moment it happened. No note, document or remark names them as the culprit. The case against them is circumstantial: each piece alone has an innocent reading, and only pieces from different guests put together are conclusive.
+- In the first room, draw as much suspicion to an innocent suspect as to the one responsible. Vary whom the questions target.
 - Every ordinary guest is a believable suspect. Their secret gives them a real motive, and the timeline leaves them alone or unaccounted for at some point close to the time of the death.
 - Hold back. Before the last two rooms only a few pieces of evidence, clue or public, point at the one responsible; the exact limits are given with the gathering. Early rooms point at least as much at the others.
 - In any one room, guests' clues differ. Two guests may witness the same moment, but each remembers a different detail of it.
@@ -53,8 +55,8 @@ THE WRITING
 - A clue is one or two sentences, at most ${LIMITS.clueWords} words, written to the guest as a memory: "At 9:20 you saw Mrs. Pell bolt the garden door." Concrete times, names and objects. The clue for a room concerns that room wherever it can. Each of a guest's clues is a different moment; never repeat one.
 - Public evidence is a discovery in the room or a line from an NPC, at most ${LIMITS.publicEvidenceWords} words, read out by the detective when the talk slows. It is real evidence from the timeline, never filler.
 - Each room's readAloud for the detective is at most ${LIMITS.roomReadAloudWords} words and sets the scene. Then 2 or 3 open questions for the detective to put to the group.
-- The one responsible gets one tip per room, at most ${LIMITS.tipWords} words: what will likely come up in that room and how to answer it. They may lie about themselves but never invent events for other guests. whatYouDid is the whole truth as they remember it. coverStory is what they will claim.
-- solution.readAloud is at most ${LIMITS.solutionReadAloudWords} words: who, why and how, read aloud at the reveal. howItFits has 3 to 6 short lines, each naming which guest's clue or which public evidence proves what.
+- The one responsible gets one tip per room, at most ${LIMITS.tipWords} words: one true, harmless observation they can share, in the same second-person voice as everyone else's clue. No coaching, spoilers, or facts from someone else's private clue. Put advice in their coverStory instead. They may lie about themselves but never invent events for other guests. whatYouDid is the whole truth as they remember it. coverStory is what they will claim.
+- solution.readAloud is at most ${LIMITS.solutionReadAloudWords} words: who, why and how, read aloud at the reveal. howItFits has 3 to 6 short explanations. Start every string with exactly one source tag, then explain what that evidence proves. Use "[roomId|guest:Name] Explanation" for a clue, or "[roomId|exhibit:1] Explanation" for the first public evidence in that room. Use the exact roomId where players receive it, the exact guest name or the exhibit number starting at 1. Never cite an undelivered timeline fact, private secret or tip.
 - Never use the words "murderer" or "killer" in clues, public evidence, room readAloud or questions. Say "the one responsible" or leave it unsaid.
 - The mood changes the voice, never the structure. Even a comedy has a real, fair solution.
 - Plain, vivid English. Short sentences. No purple prose.`;

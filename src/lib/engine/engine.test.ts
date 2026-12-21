@@ -235,3 +235,23 @@ describe("settings", () => {
     for (const n of [3, 4, 5]) expect(roomsProblem(fallbackRooms(n), n)).toBeNull();
   });
 });
+
+describe("party story checks", () => {
+  it("rejects impossible simultaneous sightings", () => {
+    expect(failuresAfter(m => { m.timeline[2]!.time = m.timeline[1]!.time; }).join()).toMatch(/two rooms/);
+  });
+  it("rejects a clock time that disagrees with the witnessed event", () => {
+    expect(failuresAfter(m => { guest(m, "Laura").clues[0]!.text = "I saw Tim at 11:58."; }).join()).toMatch(/time.*timeline/i);
+  });
+  it("requires an actual exhibit or delivered clue per explanation", () => {
+    expect(failuresAfter(m => { Object.assign(m.solution.howItFits[0]!, { roomId: "missing" }); }).join()).toMatch(/howItFits/);
+  });
+});
+
+it("distinguishes a verified absence from the time a guest actually witnessed an event", () => {
+  const check = (text: string) => failuresAfter(m => { guest(m, "Laura").clues[0]!.text = text; }).join();
+  expect(check("At 9:01 you were not present, but at 9:02 you heard the bell.")).toBe("");
+  expect(check("At 9:01 you heard the gong and at 9:02 you heard the bell.")).toMatch(/disagrees/);
+  expect(check("At 8:04 you were not present, but at 9:02 you heard the bell.")).toMatch(/disagrees/);
+  expect(check("At 9:02 you were not present.")).toMatch(/disagrees/);
+});
