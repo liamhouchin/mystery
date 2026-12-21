@@ -74,7 +74,7 @@ function MoveCue({ v }: { v: GuestView }) {
     const now = latest.current;
     const room = now.rooms[now.roomIndex];
     let next: { eyebrow: string; line: string } | null = null;
-    if (now.stage === "room" && room) next = { eyebrow: `Room ${now.roomIndex + 1} of ${now.rooms.length}`, line: `Everyone moves to ${room.name}` };
+    if (now.stage === "room" && room) next = { eyebrow: `Room ${now.roomIndex + 1} of ${now.rooms.length}`, line: `${room.name}` };
     else if (now.stage === "briefs") next = { eyebrow: "The story is ready", line: "Read who you are" };
     else if (now.stage === "voting") next = { eyebrow: "Time to accuse", line: "Who did it?" };
     else if (now.stage === "reveal") next = { eyebrow: "The answer", line: "Listen to the detective" };
@@ -83,7 +83,7 @@ function MoveCue({ v }: { v: GuestView }) {
 
   useEffect(() => {
     if (!cue) return;
-    const t = setTimeout(() => setCue(null), 2400);
+    const t = setTimeout(() => setCue(null), 1600);
     return () => clearTimeout(t);
   }, [cue]);
 
@@ -92,11 +92,10 @@ function MoveCue({ v }: { v: GuestView }) {
     <div
       key={cue.n}
       role="status"
-      className="cue fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-desk px-8 text-center"
-      onClick={() => setCue(null)}
+      className="cue pointer-events-none fixed inset-x-0 top-20 z-[60] mx-auto w-fit max-w-[92vw] rounded-md border border-line bg-desk px-5 py-2 text-center shadow-lg"
     >
       <span className="font-mono text-xs uppercase tracking-[0.12em] text-red">{cue.eyebrow}</span>
-      <p className="m-0 font-display text-[34px] font-bold leading-tight [text-wrap:balance]">{cue.line}</p>
+      <p className="m-0 font-display text-[20px] font-bold leading-tight [text-wrap:balance]">{cue.line}</p>
     </div>
   );
 }

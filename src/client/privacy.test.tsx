@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { GuestScreenProps } from "./types";
 import { BriefScreen, RoomScreen } from "./screens/play";
@@ -39,4 +39,26 @@ for (const Screen of [BriefScreen, RoomScreen]) {
 it("offers a covered review of your notes before voting", () => {
   const html = renderToStaticMarkup(<VotingScreen {...props(false)} />);
   expect(html).toMatch(/<details[^>]*><summary[^>]*>Review your clues.*?Private note.*?<\/details>/s);
+});
+
+it("asks once about missing players and never asks on a complete ballot", async () => {
+  const { advanceWithCheck } = await import("./screens/play");
+  const { v } = props(false);
+  const act = vi.fn(async () => true);
+  const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+  vi.stubGlobal("window", { confirm });
+  try {
+    v.voting!.waiting = ["Robin", "Alex"];
+    await advanceWithCheck(v, act);
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("Robin, Alex"));
+    expect(act).not.toHaveBeenCalled();
+    await advanceWithCheck(v, act);
+    expect(act).toHaveBeenCalledWith("/advance", expect.objectContaining({ from: expect.objectContaining({ confirmMissing: true }) }));
+    v.voting!.waiting = [];
+    await advanceWithCheck(v, act);
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(act).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

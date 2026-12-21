@@ -280,7 +280,13 @@ export function buildView(
       method: s.method,
       weapon: s.weapon,
       readAloud: s.readAloud,
-      howItFits: s.howItFits,
+      // Games saved before evidence citations contain plain strings.
+      howItFits: s.howItFits.map(line => {
+        if (typeof line === "string") return line;
+        const room = game.config.rooms.find(r => r.id === line.roomId);
+        const source = line.guest || `Exhibit ${line.exhibit}`;
+        return `${line.text} (${source} · ${room?.name ?? line.roomId})`;
+      }),
       ...v,
       youWereRight: mine ? mine.right : null,
     };

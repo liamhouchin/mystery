@@ -89,7 +89,7 @@ export interface Store {
   exitReason(gameId: string, hash: string): Promise<ExitReason | null>;
   // Compare both revisions under the game row lock. Retry stale decisions from scratch.
   changeSeat(game: Game, change: SeatChange, now: string): Promise<boolean>;
-  insertVote(vote: Vote): Promise<"ok" | "duplicate">;
+  insertVote(vote: Vote): Promise<"ok" | "duplicate" | "closed">;
   votes(gameId: string): Promise<Vote[]>;
   countGamesSince(since: string, creatorKey?: string): Promise<number>;
   deleteGamesBefore(before: string): Promise<void>;

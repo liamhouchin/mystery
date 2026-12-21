@@ -80,7 +80,7 @@ export function Wordmark() {
 }
 
 /** The strip along the top: who you are on the left, where the evening is on the right. */
-export function TopBar({ name, right }: { name?: string; right?: ReactNode }) {
+export function TopBar({ name, right, children }: { name?: string; right?: ReactNode; children?: ReactNode }) {
   return (
     <div className="player-bar flex min-h-[30px] items-center justify-between gap-3">
       {name ? (
@@ -93,6 +93,7 @@ export function TopBar({ name, right }: { name?: string; right?: ReactNode }) {
       ) : (
         <Wordmark />
       )}
+      {children}
       {right ? <span className="shrink-0 font-mono text-xs tracking-[0.08em] text-muted">{right}</span> : null}
     </div>
   );

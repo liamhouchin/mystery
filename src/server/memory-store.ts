@@ -95,6 +95,7 @@ export class MemoryStore implements Store {
   }
 
   async insertVote(vote: Vote) {
+    if (this.games.get(vote.gameId)?.stage !== "voting") return "closed" as const;
     if (this.voteRows.some((v) => v.gameId === vote.gameId && v.guestId === vote.guestId)) return "duplicate" as const;
     this.voteRows.push(copy(vote));
     return "ok" as const;

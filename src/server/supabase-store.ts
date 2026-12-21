@@ -136,6 +136,7 @@ export class SupabaseStore implements Store {
       game_id: vote.gameId, guest_id: vote.guestId, suspect_guest_id: vote.suspectGuestId, created_at: vote.createdAt,
     });
     if (error?.code === UNIQUE_VIOLATION) return "duplicate" as const;
+    if (error?.code === "P4004") return "closed" as const;
     if (error) fail("insert vote", error);
     return "ok" as const;
   }

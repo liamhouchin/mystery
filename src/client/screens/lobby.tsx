@@ -94,10 +94,8 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
 
 const WRITING = [
   "Writing your mystery...",
-  "Choosing who did it...",
   "Hiding the clues...",
   "Setting the scene...",
-  "Almost there...",
 ];
 
 export function GeneratingScreen({ v }: GuestScreenProps) {
@@ -108,8 +106,7 @@ export function GeneratingScreen({ v }: GuestScreenProps) {
         <Turning lines={WRITING} />
         <Panel>
           <p className="m-0 text-[15px] leading-relaxed text-muted">
-            A mystery written for these {v.guests.length} players. It takes about a minute.
-            {v.you.isHost ? " You won't see any of the story here; you play like everyone else." : ""}
+            Your role will appear here. Keep your screen private when it arrives.
           </p>
         </Panel>
       </div>

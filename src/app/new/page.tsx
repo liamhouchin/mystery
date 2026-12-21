@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api, setToken } from "@/client/api";
 import { SettingBackdrop, SettingScene } from "@/client/scenes";
 import { Button, Field, Problem, Segmented, Wordmark } from "@/client/ui";
@@ -44,14 +44,17 @@ export default function NewGame() {
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const creating = useRef(false);
   const victimTie = tie === "own" ? ownTie.trim() : tie;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (creating.current) return;
     if (!hostName.trim()) return setProblem("Add your first name.");
     if (!victimName.trim()) return setProblem("Someone has to die. Give them a name.");
     if (victimTie.length < 3) return setProblem("Say who they were to you all.");
     setProblem(null);
+    creating.current = true;
     setBusy(true);
     const r = await api<{ code: string; token: string }>("", {
       body: {
@@ -65,6 +68,7 @@ export default function NewGame() {
       },
     });
     if (!r.ok) {
+      creating.current = false;
       setBusy(false);
       return setProblem(r.message);
     }

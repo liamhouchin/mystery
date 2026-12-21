@@ -31,7 +31,7 @@ body {
   to { opacity: 0; }
 }
 .cue {
-  animation: cue-fade 2.4s ease forwards;
+  animation: cue-fade 1.6s ease forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -40,7 +40,7 @@ body {
     transition: none !important;
   }
   .cue {
-    animation: cue-fade 2.4s steps(1, end) forwards !important;
+    animation: cue-fade 1.6s steps(1, end) forwards !important;
   }
 }
 
@@ -129,3 +129,42 @@ section.rounded-md, details.rounded-md, .opening dialog[open] {
 }
 .private-note small { font-size: 13px; }
 .suspect:focus-within { outline: 2px solid #ffe0ad; outline-offset: 3px; }
+
+.notes-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 14px;
+  color: #ffdb9c;
+  text-shadow: 0 1px 4px #000;
+}
+.player-bar:has(.notes-button) { gap: 6px; }
+.notebook {
+  width: min(92vw, 440px);
+  max-height: 90dvh;
+  margin: auto;
+  border-radius: var(--panel-radius);
+  border-top: 4px solid #b43539;
+  padding: 10px 20px 18px;
+  background: #f5e6c9;
+  color: #302017;
+  text-shadow: none;
+  text-align: left;
+  color-scheme: light;
+}
+.notebook::backdrop { background: #130d09c9; }
+.notebook textarea {
+  display: block;
+  width: 100%;
+  height: min(42dvh, 320px);
+  margin: 12px 0;
+  resize: none;
+  background: repeating-linear-gradient(transparent 0 31px, #69554242 31px 32px);
+  font-size: 17px;
+  line-height: 32px;
+}
+.notebook textarea::placeholder { color: #695542; }
+.notebook :focus-visible { outline-color: #92262b; }
