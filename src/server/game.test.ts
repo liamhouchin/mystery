@@ -236,15 +236,57 @@ describe("what each phone sees", () => {
     expect(new Set(stages)).toEqual(new Set(["briefs", "room", "voting"]));
   });
 
-  it("shows the solution to everyone at the reveal", async () => {
+  it("keeps the answer on the detective's phone until they show everyone", async () => {
     const { d } = setup();
     const l = await started(d);
     for (let i = 0; i < 5; i++) must(await advance(d, l.code, l.tokens.Erin!));
     must(await game.vote(d, l.code, l.tokens.Erin!, l.id("Tim")));
-    const v = guestView(must(await revealEarly(d, l.code, l.tokens.Erin!)));
-    expect(v.stage).toBe("reveal");
-    expect(v.reveal?.readAloud).toBe("SOLUTION-READ");
-    expect(guestView(must(await game.view(d, l.code, l.tokens.Laura!))).reveal?.murderer.name).toBe("Tim");
+    const reading = guestView(must(await revealEarly(d, l.code, l.tokens.Erin!)));
+    expect(reading.stage).toBe("reveal");
+    expect(reading.reveal).toMatchObject({ shown: false, readAloud: "SOLUTION-READ" });
+    for (const name of NAMES.filter(n => n !== "Erin")) {
+      const v = guestView(must(await game.view(d, l.code, l.tokens[name]!)));
+      expect(v).toMatchObject({ stage: "reveal", reveal: null });
+      expect(JSON.stringify(v)).not.toContain("SOLUTION-");
+      if (name !== "Tim") expect(JSON.stringify(v)).not.toContain("MURDER-");
+    }
+    expect(await advance(d, l.code, l.tokens.Laura!)).toEqual({ ok: false, error: "not_yours" });
+
+    const from = await fromOf(d, l.code, l.tokens.Erin!);
+    must(await game.advance(d, l.code, l.tokens.Erin!, from));
+    must(await game.advance(d, l.code, l.tokens.Erin!, from)); // a double tap changes nothing
+    for (const name of NAMES) {
+      const { reveal } = guestView(must(await game.view(d, l.code, l.tokens[name]!)));
+      expect(reveal).toMatchObject({ shown: true, murderer: { name: "Tim" } });
+      expect(reveal!.secrets.map(x => x.text)).toEqual(NAMES.filter(n => n !== "Erin").map(n => expect.stringContaining(`SECRET-${n}`)));
+    }
+    expect(await advance(d, l.code, l.tokens.Erin!)).toEqual({ ok: false, error: "not_ready" });
+  });
+
+  it("lets the host show everyone if the detective's phone dies", async () => {
+    const { d } = setup();
+    const l = await started(d);
+    for (let i = 0; i < 5; i++) must(await advance(d, l.code, l.tokens.Erin!));
+    expect(guestView(must(await revealEarly(d, l.code, l.tokens.Liam!))).reveal).toBeNull();
+    expect(guestView(must(await advance(d, l.code, l.tokens.Liam!))).reveal?.shown).toBe(true);
+  });
+
+  it("gives awards from the votes", async () => {
+    const finish = async (ballots: [string, string][]) => {
+      const { d } = setup();
+      const l = await started(d);
+      for (let i = 0; i < 5; i++) must(await advance(d, l.code, l.tokens.Erin!));
+      for (const [who, suspect] of ballots) must(await game.vote(d, l.code, l.tokens[who]!, l.id(suspect)));
+      must(await revealEarly(d, l.code, l.tokens.Liam!));
+      const { reveal } = guestView(must(await advance(d, l.code, l.tokens.Liam!)));
+      return reveal!.awards.map(a => [a.kind, a.guestIds.map(id => NAMES.find(n => l.id(n) === id))]);
+    };
+    expect(await finish([["Laura", "Mike"], ["Mike", "Tim"], ["Erin", "Mike"], ["Liam", "Tim"]]))
+      .toEqual([["first_right", ["Mike"]], ["wrongly_accused", ["Mike"]]]);
+    expect(await finish([["Laura", "Mike"], ["Mike", "Laura"]]))
+      .toEqual([["fooled_everyone", ["Tim"]], ["wrongly_accused", ["Laura", "Mike"]]]);
+    // Nobody voted, so nobody was fooled.
+    expect(await finish([])).toEqual([]);
   });
 
   it("gives the same view after a reload", async () => {
@@ -323,7 +365,8 @@ describe("accusations", () => {
       const l = await started(d);
       for (let i = 0; i < 5; i++) must(await advance(d, l.code, l.tokens.Erin!));
       for (const n of rightVoters) must(await game.vote(d, l.code, l.tokens[n]!, l.id("Tim")));
-      return guestView(must(await revealEarly(d, l.code, l.tokens.Liam!))).reveal!;
+      must(await revealEarly(d, l.code, l.tokens.Liam!));
+      return guestView(must(await advance(d, l.code, l.tokens.Liam!))).reveal!;
     };
     // Jury is everyone but Tim: 5 guests. Three is more than half; missing answers count as wrong.
     expect((await run(["Laura", "Erin", "Mike"])).caught).toBe(true);

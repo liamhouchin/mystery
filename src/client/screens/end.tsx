@@ -4,11 +4,11 @@ import { Notebook } from "../notebook";
 
 import Link from "next/link";
 import { useState } from "react";
-import type { PublicGuest } from "@/server/view";
+import type { AwardKind, PublicGuest, RevealView } from "@/server/view";
 import type { GuestScreenProps } from "../types";
-import { Board, Button, Clue, Hint, Label, Numbered, Panel, Problem, Sheet, Title, TopBar } from "../ui";
+import { Board, Button, Clue, Hint, Label, Marked, Numbered, Panel, Problem, Sheet, Title, Toggle, TopBar } from "../ui";
 import { Face, Spotlight } from "../cast";
-import { advanceWithCheck, HostFallback, ReviewNotes } from "./play";
+import { advanceWithCheck, HostFallback, moveFrom, ReviewNotes } from "./play";
 
 const full = (g: PublicGuest | undefined) => (g ? `${g.name}${g.surname ? ` ${g.surname}` : ""}` : "someone");
 const nameOf = (v: GuestScreenProps["v"]) =>
@@ -48,7 +48,7 @@ export function VotingScreen(p: GuestScreenProps) {
       <Sealed sealed={voting.sealed} expected={voting.expected} waiting={voting.waiting} />
       {voting.waiting.length ? <Hint>Missing votes count as wrong.</Hint> : null}
       <Button kind="primary" disabled={busy || !voting.mine} onClick={() => advanceWithCheck(v, act)}>
-        Reveal the answer
+        Get the answer
       </Button>
       {!voting.mine ? <Hint>Lock in your own answer first.</Hint> : null}
     </>
@@ -59,10 +59,10 @@ export function VotingScreen(p: GuestScreenProps) {
       <Board settingName={v.settingName}>
         {top}
         {named && <Spotlight v={v} guest={named} caption="Your sealed accusation" />}
-        <p className="text-center">Answer locked in.{isDetective ? "" : " Wait for the detective to reveal the answer."}</p>
+        <p className="text-center">Answer locked in.{isDetective ? "" : " The detective will read the answer aloud."}</p>
         <Problem>{actionError}</Problem>
         {detectiveFoot}
-        <HostFallback {...p} label="Reveal the answer now" />
+        <HostFallback {...p} label="Close the vote" />
       </Board>
     );
   }
@@ -92,84 +92,111 @@ export function VotingScreen(p: GuestScreenProps) {
         {choice ? `Accuse ${full(v.guests.find(g => g.id === choice))}` : "Choose a suspect"}
       </Button>
       {detectiveFoot}
-      <HostFallback {...p} label="Reveal the answer now" />
+      <HostFallback {...p} label="Close the vote" />
     </Board>
   );
 }
 
-export function RevealScreen({ v }: GuestScreenProps) {
-  const r = v.reveal!;
-  const names = v.guests.map((g) => g.name);
-  const guestName = (id: string | null) => full(v.guests.find((g) => g.id === id));
-  const culprit = <Spotlight v={v} guest={r.murderer} caption="The murderer" />;
-  const playAgain = <Link className="rounded-md border border-line-strong px-4 py-3 text-center font-semibold" href="/new">Host another game</Link>;
-  const explanation = (
-    <>
-      <Sheet label="What happened"><Clue names={names}>{r.readAloud}</Clue></Sheet>
-      <Panel label="How the clues fit"><Numbered items={r.howItFits} names={names} /></Panel>
-      {playAgain}
-    </>
-  );
-  const result = r.caught
-    ? `${r.rightCount} of ${r.juryCount} named ${r.murderer.name}. Caught.`
-    : `Only ${r.rightCount} of ${r.juryCount} named ${r.murderer.name}. They got away with it.`;
+const AWARDS: Record<AwardKind, string> = {
+  fooled_everyone: "Fooled everyone",
+  first_right: "First to crack it",
+  wrongly_accused: "Most wrongly accused",
+};
 
-  const verdict = result + " The murderer’s vote doesn’t count.";
+/** How the evening went for one player. The culprit has no line in the tally. */
+function personalResult(r: RevealView, playerId: string) {
+  const ballot = r.tally.find((t) => t.guestId === playerId);
+  if (!ballot) return r.caught ? "You’ve been caught." : "You got away with it.";
+  if (ballot.right) return "You got it right.";
+  return ballot.named ? "You were fooled." : "You didn’t vote.";
+}
 
-  if (v.role.kind === "detective") {
-    return (
-      <Board
-        settingName={v.settingName}
-        aside={
-          <Panel label="How the clues fit">
-            <Numbered items={r.howItFits} names={names} />
-          </Panel>
-        }
-      >
-        <TopBar name={`${nameOf(v)} · detective`} right="THE ANSWER"><Notebook key={v.you.id} v={v} /></TopBar>
-        {culprit}
-        <Hint>Read this to everyone.</Hint>
-        <Sheet label="Read aloud">
-          <Clue names={names}>{r.readAloud}</Clue>
-        </Sheet>
-        <Panel label="Who got it right">
-          <ul className="m-0 flex list-none flex-col p-0 text-base">
-            {r.tally.map((t) => (
-              <li key={t.guestId} className="flex justify-between gap-3 border-b border-line py-2 last:border-0">
-                <span>{guestName(t.guestId)}</span>
-                <span className={t.right ? "font-semibold text-text" : "text-muted"}>
-                  {t.named ? (t.right ? "Got it" : `Named ${guestName(t.named)}`) : "No answer"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-        <p className="m-0 font-display text-[24px] font-bold leading-snug">{verdict}</p>
-        {playAgain}
-      </Board>
-    );
-  }
+function verdictLine(r: RevealView) {
+  const count = r.rightCount ? `${r.rightCount} of ${r.juryCount}` : "Nobody";
+  return `${count} named ${r.murderer.name}. ${r.caught ? "Caught." : "They got away with it."}`;
+}
 
-  if (v.role.kind === "murderer") {
+/** The detective reads the answer aloud first. Everyone else gets the ending once they share it. */
+export function RevealScreen(p: GuestScreenProps) {
+  const { v, act, busy, actionError } = p;
+  const r = v.reveal;
+  const top = <TopBar name={v.role.kind === "detective" ? `${nameOf(v)} · detective` : nameOf(v)} right="THE ANSWER"><Notebook key={v.you.id} v={v} /></TopBar>;
+
+  if (!r) {
     return (
       <Board settingName={v.settingName}>
-        <TopBar name={nameOf(v)} right="THE ANSWER"><Notebook key={v.you.id} v={v} /></TopBar>
-        {culprit}
-        <Title sub={verdict}>{r.caught ? "You've been caught" : "You got away with it"}</Title>
-        {explanation}
+        {top}
+        <Title sub="Phones down. The answer will appear here when they’ve finished.">Listen to the detective</Title>
+        <Problem>{actionError}</Problem>
+        <HostFallback {...p} label="Show everyone the answer" />
       </Board>
     );
   }
 
+  const names = v.guests.map((g) => g.name);
+  if (!r.shown) {
+    return (
+      <Board settingName={v.settingName}>
+        {top}
+        <Title sub="Only you can see this. Read it slowly, then show everyone.">You have the answer</Title>
+        <Sheet label="Read aloud"><Clue names={names}>{r.readAloud}</Clue></Sheet>
+        <Problem>{actionError}</Problem>
+        <Button kind="primary" disabled={busy} onClick={() => act("/advance", moveFrom(v))}>Show everyone</Button>
+      </Board>
+    );
+  }
+
+  const guestName = (id: string | null) => full(v.guests.find((g) => g.id === id));
   return (
     <Board settingName={v.settingName}>
-      <TopBar name={nameOf(v)} right="THE ANSWER"><Notebook key={v.you.id} v={v} /></TopBar>
-      {culprit}
-      <p className="text-center text-xl">{r.youWereRight ? "You got it right." : "You were fooled."}</p>
-      <Sheet label="The verdict">
-        <p className="m-0 font-display text-[21px] font-medium leading-[1.38]">{verdict}</p>
+      {top}
+      <Spotlight v={v} guest={r.murderer} caption="The murderer" />
+      <p className="m-0 text-center text-xl">{personalResult(r, v.you.id)}</p>
+      <Sheet label={v.title ?? "What happened"}>
+        <p className="m-0 font-display text-[21px] font-medium leading-[1.38]">
+          {verdictLine(r)}
+        </p>
+        <p className="m-0 text-base leading-relaxed"><Marked text={r.readAloud} names={names} /></p>
       </Sheet>
-      {explanation}
+      {r.awards.length ? (
+        <ul className="awards">
+          {r.awards.map((a) => (
+            <li key={a.kind}>
+              <span className="award-faces">
+                {v.guests.filter((g) => a.guestIds.includes(g.id)).map((g) => <Face key={g.id} v={v} guest={g} />)}
+              </span>
+              <span><Label tone="amber">{AWARDS[a.kind]}</Label>
+                <strong className="block font-display text-xl">{a.guestIds.map(guestName).join(", ")}</strong>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <Panel label="Who accused whom">
+        <ul className="m-0 flex list-none flex-col p-0 text-base">
+          {r.tally.map((t) => (
+            <li key={t.guestId} className="flex justify-between gap-3 border-b border-line py-2 last:border-0">
+              <span>{guestName(t.guestId)}</span>
+              <span className={`text-right ${t.right ? "font-semibold text-amber" : "text-muted"}`}>
+                {t.named ? guestName(t.named) : "No\u00a0vote"}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <Hint>The murderer’s vote doesn’t count.</Hint>
+      </Panel>
+      <Panel label="Everyone’s secret card">
+        <dl className="m-0 flex flex-col gap-4 text-base leading-relaxed">
+          {r.secrets.map((x) => (
+            <div key={x.guestId}>
+              <dt className="font-semibold">{guestName(x.guestId)}</dt>
+              <dd className="m-0 text-muted">“{x.text}”</dd>
+            </div>
+          ))}
+        </dl>
+      </Panel>
+      <Toggle label="How the clues fit"><Numbered items={r.howItFits} names={names} /></Toggle>
+      <Link className="flex min-h-[52px] items-center justify-center rounded-[var(--control-radius)] border border-line-strong px-4 font-semibold" href="/new">Host another game</Link>
     </Board>
   );
 }

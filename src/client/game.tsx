@@ -77,7 +77,9 @@ function MoveCue({ v }: { v: GuestView }) {
     if (now.stage === "room" && room) next = { eyebrow: `Room ${now.roomIndex + 1} of ${now.rooms.length}`, line: `${room.name}` };
     else if (now.stage === "briefs") next = { eyebrow: "The story is ready", line: "Read who you are" };
     else if (now.stage === "voting") next = { eyebrow: "Time to accuse", line: "Who did it?" };
-    else if (now.stage === "reveal") next = { eyebrow: "The answer", line: "Listen to the detective" };
+    else if (now.stage === "reveal") next = now.reveal?.shown
+      ? { eyebrow: "Case closed", line: now.title ?? "The answer" }
+      : { eyebrow: "The votes are in", line: "Listen to the detective" };
     if (next) setCue((c) => ({ ...next!, n: (c?.n ?? 0) + 1 }));
   }, [key]);
 

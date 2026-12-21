@@ -7,7 +7,7 @@ import { PRESETS, presetById, presetRooms } from "@/lib/engine/settings";
 import type { Room } from "@/lib/engine/input";
 import { hashToken, newCode, newId, newToken, normaliseCode } from "./tokens";
 import type { Game, Guest, Rejoin, Store } from "./types";
-import { approversFor, buildView, generationRunning, MAX_ATTEMPTS_PER_RUN, MAX_RUNS, type View } from "./view";
+import { isAnswerShown, approversFor, buildView, generationRunning, MAX_ATTEMPTS_PER_RUN, MAX_RUNS, type View } from "./view";
 
 /**
  * The rules of an evening. Every function here is called by one API route,
@@ -442,7 +442,7 @@ export async function advance(d: Deps, code: string, token: string | null, from:
   if (!isHost && !isDetective) return err("not_yours");
   const f = from as { confirmMissing?: unknown; stage?: unknown; roomIndex?: unknown } | null;
   if (!f || typeof f !== "object" || typeof f.stage !== "string" || typeof f.roomIndex !== "number") return err("bad_request");
-  if (f.stage !== game.stage || (game.stage === "room" && f.roomIndex !== game.roomIndex)) return view(d, code, token);
+  if (f.stage !== game.stage || ((game.stage === "room" || game.stage === "reveal") && f.roomIndex !== game.roomIndex)) return view(d, code, token);
 
   const now = nowOf(d).toISOString();
   const lastRoom = game.config.rooms.length - 1;
@@ -465,6 +465,10 @@ export async function advance(d: Deps, code: string, token: string | null, from:
       patch = { stage: "reveal" };
       break;
     }
+    case "reveal":
+      if (isAnswerShown(game)) return err("not_ready");
+      patch = { roomIndex: game.config.rooms.length };
+      break;
     default:
       return err("not_ready");
   }
