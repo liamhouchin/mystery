@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { PublicGuest } from "@/server/view";
 import type { GuestScreenProps } from "../types";
 import { Board, Button, Clue, Hint, Label, Numbered, Panel, Problem, Sheet, Title, TopBar } from "../ui";
 import { Face, Spotlight } from "../cast";
-import { HostFallback } from "./play";
+import { HostFallback, ReviewNotes } from "./play";
 
 const full = (g: PublicGuest | undefined) => (g ? `${g.name}${g.surname ? ` ${g.surname}` : ""}` : "someone");
 const nameOf = (v: GuestScreenProps["v"]) =>
@@ -67,10 +68,11 @@ export function VotingScreen(p: GuestScreenProps) {
   return (
     <Board settingName={v.settingName}>
       {top}
-      <Title sub={v.role.kind === "murderer" ? "Pick anyone but yourself. Your answer isn't counted." : "Pick one. You can't change it."}>
+      <Title sub="Pick one suspect. Once you lock in your answer, you can’t change it.">
         Who did it?
       </Title>
-      <fieldset className="m-0 grid grid-cols-2 gap-3 border-0 p-0 sm:grid-cols-3">
+      <ReviewNotes v={v} />
+      <fieldset className={`m-0 grid grid-cols-2 gap-3 border-0 p-0 ${voting.suspects.length > 2 ? "min-[370px]:grid-cols-3" : ""}`}>
         <legend className="sr-only">Suspects</legend>
         {voting.suspects.map((s) => (
           <label
@@ -98,9 +100,19 @@ export function RevealScreen({ v }: GuestScreenProps) {
   const names = v.guests.map((g) => g.name);
   const guestName = (id: string | null) => full(v.guests.find((g) => g.id === id));
   const culprit = <Spotlight v={v} guest={r.murderer} caption="The murderer" />;
-  const verdict = r.caught
+  const playAgain = <Link className="rounded-md border border-line-strong px-4 py-3 text-center font-semibold" href="/new">Host another game</Link>;
+  const explanation = (
+    <>
+      <Sheet label="What happened"><Clue names={names}>{r.readAloud}</Clue></Sheet>
+      <Panel label="How the clues fit"><Numbered items={r.howItFits} names={names} /></Panel>
+      {playAgain}
+    </>
+  );
+  const result = r.caught
     ? `${r.rightCount} of ${r.juryCount} named ${r.murderer.name}. Caught.`
     : `Only ${r.rightCount} of ${r.juryCount} named ${r.murderer.name}. They got away with it.`;
+
+  const verdict = result + " The murderer’s vote doesn’t count.";
 
   if (v.role.kind === "detective") {
     return (
@@ -131,6 +143,7 @@ export function RevealScreen({ v }: GuestScreenProps) {
           </ul>
         </Panel>
         <p className="m-0 font-display text-[24px] font-bold leading-snug">{verdict}</p>
+        {playAgain}
       </Board>
     );
   }
@@ -141,7 +154,7 @@ export function RevealScreen({ v }: GuestScreenProps) {
         <TopBar name={nameOf(v)} right="THE ANSWER" />
         {culprit}
         <Title sub={verdict}>{r.caught ? "You've been caught" : "You got away with it"}</Title>
-        <Hint>The detective is reading out the full story.</Hint>
+        {explanation}
       </Board>
     );
   }
@@ -154,7 +167,7 @@ export function RevealScreen({ v }: GuestScreenProps) {
       <Sheet label="The verdict">
         <p className="m-0 font-display text-[21px] font-medium leading-[1.38]">{verdict}</p>
       </Sheet>
-      <Hint>The detective is reading out the full story.</Hint>
+      {explanation}
     </Board>
   );
 }

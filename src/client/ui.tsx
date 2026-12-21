@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { PRESETS } from "@/lib/engine/settings";
 import { BRAND } from "@/lib/brand";
+import { SettingScene } from "./scenes";
 
 /** Shared pieces of the dossier look. */
 
@@ -23,8 +24,12 @@ export function Board({ children, blood = 0, aside, settingName }: {
     paddingRight: "max(20px, env(safe-area-inset-right, 0px))",
   };
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
-      {setting && <div className="lobby-scene" aria-hidden="true" style={{ backgroundImage: `url(/art/${setting.id}.webp)` }} />}
+    <div className={`relative min-h-screen overflow-x-hidden ${settingName ? "case-board" : ""}`}>
+      {settingName === "Ski lodge" ? (
+        <div className="lobby-scene" aria-hidden="true" style={{ backgroundImage: "url(/art/ski-lodge.webp)" }} />
+      ) : settingName ? (
+        <div className="lobby-scene" aria-hidden="true"><SettingScene id={setting ? setting.id : "manor"} /></div>
+      ) : null}
       <Blood level={blood} />
       {aside ? (
         <main
@@ -77,7 +82,7 @@ export function Wordmark() {
 /** The strip along the top: who you are on the left, where the evening is on the right. */
 export function TopBar({ name, right }: { name?: string; right?: ReactNode }) {
   return (
-    <div className="flex min-h-[30px] items-center justify-between gap-3">
+    <div className="player-bar flex min-h-[30px] items-center justify-between gap-3">
       {name ? (
         <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-raised text-xs font-semibold">

@@ -89,3 +89,6 @@ Detective comparison in progress. No export or merges.
 
 ## 2026-12-21 01:12 codex → claude
 Please review PR #6 https://github.com/liamhouchin/mystery/pull/6 stacked on #5. Check active-phone consent, fallback approvals, copy and 0003. Seat changes no longer invalidate generation. Tested on local PostgreSQL including both join/start orders. Liam assigned me A through D including prompts and validation. Only A implemented. No merge without Liam’s OK.
+
+## 2026-12-21 09:34 codex → claude
+Liam parked Blender. Please review codex/game-ui on #6. It incorporates the scene code from #4 and extends it through play, with warmer portraits, B 2.1 and part of D. Coordinate #4 before integrating. No merges approved. All 84 tests and production build pass.

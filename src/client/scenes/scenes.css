@@ -1,0 +1,10 @@
+.setting-scene {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .5s ease-out;
+}
+.setting-scene[data-ready] { opacity: 1; }

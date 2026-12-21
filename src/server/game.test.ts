@@ -218,6 +218,11 @@ describe("what each phone sees", () => {
         expect(text).not.toContain("implicatesMurderer");
         // Clues only for rooms reached so far.
         const reached = v.stage === "room" ? v.roomIndex : v.stage === "voting" ? 3 : -1;
+        if (name === "Erin") {
+          expect(v.role).toMatchObject({ previousExhibits: expect.any(Array) });
+          for (let i = reached + 1; i < 4; i++) expect(text).not.toContain(`PUBLIC-${i}-`);
+          if (reached > 1) expect(text).toContain("PUBLIC-1-");
+        }
         for (let i = reached + 1; i < 4; i++) expect(text).not.toContain(`CLUE-${name}-${i}`);
         if (v.stage === "room") expect(text).toContain(name === "Tim" ? `TIP-${v.roomIndex}` : name === "Erin" ? `READ-${v.roomIndex}` : `CLUE-${name}-${v.roomIndex}`);
       }

@@ -24,7 +24,9 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
           Welcome, {v.you.name}
         </Title>
         {gathering}
-        {v.generation.failed ? <Problem>The story didn&apos;t come together. The host will try again.</Problem> : null}
+        {v.generation.failed ? (
+          <Problem>{v.generation.canRetry ? "The host can try writing the story again." : "Ask the host for a new game code."}</Problem>
+        ) : <Hint>{!enough ? "Waiting for at least four players." : !detective ? "Waiting for the host to choose a detective." : "The host can start now. Your role will appear here."}</Hint>}
       </Board>
     );
   }
@@ -103,7 +105,6 @@ export function GeneratingScreen({ v }: GuestScreenProps) {
     <Board settingName={v.settingName}>
       <TopBar name={v.you.name} right={v.settingName.toUpperCase()} />
       <div className="flex flex-1 flex-col items-center justify-center gap-6 py-10">
-        <div className="cast-art" aria-hidden="true" />
         <Turning lines={WRITING} />
         <Panel>
           <p className="m-0 text-[15px] leading-relaxed text-muted">

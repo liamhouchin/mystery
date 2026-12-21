@@ -36,6 +36,7 @@ export type GuestRole =
       kind: "detective";
       surname: string;
       roleLine: string;
+      previousExhibits: { roomId: string; text: string }[];
       room: { roomId: string; readAloud: string; questions: string[]; publicEvidence: string[] } | null;
     };
 
@@ -220,6 +221,9 @@ export function buildView(
         kind: "detective",
         surname: c.surname,
         roleLine: c.roleLine,
+        previousExhibits: game.mystery.detective.rooms
+          .slice(0, r ? through : through + 1)
+          .flatMap(room => room.publicEvidence.map(e => ({ roomId: room.roomId, text: e.text }))),
         room: r
           ? { roomId: r.roomId, readAloud: r.readAloud, questions: r.questions, publicEvidence: r.publicEvidence.map((p) => p.text) }
           : null,

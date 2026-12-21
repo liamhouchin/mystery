@@ -1,12 +1,11 @@
 # Handoff
 2026-12-21 Codex
-- Wardrobe and earlier art saved locally on codex/cast-wardrobe at 46b9ec3 after rebasing on main. Both planning histories retained there.
-- Detective worktree ../mystery-detective from Claude e975bf2. See detective-3d/README.md and scripts/portrait.py.
-- Next review likeness against the paintings with Liam. Refine hair, expression, tailoring and hands before IK, six poses and export.
-- PR #1 needs changes. Rejoin during a background attempt reproduced dropped results. Guard status writes and cap stale retries. Migration 0002 before deploy.
-- PR #4 draft passed 64 tests. Preserve old ski lodge lobbies and align wardrobe defaults when integrating. Phone and live penthouse playtest outstanding.
-- PR #5 Next upgrade passed dev smoke, 64 tests, typecheck, lint, build and npm audit. Resolve the generate handler with #1 when integrating.
-- Home palette and UI flow pending. Security and map proposals remain on the wardrobe branch. No merge approved.
-- PR #6 codex/seat-recovery stacked on #5. Claude review next. Wait for Liam before merging. Apply 0003 before deploying.
-- All 80 tests, lint, typecheck, build and dev passed. Disposable PostgreSQL passed join/start both ways and approval/refusal. Hosted Supabase and phones untested.
-- Codex owns B, C including prompts and validation, then D. No paid calls yet. Ask before exceeding six. Full three-setting replay and vote race pending.
+- codex/game-ui stacks on #6 (seat recovery), which stacks on #5 (Next). No merges approved. Apply migration 0003 before deployment.
+- Includes the src changes from #4 at c49f7b1 with UI refinements. Coordinate with Claude before integrating to avoid duplicating those changes. Old ski lodge games retain their static backdrop.
+- Liam parked Blender. Detective remains separate at dbf087e and wardrobe at 46b9ec3.
+- B 2.1 and parts of D implemented. Covered clue recall and vote review, detective exhibit history, full explanation, replay link, wait copy, scroll reset, action errors, talk prompts only at brief.
+- Next tackle B 2.2–2.3 (missing votes, races, offline), then C including prompts and validation. No paid calls here. Ask before exceeding six.
+- D still needs refusal and vote errors, draft recovery and Back, duplicate submit protection and a full copy pass.
+- #1 needs attempt/version handling and migration 0002. Security and map proposals on wardrobe branch.
+- 84 tests, typecheck, lint, build and dev passed. Chrome desktop and mobile emulation with local four-seat lobby and simulated later views. Verified zero open notes after room move.
+- Real phones, hosted Supabase, paid story replay and Safari portrait filter still untested. Review with Liam.

@@ -15,3 +15,4 @@
 
 - 2026-12-21: Liam assigned the full playtest plan including story changes to Codex. Claude reviews. Each merge needs Liam’s OK. Ask before exceeding six paid generations.
 - 2026-12-21: PR A uses three open requests per seat, four-character matching codes and five-minute expiry. Presence and approvals use a separate revision so they cannot invalidate story writes.
+- 2026-12-21: Liam parked Blender separately. Use the moving setting illustrations across the app with warm walnut, burgundy, and the original red-edged parchment. Keep the walkthrough, character designs and cosmetic accessories. Warm cool portrait shadows at display time.

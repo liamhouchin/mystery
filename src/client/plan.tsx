@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Room } from "@/lib/engine/input";
-import { Label, Marked } from "./ui";
+import { Clue, Label, Sheet } from "./ui";
 
 /**
  * The plan of the house: rooms in visiting order, the current one marked.
@@ -25,7 +25,7 @@ export function HousePlan({
 
   return (
     <section className="flex flex-col gap-3">
-      <Label>The house</Label>
+      <Label>Room guide</Label>
       <div className="grid grid-cols-2 gap-2">
         {rooms.map((r, i) => {
           const here = i === current;
@@ -51,7 +51,7 @@ export function HousePlan({
         })}
       </div>
       {room ? (
-        <div className="flex flex-col gap-1.5 rounded-md border border-line px-4 py-3 text-[15px] leading-relaxed">
+        <div className="flex flex-col gap-1.5 rounded-md border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed">
           <span className="font-semibold">{room.name}</span>
           {room.feature ? <p className="m-0 text-muted">{room.feature}</p> : null}
           {room.connections.length ? (
@@ -60,9 +60,10 @@ export function HousePlan({
             </p>
           ) : null}
           {picked !== null && picked <= current && notes[room.id] ? (
-            <p className="m-0">
-              <Marked text={notes[room.id]!} names={names} dark />
-            </p>
+            <details key={room.id} className="evidence private-note">
+              <summary>Your private clue <small className="open-note">Tap to read</small><small className="close-note">Tap to hide</small></summary>
+              <Sheet label={room.name}><Clue names={names}>{notes[room.id]!}</Clue></Sheet>
+            </details>
           ) : picked !== null && picked > current ? (
             <p className="m-0 text-faint">Not reached yet.</p>
           ) : null}
