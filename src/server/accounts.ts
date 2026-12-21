@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { createClient, type Session } from "@supabase/supabase-js";
 import { hashToken } from "./tokens";
+import { isBootstrapAdmin } from "./tiers";
 
 export function accountsEnabled() {
   return !!(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY && process.env.SUPABASE_PUBLISHABLE_KEY);
@@ -35,6 +36,14 @@ export async function authClient() {
 export async function signIn(session: Session) {
   const { error } = await database().from("profiles").upsert({ id: session.user.id }, { ignoreDuplicates: true });
   if (error) return false;
+  // Verified email only. A failure here must not block sign-in; pending grants apply at the next one.
+  const email = session.user.email;
+  if (email && session.user.email_confirmed_at) {
+    const claimed = await database().rpc("claim_grants", {
+      account: session.user.id, address: email, bootstrap: isBootstrapAdmin(session.user),
+    });
+    if (claimed.error) console.warn("Could not apply account grants");
+  }
   const jar = await cookies();
   jar.set("account-session", session.access_token, { ...options, maxAge: session.expires_in });
   return true;

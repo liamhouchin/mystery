@@ -26,15 +26,19 @@ const TIES = [
   { value: "own", label: "Write your own" },
 ];
 
-export default function NewGame({ stories, plan = false }: {
+const OPEN_GATE = { enforcing: false, signedIn: false, locked: [] as string[], writtenLocked: false };
+
+export default function NewGame({ stories, plan = false, gate = OPEN_GATE }: {
   stories: { id: string; title: string; teaser: string; settingId: string }[];
   plan?: boolean;
+  gate?: typeof OPEN_GATE;
 }) {
   const [planning, setPlanning] = useState(plan);
   const [when, setWhen] = useState<PlanDetails>(() => ({
     title: "", date: "", time: "19:00", timeZone: typeof window === "undefined" ? "UTC" : browserTimeZone(), venue: "", notes: "",
   }));
-  const [storyId, choose] = useState("");
+  const [storyId, choose] = useState(() =>
+    gate.writtenLocked ? stories.find(s => s.settingId === "manor" && !gate.locked.includes(s.id))?.id ?? "" : "");
   const router = useRouter();
   const [hostName, setHostName] = useState("");
   const [setting, setSetting] = useState("manor");
@@ -151,15 +155,20 @@ export default function NewGame({ stories, plan = false }: {
           </div>
           {options.length > 0 && <fieldset className="story-choices grid gap-2">
             <legend className="sr-only">Story</legend>
-            {[...options, { id: "", title: "Write one for us", teaser: "" }].map(s => (
-              <label key={s.id} className="flex gap-3 items-center rounded-xl border border-line-strong p-3 has-[:checked]:border-amber">
-                <input type="radio" name="story" checked={storyId === s.id} onChange={() => choose(s.id)} />
+            {[...options, { id: "", title: "Write one for us", teaser: "" }].map(s => {
+              const locked = s.id ? gate.locked.includes(s.id) : gate.writtenLocked;
+              return (
+              <label key={s.id} className={"flex gap-3 items-center rounded-xl border border-line-strong p-3 has-[:checked]:border-amber" + (locked ? " opacity-60" : "")}>
+                <input type="radio" name="story" checked={storyId === s.id} disabled={locked} onChange={() => choose(s.id)} />
                 <span><strong className="font-display">{s.title}</strong>
                   {s.teaser && <span className="block text-sm">{s.teaser}</span>}
-                  <small className="block text-muted">{s.id ? "Starts right away · 4 rounds" : "Takes a minute or two"}</small>
+                  <small className="block text-muted">{locked ? "Locked · needs a pass" : s.id ? "Starts right away · 4 rounds" : "Takes a minute or two"}</small>
                 </span>
               </label>
-            ))}
+            );})}
+            {(gate.writtenLocked) && <Link href={gate.signedIn ? "/account/checkout" : "/account"} className="underline">
+              {gate.signedIn ? "Unlock every case for $10 a week" : "Sign in to unlock every case for $10 a week"}
+            </Link>}
           </fieldset>}
           <div className={storyId ? "" : "pair"}>
             <Field id="host" label="Your first name" value={hostName} onChange={setHostName} maxLength={24} autoCapitalize="words" />

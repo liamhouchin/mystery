@@ -56,7 +56,7 @@ export async function body(req: Request): Promise<Record<string, unknown>> {
 }
 
 const STATUS: Record<ErrorCode, number> = {
-  paused: 503, pass_required: 403, sign_in: 401,
+  paused: 503, pass_required: 403, weekly_limit: 429, sign_in: 401,
   not_found: 404,
   bad_request: 400,
   answered: 409,

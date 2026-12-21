@@ -43,6 +43,7 @@ export type ErrorCode =
   | "voting_closed"
   | "sealed"
   | "rate_limited"
+  | "weekly_limit"
   | "unauthorised"
   | "cancelled"
   | "rsvp_taken"
@@ -53,7 +54,8 @@ export type ErrorCode =
 /** What a phone shows for each error. In the voice of the house. */
 export const ERROR_COPY: Record<ErrorCode, string> = {
   paused: "Written stories are paused. Choose a ready-made game.",
-  pass_required: "You need an active pass to host this game.",
+  pass_required: "That case needs a pass. Unlock every case for $10 a week.",
+  weekly_limit: "Your pass includes one written story a week. Try a ready-made case.",
   sign_in: "Sign in to host. Guests can still join without an account.",
   not_found: "There is no gathering with that code.",
   bad_request: "Something in that was not quite right. Try again.",
