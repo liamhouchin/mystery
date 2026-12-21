@@ -169,3 +169,4 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
   accent-color: #edc58a;
 }
 .story-choices input { flex-shrink: 0; width: 16px; height: 16px; }
+.case-details textarea { background: #171513; border-color: #7a6a5a; resize: vertical; }

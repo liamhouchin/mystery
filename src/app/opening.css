@@ -84,9 +84,11 @@
 }
 .start-actions {
   display: flex;
+  flex-wrap: wrap;
   width: min(100%, 480px);
   gap: 12px;
 }
+.start-actions .join { flex-basis: 100%; }
 .start-actions > * {
   flex: 1;
   display: flex;

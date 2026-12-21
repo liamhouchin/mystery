@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { api, setToken } from "@/client/api";
+import { browserTimeZone, eventApi, setEventToken } from "@/client/events";
 import { SettingBackdrop, SettingScene } from "@/client/scenes";
 import { Button, Field, Problem, Segmented, Wordmark } from "@/client/ui";
 import type { Difficulty } from "@/lib/engine/input";
 import { PRESETS } from "@/lib/engine/settings";
 import { SETTING_TEASERS } from "@/lib/teasers";
 
+import { PlanFields, type PlanDetails } from "./plan-fields";
 import "./setup.css";
 
 type Mood = "dry_serious" | "light_comedy" | "unsettling";
@@ -24,9 +26,14 @@ const TIES = [
   { value: "own", label: "Write your own" },
 ];
 
-export default function NewGame({ stories }: {
+export default function NewGame({ stories, plan = false }: {
   stories: { id: string; title: string; teaser: string; settingId: string }[];
+  plan?: boolean;
 }) {
+  const [planning, setPlanning] = useState(plan);
+  const [when, setWhen] = useState<PlanDetails>(() => ({
+    title: "", date: "", time: "19:00", timeZone: typeof window === "undefined" ? "UTC" : browserTimeZone(), venue: "", notes: "",
+  }));
   const [storyId, choose] = useState("");
   const router = useRouter();
   const [hostName, setHostName] = useState("");
@@ -55,21 +62,33 @@ export default function NewGame({ stories }: {
     if (!hostName.trim()) return setProblem("Add your first name.");
     if (!storyId && !victimName.trim()) return setProblem("Someone has to die. Give them a name.");
     if (!storyId && victimTie.length < 3) return setProblem("Say who they were to you all.");
+    if (planning && !when.title.trim()) return setProblem("Give your party a name.");
+    if (planning && !when.date) return setProblem("Pick a date.");
     setProblem(null);
     creating.current = true;
     setBusy(true);
-    const r = await api<{ code: string; token: string }>("", {
-      body: storyId ? { storyId, settingId: setting, hostName, minutesPerRoom } : {
-        hostName: hostName.trim(),
-        settingId: setting,
-        victimName: victimName.trim(),
-        victimTie,
-        mood,
-        difficulty,
-        roomCount,
-        minutesPerRoom,
-      },
-    });
+    const choices = storyId ? { storyId, settingId: setting, hostName, minutesPerRoom } : {
+      hostName: hostName.trim(),
+      settingId: setting,
+      victimName: victimName.trim(),
+      victimTie,
+      mood,
+      difficulty,
+      roomCount,
+      minutesPerRoom,
+    };
+    if (planning) {
+      const { hostName: host, ...setup } = choices;
+      const e = await eventApi<{ code: string; token: string }>("", { body: { ...when, hostName: host.trim(), setup } });
+      if (!e.ok) {
+        creating.current = false;
+        setBusy(false);
+        return setProblem(e.message);
+      }
+      setEventToken(e.data.code, e.data.token);
+      return router.push(`/e/${e.data.code}`);
+    }
+    const r = await api<{ code: string; token: string }>("", { body: choices });
     if (!r.ok) {
       creating.current = false;
       setBusy(false);
@@ -100,6 +119,12 @@ export default function NewGame({ stories }: {
       </header>
       {!details ? (
         <section className="locations">
+          <div className="mode-picker w-full max-w-[360px]">
+            <Segmented name="mode" label="When are you playing?" value={planning ? "plan" : "now"} onChange={v => {
+              setPlanning(v === "plan");
+              window.history.replaceState(null, "", v === "plan" ? "/new?plan=1" : "/new");
+            }} options={[{ value: "now", label: "Play now" }, { value: "plan", label: "Plan a game" }]} />
+          </div>
           <h1 id="setup-title" tabIndex={-1} className="eyebrow">Choose your setting</h1>
           <div aria-live="polite" aria-atomic="true">
             <h2 className="font-display">{scene.name}</h2>
@@ -122,7 +147,7 @@ export default function NewGame({ stories }: {
         <form onSubmit={submit} className="case-details">
           <div>
             <p className="eyebrow">{scene.name} · {scene.tag}</p>
-            <h1 id="setup-title" tabIndex={-1} className="font-display">Set the scene</h1>
+            <h1 id="setup-title" tabIndex={-1} className="font-display">{planning ? "Plan your party" : "Set the scene"}</h1>
           </div>
           {options.length > 0 && <fieldset className="story-choices grid gap-2">
             <legend className="sr-only">Story</legend>
@@ -171,9 +196,10 @@ export default function NewGame({ stories }: {
             <Segmented name="minutes" label="Minutes per round" value={minutesPerRoom} onChange={setMinutes} options={[8,10,15].map(value => ({ value, label: String(value) }))} />
           </div>
           <p className="text-sm text-muted" aria-live="polite">{(storyId ? 4 : roomCount) * minutesPerRoom} minutes of questioning, plus voting and the reveal.</p>
+          {planning && <PlanFields value={when} onChange={setWhen} />}
           <Problem>{problem}</Problem>
           {accountHelp && problem && <Link href="/account" className="underline">Manage your account</Link>}
-          <Button kind="primary" type="submit" disabled={busy}>{busy ? "Creating game…" : "Create game"}</Button>
+          <Button kind="primary" type="submit" disabled={busy}>{planning ? (busy ? "Making your invite…" : "Make the invite") : busy ? "Creating game…" : "Create game"}</Button>
         </form>
       )}
     </main>

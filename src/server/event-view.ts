@@ -19,7 +19,7 @@ export type EventView = {
   timeZone: string;
   venue: string;
   notes: string;
-  premise: { title: string; teaser: string; setting: string; ready: boolean };
+  premise: { title: string; teaser: string; setting: string; settingId: string; ready: boolean };
   status: "planned" | "cancelled" | "started" | "ended";
   /** The game code, once the host has started it and until it expires. */
   game: string | null;
@@ -34,8 +34,9 @@ export function premiseOf(event: PlannedEvent) {
   const preset = presetById(event.setup.settingId);
   const setting = preset?.name ?? "";
   const story = event.setup.storyId ? storyById(event.setup.storyId) : undefined;
-  if (story) return { title: story.title, teaser: story.teaser, setting, ready: true };
-  return { title: setting, teaser: SETTING_TEASERS[event.setup.settingId] ?? "", setting, ready: false };
+  const settingId = preset?.id ?? "manor";
+  if (story) return { title: story.title, teaser: story.teaser, setting, settingId, ready: true };
+  return { title: setting, teaser: SETTING_TEASERS[settingId] ?? "", setting, settingId, ready: false };
 }
 
 export function statusOf(event: PlannedEvent): EventView["status"] {

@@ -127,7 +127,7 @@ describe("what a phone sees", () => {
     const { code } = await planned(d, { setup: { storyId: "empty-vintage", settingId: "manor", minutesPerRoom: 10 } });
     const pub = must(await events.eventView(d, code, null));
     expect(pub.premise.ready).toBe(true);
-    expect(Object.keys(pub.premise).sort()).toEqual(["ready", "setting", "teaser", "title"]);
+    expect(Object.keys(pub.premise).sort()).toEqual(["ready", "setting", "settingId", "teaser", "title"]);
   });
 });
 
