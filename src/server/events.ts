@@ -97,7 +97,7 @@ async function load(d: Deps, code: string, token: string | null, account?: strin
   return ok({ event, rsvps, list, viewer, hash, mine });
 }
 
-function manageView(event: PlannedEvent, list: ListedGuest[], account?: string | null): ManageView {
+function manageView(event: PlannedEvent, list: ListedGuest[], hash: string | null, account?: string | null): ManageView {
   const sizes = [4, 5, 6, 7, 8].filter(n => event.setup.storyId && storyById(event.setup.storyId, n));
   const hostRow = list.find(r => r.isHost);
   return {
@@ -108,13 +108,14 @@ function manageView(event: PlannedEvent, list: ListedGuest[], account?: string |
     })),
     card: hostRow ? cardOf(event, list, hostRow) : null,
     sizes,
+    hasLink: hash === event.hostTokenHash,
     saved: account ? event.hostProfileId === account : null,
   };
 }
 
 function viewOf(l: Loaded, account?: string | null): EventView {
-  const { event, rsvps, list, viewer } = l;
-  return buildEventView(event, rsvps, viewer, list, viewer.role === "host" && usesGuestList(event) ? manageView(event, list, account) : undefined);
+  const { event, rsvps, list, viewer, hash } = l;
+  return buildEventView(event, rsvps, viewer, list, viewer.role === "host" ? manageView(event, list, hash, account) : undefined);
 }
 
 export async function createEvent(d: Deps, body: unknown, creatorKey: string, account?: string | null): Promise<Result<{ code: string; token: string }>> {

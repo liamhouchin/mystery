@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { setToken } from "@/client/api";
-import { browserTimeZone, eventApi, getEventToken, setEventToken } from "@/client/events";
+import { browserTimeZone, eventApi, setEventToken, takeLinkToken } from "@/client/events";
 import { SettingBackdrop } from "@/client/scenes";
 import { Button, Field, Panel, Problem, Wordmark } from "@/client/ui";
 import { differentClock, formatWhen, localParts } from "@/lib/when";
@@ -12,6 +12,7 @@ import type { EventView } from "@/server/event-view";
 import type { RsvpAnswer } from "@/server/types";
 import { PlanFields, type PlanDetails } from "../../new/plan-fields";
 import "../../new/setup.css";
+import { GuestCard, HostList, KeepParty, ListBuilder, PublicList, CharacterCard } from "./guest-list";
 import "./event.css";
 
 const ANSWERS: { value: RsvpAnswer; label: string; list: string }[] = [
@@ -20,10 +21,11 @@ const ANSWERS: { value: RsvpAnswer; label: string; list: string }[] = [
   { value: "no", label: "Can’t make it", list: "Can’t make it" },
 ];
 
-export function EventPage({ code }: { code: string }) {
+export function EventPage({ code, accounts = false }: { code: string; accounts?: boolean }) {
   const [view, setView] = useState<EventView | null>(null);
   const [missing, setMissing] = useState<string | null>(null);
   const tokenRef = useRef<string | null>(null);
+  const [linkToken, setLinkToken] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const r = await eventApi<EventView>(`/${code}`, { token: tokenRef.current });
@@ -32,7 +34,8 @@ export function EventPage({ code }: { code: string }) {
   }, [code]);
 
   useEffect(() => {
-    tokenRef.current = getEventToken(code);
+    tokenRef.current = takeLinkToken(code);
+    setLinkToken(tokenRef.current);
     void refresh();
     // Guests keep the page open on the night: notice when the host starts the game.
     const tick = setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 15_000);
@@ -52,19 +55,23 @@ export function EventPage({ code }: { code: string }) {
       </header>
       <section className="case-details">
         {missing ? <p>{missing}</p> : !view ? <p className="text-muted">Opening the invite…</p> : (
-          <Invite view={view} tokenRef={tokenRef} onChange={setView} />
+          <Invite view={view} tokenRef={tokenRef} onChange={setView} accounts={accounts} linkToken={linkToken} />
         )}
       </section>
     </main>
   );
 }
 
-function Invite({ view, tokenRef, onChange }: {
+function Invite({ view, tokenRef, onChange, accounts, linkToken }: {
   view: EventView;
   tokenRef: React.RefObject<string | null>;
   onChange: (v: EventView) => void;
+  accounts: boolean;
+  linkToken: string | null;
 }) {
+  const router = useRouter();
   const host = view.you.role === "host";
+  const listed = view.guestList !== null;
   const here = browserTimeZone();
   return (
     <>
@@ -90,15 +97,29 @@ function Invite({ view, tokenRef, onChange }: {
 
       {view.status === "cancelled" && <Problem>{host ? "You called this party off." : `${view.host} called this party off.`}</Problem>}
       {view.status === "ended" && <p className="text-muted">This party is over. Thanks for coming.</p>}
-      {view.status === "started" && !host && view.game && (
+      {view.status === "started" && view.you.role === "listed" && view.game && (
+        <button type="button" className="party-go" onClick={() => {
+          // Your card link is your seat.
+          setToken(view.game!, tokenRef.current);
+          router.push(`/g/${view.game}`);
+        }}>The game has started. Take your seat →</button>
+      )}
+      {view.status === "started" && !host && !listed && view.game && (
         <Link href={`/g/${view.game}`} className="party-go">The game is open. Join now →</Link>
       )}
 
-      {host ? <HostTools view={view} tokenRef={tokenRef} onChange={onChange} />
+      {host ? <HostTools view={view} tokenRef={tokenRef} onChange={onChange} accounts={accounts} linkToken={linkToken} />
+        : listed ? (view.you.role === "listed"
+          ? <GuestCard view={view} reply={async answer => {
+            const r = await eventApi<{ token: string; view: EventView }>(`/${view.code}/rsvp`, { token: tokenRef.current, body: { answer } });
+            if (!r.ok) return r.message;
+            onChange(r.data.view);
+            return null;
+          }} />
+          : view.status === "planned" && <p className="text-sm text-muted">Got a link from {view.host}? Open it to see your character.</p>)
         : view.status === "planned" && <Reply view={view} tokenRef={tokenRef} onChange={onChange} />}
 
-      <Guests view={view} />
-      {/* Character cards sent ahead of time would show here once that is decided. */}
+      {listed ? <PublicList view={view} /> : <Guests view={view} />}
     </>
   );
 }
@@ -150,7 +171,9 @@ function Guests({ view }: { view: EventView }) {
   );
 }
 
-function HostTools({ view, tokenRef, onChange }: { view: EventView; tokenRef: React.RefObject<string | null>; onChange: (v: EventView) => void }) {
+function HostTools({ view, tokenRef, onChange, accounts, linkToken }: {
+  view: EventView; tokenRef: React.RefObject<string | null>; onChange: (v: EventView) => void; accounts: boolean; linkToken: string | null;
+}) {
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
   const [copied, setCopied] = useState("");
@@ -194,6 +217,8 @@ function HostTools({ view, tokenRef, onChange }: { view: EventView; tokenRef: Re
     router.push(`/g/${r.data.code}`);
   }
 
+  const listed = view.guestList !== null;
+  const made = (view.manage?.list.length ?? 0) > 0;
   if (view.status === "cancelled" || view.status === "ended") return null;
   if (view.status === "started") {
     return <Button kind="primary" disabled={busy} onClick={start}>Go to your game →</Button>;
@@ -213,6 +238,37 @@ function HostTools({ view, tokenRef, onChange }: { view: EventView; tokenRef: Re
     );
   }
 
+  const details = (
+    <div className="party-answers">
+      <Button disabled={busy} onClick={() => setEditing({
+        title: view.title, ...localParts(view.startsAt, view.timeZone), timeZone: view.timeZone, venue: view.venue, notes: view.notes,
+      })}>Edit details</Button>
+      <Button disabled={busy} onClick={() => {
+        if (window.confirm("Call off this party? Guests will see it’s cancelled.")) void act("cancel");
+      }}>Cancel party</Button>
+    </div>
+  );
+
+  if (listed) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Panel label={made ? "1. Your guest list" : "1. Make your guest list"}>
+          {made ? <HostList view={view} act={act} /> : <ListBuilder view={view} act={act} />}
+        </Panel>
+        {made && view.manage?.card && <CharacterCard card={view.manage.card} label="2. Your own character" />}
+        {made && (
+          <Panel label="3. On the night">
+            <p>When everyone’s there, start the game. Each guest taps their link and lands in their seat. Secrets and the killer’s identity arrive on their phones.</p>
+            <Button kind="primary" disabled={busy} onClick={start}>Start the game</Button>
+          </Panel>
+        )}
+        <Problem>{problem}</Problem>
+        <KeepParty view={view} token={linkToken} accounts={accounts} act={act} />
+        {details}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <p>{view.counts.going} coming · {view.counts.maybe} maybe · {view.counts.no} can’t make it</p>
@@ -226,14 +282,8 @@ function HostTools({ view, tokenRef, onChange }: { view: EventView; tokenRef: Re
       <Button kind="primary" disabled={busy} onClick={start}>Start the game</Button>
       <p className="text-sm text-muted">On the night, start the game and everyone joins with the code, like any game.</p>
       <Problem>{problem}</Problem>
-      <div className="party-answers">
-        <Button disabled={busy} onClick={() => setEditing({
-          title: view.title, ...localParts(view.startsAt, view.timeZone), timeZone: view.timeZone, venue: view.venue, notes: view.notes,
-        })}>Edit details</Button>
-        <Button disabled={busy} onClick={() => {
-          if (window.confirm("Call off this party? Guests will see it’s cancelled.")) void act("cancel");
-        }}>Cancel party</Button>
-      </div>
+      <KeepParty view={view} token={linkToken} accounts={accounts} act={act} />
+      {details}
     </div>
   );
 }

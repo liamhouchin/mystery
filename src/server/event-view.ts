@@ -35,6 +35,8 @@ export type ManageView = {
   card: CardView | null;
   /** Group sizes the case is written for. */
   sizes: number[];
+  /** Whether this phone holds the host link (rather than being signed in), so it can offer to copy it. */
+  hasLink: boolean;
   /** Whether the party is saved to the signed-in host's account; null when nobody is signed in. */
   saved: boolean | null;
 };
