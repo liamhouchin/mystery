@@ -218,6 +218,20 @@ describe("writing the mystery", () => {
 });
 
 describe("what each phone sees", () => {
+  it("gives every phone the same public facts about the victim and the staff, and nothing about the answer", async () => {
+    const { d } = setup();
+    const l = await started(d);
+    const facts = async (name: string) => {
+      const v = guestView(must(await game.view(d, l.code, l.tokens[name]!)));
+      return { victim: v.victimName, tie: v.victimTie, staff: v.staff };
+    };
+    const first = await facts("Liam");
+    expect(first.victim).toBe("Alistair Crane");
+    expect(first.tie).toBe("Our host every winter");
+    expect(first.staff.length).toBeGreaterThan(0);
+    for (const name of NAMES) expect(await facts(name)).toEqual(first);
+  });
+
   const secretsOf = (m: { guest: string }[]) => m.map((c) => c.guest);
 
   it("never shows another guest's secret or clues, the culprit, or the solution before the reveal", async () => {

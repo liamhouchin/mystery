@@ -49,6 +49,10 @@ export type BaseView = {
   hostId: string | null;
   detectiveId: string | null;
   victimName: string;
+  /** How the victim is known to the group. Public: the host typed it in the lobby. */
+  victimTie: string;
+  /** The household staff named in the story. Public: they appear in the clues. */
+  staff: { name: string; role: string }[];
   settingName: string;
   minutesPerRoom: number;
   rooms: Room[]; // the plan of the house; not secret
@@ -214,6 +218,8 @@ export function buildView(
     hostId: game.hostGuestId,
     detectiveId: game.detectiveGuestId,
     victimName: game.config.victim.name,
+    victimTie: game.config.victim.tie,
+    staff: (game.mystery?.npcs ?? []).map(n => ({ name: n.name, role: n.role })),
     settingName: typeof game.config.setting === "string" ? "Country manor" : game.config.setting.name,
     minutesPerRoom: game.config.minutesPerRoom,
     rooms: game.config.rooms,
