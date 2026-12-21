@@ -189,13 +189,14 @@ export function Spotlight({ v, guest, caption }: { v: GuestView; guest: PublicGu
   );
 }
 
-export function Evidence({ text, names, label, index }: {
-  text: string; names: string[]; label: string; index: number;
+/** Every clue is a sealed envelope, so a picture never hints at what the clue says. */
+export function Evidence({ text, names, label }: {
+  text: string; names: string[]; label: string;
 }) {
   return (
     <details className="evidence">
       <summary>
-        <ObjectPhoto index={index % 4} />
+        <ObjectPhoto index={0} />
         <span>{label}<small className="open-note">Tap to inspect</small><small className="close-note">Tap to put away</small></span>
       </summary>
       <Sheet label={label}><Clue names={names}>{text}</Clue></Sheet>

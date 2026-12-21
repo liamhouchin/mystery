@@ -110,7 +110,7 @@ const initials = (name: string) =>
 /** The main sheet on a screen: light paper with a red edge along the top. */
 export function Sheet({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2.5 case-paper rounded-md border-t-4 border-red bg-paper px-5 pb-5 pt-4 text-ink">
+    <section className="flex flex-col gap-2.5 case-paper border-t-4 border-red bg-paper px-5 pb-5 pt-4 text-ink">
       <span className="font-mono text-xs uppercase tracking-[0.1em] text-red-deep">{label}</span>
       {children}
     </section>

@@ -101,8 +101,9 @@ label:has(input[type=radio]:focus-visible) {
   box-shadow: inset 0 1px #fff6, 0 4px 14px #0003;
 }
 .primary-action:enabled:hover { filter: brightness(1.08); }
+/* Paper is nearly square and flat, unlike the rounded panels around it. */
 .case-paper {
-  background-image: linear-gradient(120deg, #fff4, transparent 60%, #b486471f);
+  border-radius: 4px;
   box-shadow: 0 8px 24px #0003;
 }
 .text-red { color: #ff918a; }
@@ -113,9 +114,9 @@ label:has(input[type=radio]:focus-visible) {
   height: 1.6em;
   background: url(/icon.svg) center / contain no-repeat;
 }
-:root { --control-radius: 16px; --panel-radius: 24px; }
+:root { --control-radius: 16px; --panel-radius: 24px; --card-radius: 14px; }
 @supports (corner-shape: squircle) {
-  :root { --control-radius: 25px; --panel-radius: 42px; }
+  :root { --control-radius: 25px; --panel-radius: 42px; --card-radius: 22px; }
   :is(button, input, select, dialog, .rounded-md, .host, .choice, .case-details, .scene-thumb) {
     corner-shape: squircle;
   }
