@@ -1,6 +1,6 @@
 import { guestNameMatcher } from "./guest-name";
 import { publicEvidenceCount } from "./evidence";
-import { ordinaryGuests, type GenerationInput } from "./input";
+import { ordinaryGuests, type Difficulty, type GenerationInput } from "./input";
 import type { Mystery } from "./schema";
 
 /**
@@ -29,8 +29,17 @@ const over = (text: string, limit: number) => wordCount(text) > Math.ceil(limit 
 const BANNED = /\b(murderers?|killers?)\b/i;
 
 /** How many pieces may point at the culprit in an early room. Scales with the number of clue holders. */
-export const earlyCap = (holders: number, roomIndex: number) =>
-  roomIndex === 0 ? Math.max(1, Math.floor(holders / 3)) : Math.max(2, Math.floor(holders / 2));
+export function earlyCap(holders: number, roomIndex: number, difficulty: Difficulty = "classic") {
+  const classic = roomIndex === 0 ? Math.max(1, Math.floor(holders / 3)) : Math.max(2, Math.floor(holders / 2));
+  return difficulty === "rookie" ? classic + 1 : difficulty === "expert" ? 1 : classic;
+}
+
+export function evidenceRequirements(holders: number, difficulty: Difficulty = "classic") {
+  return {
+    guests: Math.min(holders, difficulty === "expert" ? 3 : 2),
+    rooms: difficulty === "expert" ? 3 : difficulty === "classic" ? 2 : 1,
+  };
+}
 
 export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
@@ -243,7 +252,10 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
   });
 
   // 5. Spread of evidence against the murderer
-  const need = Math.min(2, ordinary.length);
+  const { guests: need, rooms: minimumRooms } = evidenceRequirements(ordinary.length, input.difficulty);
+  if (new Set(m.solution.howItFits.map(line => line.roomId)).size < minimumRooms) {
+    f.push(`Cite delivered evidence from at least ${minimumRooms} different rooms in solution.howItFits.`);
+  }
   if (holders.size < need) {
     f.push(`At least ${need} different guests must hold a clue with implicatesMurderer: true (now ${holders.size}).`);
   }
@@ -257,7 +269,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     const pointers =
       allClues.filter((x) => x.roomId === roomId && x.implicatesMurderer).length +
       (m.detective.rooms[i]?.publicEvidence.filter((p) => p.implicatesMurderer).length ?? 0);
-    const cap = earlyCap(ordinary.length, i);
+    const cap = earlyCap(ordinary.length, i, input.difficulty);
     if (pointers > cap) {
       f.push(`In room ${i + 1} (${roomId}) ${pointers} pieces of evidence point at the one responsible; at most ${cap} may this early. Move the rest to the last two rooms or point them at someone else.`);
     }

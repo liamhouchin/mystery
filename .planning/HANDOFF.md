@@ -10,3 +10,5 @@
 - Local preview 3125 is a snapshot with live generation and in-memory games. 3124 is UI-only.
 - 100 tests including 90 fixture flows across six settings, 4–8 guests and 3–5 rooms. Lint, typecheck, dev and build passed. Hosted DB, real phones and larger live stories unverified.
 - D includes create tap guard. Draft recovery, browser Back and refusal wording outstanding. #1 needs generation race fix. Blender parked per Liam.
+- codex/case-difficulty stacks on #8. Preview 3125 updated. Verified ZSDGBD casing and all difficulty selections on mobile Chrome emulation. Mocks in .planning/design/storybook-noir.
+- 110 tests pass, including 270 fixture combinations. Saved live story replayed under Classic. No new paid calls. Playtest family difficulty and review mock art with Liam before shipping.

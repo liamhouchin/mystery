@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { api, setToken } from "@/client/api";
 import { SettingBackdrop, SettingScene } from "@/client/scenes";
 import { Button, Field, Problem, Segmented, Wordmark } from "@/client/ui";
+import type { Difficulty } from "@/lib/engine/input";
 import { PRESETS } from "@/lib/engine/settings";
 
 import "./setup.css";
@@ -39,6 +40,7 @@ export default function NewGame() {
   const [tie, setTie] = useState(TIES[0]!.value);
   const [ownTie, setOwnTie] = useState("");
   const [mood, setMood] = useState<Mood>("dry_serious");
+  const [difficulty, setDifficulty] = useState<Difficulty>("classic");
   const [roomCount, setRoomCount] = useState(4);
   const [minutesPerRoom, setMinutes] = useState(10);
   const [problem, setProblem] = useState<string | null>(null);
@@ -63,6 +65,7 @@ export default function NewGame() {
         victimName: victimName.trim(),
         victimTie,
         mood,
+        difficulty,
         roomCount,
         minutesPerRoom,
       },
@@ -136,6 +139,18 @@ export default function NewGame() {
             { value: "light_comedy", label: "Funny" },
             { value: "unsettling", label: "Spooky" },
           ]} />
+          <div className="flex flex-col gap-1.5">
+            <Segmented name="difficulty" label="Case difficulty" value={difficulty} onChange={setDifficulty} options={[
+              { value: "rookie", label: "Rookie" },
+              { value: "classic", label: "Classic" },
+              { value: "expert", label: "Expert" },
+            ]} />
+            <p className="text-sm text-muted" aria-live="polite">{{
+              rookie: "Follow clear clues with a little help from the detective.",
+              classic: "Compare stories across rooms to catch a lie.",
+              expert: "Untangle alibis and retrace the crime across three rooms.",
+            }[difficulty]}</p>
+          </div>
           <div className="pair">
             <Segmented name="rooms" label="Rounds" value={roomCount} onChange={setRoomCount} options={[3,4,5].map(value => ({ value, label: String(value) }))} />
             <Segmented name="minutes" label="Minutes per round" value={minutesPerRoom} onChange={setMinutes} options={[8,10,15].map(value => ({ value, label: String(value) }))} />

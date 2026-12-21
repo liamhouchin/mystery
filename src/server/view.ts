@@ -98,8 +98,15 @@ export const MAX_ATTEMPTS_PER_RUN = 3;
 /** An attempt that has not reported back after this long is treated as lost. */
 export const ATTEMPT_STALE_MS = 330_000;
 
-const characterOf = (game: Game, name: string): MysteryCharacter | undefined =>
-  game.mystery?.characters.find((c) => c.guest === name);
+// Apply at read time so existing games use the same casing on every phone.
+function characterOf(game: Game, name: string): MysteryCharacter | undefined {
+  const c = game.mystery?.characters.find(character => character.guest === name);
+  if (!c) return undefined;
+  const first = name.trim().split(/\s+/)[0]!;
+  return first === first.toLowerCase() && first !== first.toUpperCase()
+    ? { ...c, surname: c.surname.toLowerCase() }
+    : c;
+}
 
 const publicGuest = (game: Game, g: Guest): PublicGuest => ({
   id: g.id,

@@ -65,10 +65,10 @@ const guestView = (v: View) => {
 };
 
 /** A lobby with six guests and Erin as detective. Returns each guest's token. */
-async function lobby(d: game.Deps, settingId = "manor", roomCount = 4, names = NAMES) {
+async function lobby(d: game.Deps, settingId = "manor", roomCount = 4, names = NAMES, difficulty?: string) {
   const created = must(await game.createGame(d, {
     hostName: "Liam", victimName: "Alistair Crane", victimTie: "Our host every winter",
-    mood: "dry_serious", roomCount, minutesPerRoom: 10, settingId,
+    mood: "dry_serious", roomCount, minutesPerRoom: 10, settingId, difficulty,
   }, "ip-1"));
   const tokens: Record<string, string> = { Liam: created.token };
   for (const n of names.slice(1)) tokens[n] = must(await game.join(d, created.code, n)).token;
@@ -644,5 +644,25 @@ describe("no-notebook party flow", () => {
         expect(result.reveal?.howItFits[0]).toContain(result.rooms[0]!.name);
       }
     }
+  });
+});
+
+describe("party preferences", () => {
+  it("matches surname case in both private and public views without changing lobby names", async () => {
+    const { d } = setup();
+    const l = await lobby(d, "manor", 3, ["Liam", "Tim", "Erin", "josé B", "JoAnn"]);
+    must(await game.generate(d, l.code, l.tokens.Liam!));
+    const seat = guestView(must(await game.view(d, l.code, l.tokens["josé B"]!)));
+    expect(seat.role).toMatchObject({ surname: "thorne" });
+    expect(seat.guests[3]).toMatchObject({ name: "josé B", surname: "thorne" });
+    expect(seat.guests[4]).toMatchObject({ name: "JoAnn", surname: "Marsh" });
+  });
+
+  it.each(["rookie", "classic", "expert", undefined])("sends %s difficulty to the writer", async difficulty => {
+    let received;
+    const { d } = setup({ attempt: async input => { received = input.difficulty; return passing(input); } });
+    const l = await lobby(d, "manor", 3, NAMES, difficulty);
+    must(await game.generate(d, l.code, l.tokens.Liam!));
+    expect(received).toBe(difficulty ?? "classic");
   });
 });
