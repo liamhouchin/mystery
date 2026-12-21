@@ -18,10 +18,13 @@
 // - Every seat has a spoiler-free `card` (tagline, knows, wear, two facts) that guests may
 //   see before the night. It sits outside `mystery`, and every card has the same shape, so
 //   the culprit's card looks like anyone else's. Never name another seat in a card.
+// - `faq` (see faq.mjs) holds five character questions per seat, the same for every role,
+//   plus six shared rules questions. Optional per-seat overrides: `faq: { alibi: "..." }`.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { RULES, seatFaq } from "./faq.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "../../src/content/stories");
@@ -90,6 +93,11 @@ export function buildSize(source, n) {
     if (!tagline || !knows || !wear || facts?.length !== 2) throw new Error(`${src.id}: ${seat} needs a full card`);
     return { guest: `{{${seat}}}`, surname: s.surname, tagline, knows, wear, facts };
   });
+  // The character FAQ sits beside the cards, outside `mystery`, and is only ever read on the server.
+  const faq = {
+    rules: RULES,
+    seats: seats.map(([seat, s]) => ({ guest: `{{${seat}}}`, items: seatFaq(s) })),
+  };
   return {
     id: src.id,
     title: src.title,
@@ -99,6 +107,7 @@ export function buildSize(source, n) {
     difficulty: src.difficulty,
     victim: src.victim,
     cards,
+    faq,
     mystery: {
       title: src.title,
       npcs: src.npcs,

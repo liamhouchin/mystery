@@ -1,7 +1,7 @@
 "use client";
 
 import { Notebook } from "../notebook";
-import { aim, HowToPlay, PocketCard, TalkAndAsk, WhatWeKnow } from "../brief";
+import { aim, HowToPlay, PocketCard, Questions, TalkAndAsk, WhatWeKnow } from "../brief";
 
 import { useEffect, useState } from "react";
 import { Evidence, Spotlight } from "../cast";
@@ -113,6 +113,7 @@ export function BriefScreen(p: GuestScreenProps) {
         </Sheet>
         <WhatWeKnow v={v} readAloud />
         <HowToPlay readAloud />
+        <Questions v={v} />
         <Problem>{actionError}</Problem>
         <Button kind="primary" disabled={busy} onClick={() => act("/advance", moveFrom(v))}>
           Start in {first}
@@ -140,6 +141,7 @@ export function BriefScreen(p: GuestScreenProps) {
         <Private key={`private-${v.roomIndex}`} v={v} names={names} />
       </Panel>
       <HowToPlay />
+      <Questions v={v} />
     </Board>
   );
 }
@@ -219,6 +221,7 @@ export function RoomScreen(p: GuestScreenProps) {
           </>
         ) : null}
         <ReviewNotes key={`history-${i}`} v={v} />
+        <Questions v={v} />
         <Problem>{actionError}</Problem>
         <div className="flex flex-col gap-2">
           <div className="flex justify-between gap-3 text-[13px] text-muted">

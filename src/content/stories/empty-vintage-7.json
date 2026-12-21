@@ -88,6 +88,387 @@
       ]
     }
   ],
+  "faq": {
+    "rules": [
+      {
+        "q": "How do votes work?",
+        "stages": [
+          "room",
+          "voting"
+        ],
+        "a": "After the last room everyone names, in secret, who they think did it. You can’t vote for yourself or for the detective. More than half of the innocent players must name the right person for the group to catch them."
+      },
+      {
+        "q": "When can I share my clue?",
+        "stages": [
+          "briefs",
+          "room"
+        ],
+        "a": "Your private clue opens with each room. Share it in that room, in your own words, once people start talking. Share it every round, and never change its details."
+      },
+      {
+        "q": "What does the detective do?",
+        "stages": [
+          "briefs",
+          "room"
+        ],
+        "a": "The detective reads each room aloud, asks the group questions and moves everyone on when the talk dries up. They don’t know who did it. At the end they read out the answer."
+      },
+      {
+        "q": "Can I show someone my phone?",
+        "stages": [
+          "briefs",
+          "room"
+        ],
+        "a": "No. Every phone is private. Tell people what you know, out loud, and keep the screen to yourself."
+      },
+      {
+        "q": "What if I can’t decide who did it?",
+        "stages": [
+          "voting"
+        ],
+        "a": "Go with your best guess. Nobody sees your vote until the reveal, and a wrong guess costs you nothing."
+      },
+      {
+        "q": "Can I tell everyone my secret now?",
+        "stages": [
+          "reveal"
+        ],
+        "a": "Yes. Once the detective has read the answer, secrets are fair game. Own up, and enjoy the groans."
+      }
+    ],
+    "seats": [
+      {
+        "guest": "{{p1}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Tell it the way it happened to you: You drank the toast at 8:30 and kept your opinion to yourself. You played patience in the drawing room. At twenty to ten you wandered toward the kitchen, thought better of it, and came back. You went down with everyone when Mrs. Pell screamed."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You’ve written about Sir Oswin’s cellar for years. He sends you a case every Christmas. Pure coincidence. Say as much or as little about it as you like."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: The Fairley ’96 was the finest port in England. You said so in print, twice."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You once called a claret “a tax return in a glass”. It was a compliment. You can name any vintage blindfolded. Your rivals say the blindfold does the work."
+          }
+        ]
+      },
+      {
+        "guest": "{{p2}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Yes. You’re the one player who may lie about tonight, and only about what you did. Your cover story is your script. Never change your clues or the times you gave."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Tell your cover story, calmly and the same way every time: At 9:28 you went to the library to work on the sale inventory. It was cold, so at about twenty to ten you went to the kitchen for a glass of water, splashed your cuff at the tap, and met Vane at the door on your way back. You never went near the cellar."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You’ve run Fairley Hall for Sir Oswin for twenty years. He calls you indispensable when he wants something. Say as much or as little about it as you like."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Stay calm and repeat your cover story. Never confess. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Without you the estate would have gone under years ago, and Sir Oswin knew it."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You haven’t taken a day off since you arrived. The staff think you just switch off at night. You think selling Fairley is a dreadful shame, and you’ll say so, politely, to anyone who asks."
+          }
+        ]
+      },
+      {
+        "guest": "{{p3}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "You don’t have a secret, and you don’t lie. Ask, listen and read the screen as it’s written."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "You were with the group all evening, and you’re here to ask the questions. Read each room’s introduction as it’s written."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Sir Oswin’s oldest friend. You’ve spent thirty years losing to him at billiards and pretending you let him win. Say as much or as little about it as you like."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Nobody can vote for you, so you’re safe. Listen to the arguments and keep the room talking."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You once solved a case because a man ate his peas with a knife. You still won’t explain it. You’re down for the weekend to say goodbye to the old house before it’s sold."
+          }
+        ]
+      },
+      {
+        "guest": "{{p4}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Tell it the way it happened to you: You drank the toast and sat with Vane in the drawing room. At 9:34 you went to the library on business of your own and came back at 9:46. When Mrs. Pell screamed you went down with everyone, then helped search the cellar and the kitchen."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You’ve handled the Fairley family’s affairs for fifteen years. Tomorrow you’re here to see the sale signed. Say as much or as little about it as you like."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Tomorrow ends three hundred years of Fairleys at Fairley Hall. Somebody should say so."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You bill in six-minute units, including small talk. Especially small talk. Nobody has ever seen you without your briefcase. Some say you sleep with it. Some say worse."
+          }
+        ]
+      },
+      {
+        "guest": "{{p5}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Tell it the way it happened to you: You drank the toast and talked business with Sir Oswin in the library. At half past nine you went out to the yard to smoke with Cook, and stayed out until Mrs. Pell screamed."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You’re the buyer’s agent, up from London to close the sale of Fairley Hall. Sir Oswin haggled you to the bone. Say as much or as little about it as you like."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Fairley Hall needs new money, and your buyer has plenty of it."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You’ve sold three castles, a lighthouse and a haunted vicarage. The ghost drove a hard bargain. You call everyone “darling” within four minutes of meeting them. Bishops included."
+          }
+        ]
+      },
+      {
+        "guest": "{{p6}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Tell it the way it happened to you: You drank the toast, then took your writing case to the post table in the front hall. Around twenty to ten you went upstairs, then came down to the drawing room. When Mrs. Pell screamed you ran down with everyone."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Sir Oswin is your godparent. You grew up running about Fairley’s corridors and still know every hiding place. Say as much or as little about it as you like."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Selling Fairley is a crime against England, and you don’t care who hears it."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You learned to ride on the front lawn, and fell off on it more often than you’ll admit. You think selling Fairley is a crime against England and will tell anyone within earshot."
+          }
+        ]
+      },
+      {
+        "guest": "{{p7}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Tell it the way it happened to you: You drank the toast and stayed for Sir Oswin’s little speech. At half past nine Mrs. Pell asked you to the still room for a sherry, and you were there with her until she took up the cocoa. You went down when she screamed."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Sir Oswin’s whist partner for thirty years. He cheated, gently, every single week. You never minded. Say as much or as little about it as you like."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Sir Oswin cheated at whist, gently, for thirty years. You never minded."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: The roof of St Bede’s won’t survive another winter. You will mention this. Give generously. Your strongest oath is “goodness me”. Nobody has ever heard you go further. Yet."
+          }
+        ]
+      }
+    ]
+  },
   "mystery": {
     "title": "The Empty Vintage",
     "npcs": [

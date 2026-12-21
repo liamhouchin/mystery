@@ -832,6 +832,50 @@ describe("ready-made cases", () => {
   });
 });
 
+describe("character handbook in the view", () => {
+  async function party() {
+    const { d, store } = setup();
+    const names = ["Ana", "Ben", "Cy", "Dee", "Eli"];
+    const host = must(await game.createGame(d, { storyId: "will-at-midnight", hostName: names[0], settingId: "castle", minutesPerRoom: 8 }, "ip"));
+    const tokens: Record<string, string> = { [names[0]!]: host.token };
+    for (const n of names.slice(1)) tokens[n] = must(await game.join(d, host.code, n)).token;
+    const guests = await store.guests((await store.gameByCode(host.code))!.id);
+    must(await game.setDetective(d, host.code, host.token, guests[1]!.id));
+    must(await game.generate(d, host.code, host.token));
+    const g = (await store.gameByCode(host.code))!;
+    return { d, code: host.code, tokens, murderer: guests.find(x => x.id === g.murdererGuestId)!.name, names };
+  }
+
+  it("gives every phone the same shape, only its own answers, and names filled in", async () => {
+    const { d, code, tokens, murderer, names } = await party();
+    const views = await Promise.all(names.map(async n => ({ n, v: guestView(must(await game.view(d, code, tokens[n]!))) })));
+    const shape = (f: { character: { q: string }[]; rules: { q: string }[] }) =>
+      JSON.stringify([f.character.map(i => i.q), f.rules.map(i => i.q)]);
+    for (const { v } of views) {
+      expect(v.faq.character).toHaveLength(4);
+      expect(v.faq.rules).toHaveLength(3);
+      expect(shape(v.faq)).toBe(shape(views[0]!.v.faq));
+      expect(JSON.stringify(v.faq)).not.toMatch(/\{\{p\d\}\}/);
+    }
+    // Nobody else's answers travel to a phone: an innocent's view never carries the culprit's cover story.
+    const cover = views.find(x => x.n === murderer)!.v.faq.character[1]!.a;
+    for (const { n, v } of views) if (n !== murderer) expect(JSON.stringify(v.faq)).not.toContain(cover);
+    expect(JSON.stringify(views.find(x => x.n === murderer)!.v.faq)).toContain(cover);
+  });
+
+  it("is empty for a written story and follows the stage", async () => {
+    const written = setup();
+    const l = await started(written.d);
+    expect(guestView(must(await game.view(written.d, l.code, l.tokens.Liam!))).faq).toEqual({ character: [], rules: [] });
+
+    const { d, code, tokens } = await party();
+    const stageOf = async () => guestView(must(await game.view(d, code, tokens.Cy!))).faq;
+    expect((await stageOf()).character).toHaveLength(4);
+    must(await game.advance(d, code, tokens.Ben!, await fromOf(d, code, tokens.Ben!)));
+    expect((await stageOf()).character).toHaveLength(5);
+  });
+});
+
 it("reserves global written capacity at start and refuses excess calls", async () => {
   let calls = 0;
   const { d } = setup({ attempt: async input => { calls++; return passing(input); } });

@@ -1,6 +1,7 @@
 import type { Appearance } from "@/lib/appearance";
 import type { Room } from "@/lib/engine/input";
 import type { Character as MysteryCharacter } from "@/lib/engine/schema";
+import { faqFor, storyById, type FaqItem } from "./stories";
 import type { Game, Guest, Vote, Rejoin, ExitReason } from "./types";
 
 /**
@@ -22,6 +23,9 @@ export type Character = {
   talkAbout: string[];
   ask: { name: string; question: string } | null;
 };
+
+/** The viewer's own handbook for the current stage. Same shape for every role. */
+export type Faq = { character: FaqItem[]; rules: FaqItem[] };
 
 export type GuestRole =
   | { kind: "unassigned" }
@@ -100,6 +104,8 @@ export type View =
       auth: "guest";
       you: { id: string; name: string; isHost: boolean; isDetective: boolean };
       role: GuestRole;
+      /** Only the viewer's own questions, only for this stage. Empty for a story with no handbook. */
+      faq: Faq;
       rejoinRequests: { requestId: string; shortCode: string; name: string; own: boolean; waiting: boolean }[];
       voting: VotingView | null;
       reveal: RevealView | null;
@@ -168,6 +174,23 @@ function characterFields(c: MysteryCharacter, evening: string): Character {
     talkAbout: c.talkAbout ?? [],
     ask: ask?.guest && ask.question ? { name: ask.guest, question: ask.question } : null,
   };
+}
+
+/** The viewer's own handbook. Seat tokens in answers become the names of the players in those seats. */
+function faqOf(game: Game, name: string): Faq {
+  const none: Faq = { character: [], rules: [] };
+  const storyId = game.config.storyId;
+  const characters = game.mystery?.characters;
+  const file = storyId && characters ? storyById(storyId, characters.length) : undefined;
+  const index = characters?.findIndex(c => c.guest === name) ?? -1;
+  const seat = file?.mystery.characters[index]?.guest;
+  if (!storyId || !characters || !file || !seat) return none;
+  const names = new Map(file.mystery.characters.map((c, i) => [c.guest, characters[i]!.guest]));
+  const fill = (items: FaqItem[]) => items.map(i => ({
+    q: i.q, a: i.a.replace(/\{\{p[1-8]\}\}/g, token => names.get(token) ?? ""),
+  }));
+  const faq = faqFor(storyId, characters.length, seat, game.stage);
+  return { character: fill(faq.character), rules: fill(faq.rules) };
 }
 
 export function verdict(game: Game, guests: Guest[], votes: Vote[]) {
@@ -346,6 +369,7 @@ export function buildView(
     auth: "guest",
     you: { id: viewer.id, name: viewer.name, isHost: viewer.id === game.hostGuestId, isDetective },
     role,
+    faq: faqOf(game, viewer.name),
     rejoinRequests,
     voting,
     reveal,

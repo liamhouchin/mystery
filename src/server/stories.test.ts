@@ -196,3 +196,56 @@ describe("ready-made story files", () => {
     });
   });
 });
+
+describe("character handbook", () => {
+  type Item = { q: string; a: string; stages: string[] };
+  type Faq = { rules: Item[]; seats: { guest: string; items: Item[] }[] };
+  const stories = files.map(f => ({ name: f.name, story: f.story, faq: (f.story as unknown as { faq: Faq }).faq }));
+
+  it("gives every seat the same five questions in the same words and stages", () => {
+    for (const { name, story, faq } of stories) {
+      expect(faq.seats.map(s => s.guest), name).toEqual(story.mystery.characters.map(c => c.guest));
+      const pattern = (items: Item[]) => items.map(i => `${i.q}|${i.stages.join()}`);
+      for (const s of faq.seats) {
+        expect(s.items, `${name} ${s.guest}`).toHaveLength(5);
+        expect(pattern(s.items), `${name} ${s.guest}`).toEqual(pattern(faq.seats[0]!.items));
+      }
+    }
+  });
+
+  it("has six shared rules questions that name nobody", () => {
+    for (const { name, faq } of stories) {
+      expect(faq.rules, name).toHaveLength(6);
+      for (const r of faq.rules) expect(r.a).not.toMatch(/\{\{p\d\}\}/);
+    }
+  });
+
+  it("never lets an innocent's answers name the culprit or quote another player's secret or clue", () => {
+    for (const { name, story, faq } of stories) {
+      const culprit = story.mystery.characters.find(c => c.kind === "murderer")!;
+      for (const c of story.mystery.characters.filter(c => c.kind !== "murderer")) {
+        const text = faq.seats.find(s => s.guest === c.guest)!.items.map(i => i.a).join("\n");
+        expect(text, `${name} ${c.guest}`).not.toContain(culprit.guest);
+        expect(text, `${name} ${c.guest}`).not.toContain(culprit.surname);
+        for (const other of story.mystery.characters.filter(o => o.guest !== c.guest)) {
+          const private_ = [other.secret, other.murderer?.whatYouDid, other.murderer?.coverStory, ...other.clues.map(x => x.text)];
+          for (const line of private_) if (line) expect(text, `${name} ${c.guest}`).not.toContain(line);
+        }
+      }
+    }
+  });
+
+  it("scopes answers by stage and hides reveal-only answers until the reveal", async () => {
+    const { faqFor } = await import("./stories");
+    const at = (stage: "briefs" | "room" | "voting" | "reveal") => faqFor("will-at-midnight", 4, "{{p2}}", stage);
+    expect(at("briefs").character).toHaveLength(4);
+    expect(at("room").character).toHaveLength(5);
+    expect(at("voting").character.map(i => i.q)).toEqual(
+      ["Can I lie about my secret?", "What do I say if asked where I was tonight?", "What happens if someone accuses me?"]);
+    expect(at("reveal").character).toHaveLength(0);
+    const secretQ = "Can I tell everyone my secret now?";
+    for (const stage of ["briefs", "room", "voting"] as const) expect(at(stage).rules.map(r => r.q)).not.toContain(secretQ);
+    expect(at("reveal").rules.map(r => r.q)).toEqual([secretQ]);
+    expect(Object.keys(at("room").character[0]!).sort()).toEqual(["a", "q"]);
+  });
+});

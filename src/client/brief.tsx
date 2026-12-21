@@ -4,6 +4,39 @@ import type { Character } from "@/server/view";
 import type { GuestView } from "./types";
 import { Label, Marked, Numbered, Panel, Sheet, Toggle } from "./ui";
 
+const Answer = ({ q, a }: { q: string; a: string }) => (
+  <details className="group border-b border-line last:border-b-0">
+    <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 py-2 text-sm font-medium">
+      {q}
+      <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-90">›</span>
+    </summary>
+    <p className="m-0 pb-3 text-[15px] leading-relaxed">{a}</p>
+  </details>
+);
+
+/**
+ * A closed list of prewritten answers about your own character, then the shared rules.
+ * It comes from the server already scoped to your seat and the current stage, and it is
+ * the same shape for a guest, the culprit and the detective.
+ */
+export function Questions({ v }: { v: GuestView }) {
+  const faq = v.faq;
+  if (!faq || (!faq.character.length && !faq.rules.length)) return null;
+  return (
+    <Toggle label="Questions about your character">
+      {faq.character.length ? (
+        <div className="flex flex-col">{faq.character.map(i => <Answer key={i.q} {...i} />)}</div>
+      ) : null}
+      {faq.rules.length ? (
+        <>
+          <Label>How the game works</Label>
+          <div className="flex flex-col">{faq.rules.map(i => <Answer key={i.q} {...i} />)}</div>
+        </>
+      ) : null}
+    </Toggle>
+  );
+}
+
 /**
  * The two-minute brief, in parts a casual player can take in at once.
  * Everything here is built from the same fields for a guest and for the
@@ -79,6 +112,7 @@ export function PocketCard({ v, role, names }: { v: GuestView; role: Private; na
         <p className="m-0 border-t border-ink/20 pt-3 text-base">{aim(role)}</p>
       </Sheet>
       <TalkAndAsk c={role} names={names} />
+      <Questions v={v} />
     </Toggle>
   );
 }
