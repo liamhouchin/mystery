@@ -48,6 +48,7 @@ export default function NewGame({ stories }: {
   const [roomCount, setRoomCount] = useState(4);
   const [minutesPerRoom, setMinutes] = useState(10);
   const [problem, setProblem] = useState<string | null>(null);
+  const [accountHelp, setAccountHelp] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const creating = useRef(false);
@@ -56,6 +57,7 @@ export default function NewGame({ stories }: {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (creating.current) return;
+    setAccountHelp(false);
     if (!hostName.trim()) return setProblem("Add your first name.");
     if (!storyId && !victimName.trim()) return setProblem("Someone has to die. Give them a name.");
     if (!storyId && victimTie.length < 3) return setProblem("Say who they were to you all.");
@@ -77,6 +79,7 @@ export default function NewGame({ stories }: {
     if (!r.ok) {
       creating.current = false;
       setBusy(false);
+      setAccountHelp(r.error === "sign_in" || r.error === "pass_required");
       return setProblem(r.message);
     }
     setToken(r.data.code, r.data.token);
@@ -127,7 +130,7 @@ export default function NewGame({ stories }: {
             <p className="eyebrow">{scene.name} · {scene.tag}</p>
             <h1 id="setup-title" tabIndex={-1} className="font-display">Set the scene</h1>
           </div>
-          {options.length > 0 && <fieldset className="grid gap-2">
+          {options.length > 0 && <fieldset className="story-choices grid gap-2">
             <legend className="sr-only">Story</legend>
             {[...options, { id: "", title: "Write one for us", teaser: "" }].map(s => (
               <label key={s.id} className="flex gap-3 items-center rounded-xl border border-line-strong p-3 has-[:checked]:border-amber">
@@ -175,6 +178,7 @@ export default function NewGame({ stories }: {
           </div>
           <p className="text-sm text-muted" aria-live="polite">{(storyId ? 4 : roomCount) * minutesPerRoom} minutes of questioning, plus voting and the reveal.</p>
           <Problem>{problem}</Problem>
+          {accountHelp && problem && <Link href="/account" className="underline">Manage your account</Link>}
           <Button kind="primary" type="submit" disabled={busy}>{busy ? "Creating game…" : "Create game"}</Button>
         </form>
       )}

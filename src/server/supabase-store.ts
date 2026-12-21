@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { HostingDenied, dailyLimit } from "./hosting";
 import type { Appearance } from "@/lib/appearance";
 import type { Game, GamePatch, Guest, Rejoin, SeatChange, ExitReason, Store, Vote } from "./types";
 
@@ -62,12 +63,14 @@ export class SupabaseStore implements Store {
     });
   }
 
-  async insertGame(game: Game, limits: Parameters<Store["insertGame"]>[1]) {
-    const { data, error } = await this.db.rpc("reserve_game", {
-      candidate: gameToRow(game), creator_limit: limits.perCreatorPerDay, global_limit: limits.perDay,
+  async insertGame(game: Game, limits: Parameters<Store["insertGame"]>[1], account?: string) {
+    const { data, error } = await this.db.rpc("reserve_lobby", {
+      candidate: gameToRow(game), account: account ?? null, creator_limit: limits.perCreatorPerDay,
+      daily_limit: limits.perDay, enforce: process.env.ENFORCE_PASSES === "true",
     });
     if (error) fail("insert game", error);
-    return data === true;
+    if (data !== "ok") throw new HostingDenied(data);
+    return true;
   }
 
   async gameByCode(code: string) {
@@ -77,6 +80,16 @@ export class SupabaseStore implements Store {
   }
 
   async updateGame(id: string, expectedVersion: number, patch: GamePatch) {
+    // Model completion has a gen patch. A ready-made cast goes straight to briefs.
+    if (patch.stage === "generating" || (patch.stage === "briefs" && !patch.gen)) {
+      const { data, error } = await this.db.rpc("start_case", {
+        gid: id, expected_version: expectedVersion, patch: gameToRow(patch),
+        daily_limit: dailyLimit, enforce: process.env.ENFORCE_PASSES === "true",
+      });
+      if (error) fail("start game", error);
+      if (data?.denied) throw new HostingDenied(data.denied);
+      return data ? rowToGame(data) : null;
+    }
     const { data, error } = await this.db
       .from("games")
       .update({ ...gameToRow(patch), version: expectedVersion + 1 })

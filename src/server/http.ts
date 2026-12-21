@@ -1,6 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ERROR_COPY, type Deps, type ErrorCode, type Result } from "./game";
+import { HostingDenied } from "./hosting";
 import { MemoryStore } from "./memory-store";
 import { SupabaseStore } from "./supabase-store";
 import type { Store } from "./types";
@@ -55,6 +56,7 @@ export async function body(req: Request): Promise<Record<string, unknown>> {
 }
 
 const STATUS: Record<ErrorCode, number> = {
+  paused: 503, pass_required: 403, sign_in: 401,
   not_found: 404,
   bad_request: 400,
   answered: 409,
@@ -84,6 +86,7 @@ export async function guard(fn: () => Promise<NextResponse>): Promise<NextRespon
   try {
     return await fn();
   } catch (e) {
+    if (e instanceof HostingDenied) return respond({ ok: false, error: e.reason });
     if (e instanceof StorageNotConfigured) {
       console.error(e.message);
       return NextResponse.json({

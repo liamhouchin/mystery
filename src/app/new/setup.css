@@ -163,3 +163,9 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
 }
 .case-details :is(input, select) { background: #171513; border-color: #7a6a5a; }
 .case-details fieldset > div { border-color: #7a6a5a80; }
+.case-details fieldset.story-choices label {
+  padding: 12px 14px;
+  cursor: pointer;
+  accent-color: #edc58a;
+}
+.story-choices input { flex-shrink: 0; width: 16px; height: 16px; }

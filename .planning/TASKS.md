@@ -11,7 +11,7 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 - [ ] 1 Spend guards, draft #11 (owner: codex, codex/spend-guards)
 - [ ] 2 Ready-made manor fixture tested for 4–8, awaiting review (owner: codex, codex/ready-made-stories; ask Liam before paid runs)
 - [ ] 3 Optional accounts, migration tested, staging Auth pending (owner: codex, codex/accounts)
-- [ ] 4 Passes and admin (owner: codex, codex/passes-admin)
+- [ ] 4 Complimentary passes and admin tested locally, enforcement off (owner: codex, codex/passes-admin)
 - [ ] 5 Stripe, $10 for 7 days (owner: codex, blocked on audit fixes, key rotation, Stripe account)
 - [ ] Line-by-line review of #6 to #9 and selfies (owner: claude; #5 reviewed, tip read during the audit)
 
