@@ -8,9 +8,14 @@ export class MemoryStore implements Store {
   guestRows = new Map<string, Guest>();
   voteRows: Vote[] = [];
 
-  async insertGame(game: Game) {
-    if ([...this.games.values()].some((g) => g.code === game.code)) throw new Error("duplicate code");
+  async insertGame(game: Game, limits: Parameters<Store["insertGame"]>[1]) {
+    const since = new Date(Date.parse(game.createdAt) - 86_400_000).toISOString();
+    const recent = [...this.games.values()].filter(g => g.createdAt >= since);
+    if (recent.length >= limits.perDay ||
+        recent.filter(g => g.creatorKey === game.creatorKey).length >= limits.perCreatorPerDay) return false;
+    if (recent.some(g => g.code === game.code)) throw new Error("duplicate code");
     this.games.set(game.id, copy(game));
+    return true;
   }
 
   async gameByCode(code: string) {
@@ -61,11 +66,6 @@ export class MemoryStore implements Store {
     return this.voteRows.filter((v) => v.gameId === gameId).map(copy);
   }
 
-  async countGamesSince(since: string, creatorKey?: string) {
-    return [...this.games.values()].filter(
-      (g) => g.createdAt >= since && (creatorKey === undefined || g.creatorKey === creatorKey),
-    ).length;
-  }
 
   async deleteGamesBefore(before: string) {
     for (const g of [...this.games.values()]) {
