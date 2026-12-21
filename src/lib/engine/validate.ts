@@ -1,3 +1,4 @@
+import { guestNameMatcher } from "./guest-name";
 import { publicEvidenceCount } from "./evidence";
 import { ordinaryGuests, type GenerationInput } from "./input";
 import type { Mystery } from "./schema";
@@ -33,9 +34,8 @@ export const earlyCap = (holders: number, roomIndex: number) =>
 
 export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
-const firstName = (s: string) => s.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
-
 export function validateMystery(m: Mystery, input: GenerationInput): string[] {
+  const resolveGuest = guestNameMatcher(input.guests);
   const f: string[] = [];
   const roomIds = input.rooms.map((r) => r.id);
   const ordinary = ordinaryGuests(input);
@@ -54,7 +54,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
   const names = m.characters.map((c) => c.guest);
   input.guests.forEach((g) => {
     const n = names.filter((x) => x === g).length;
-    if (n !== 1) f.push(`Guest "${g}" must appear exactly once in characters (found ${n}). Use the first name exactly as given.`);
+    if (n !== 1) f.push(`Guest "${g}" must appear exactly once in characters (found ${n}). Use the entire lobby name exactly as given.`);
   });
   names
     .filter((x) => !input.guests.includes(x))
@@ -74,7 +74,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
   if (detectives.length !== 1 || detectives[0]!.guest !== input.detective) {
     f.push(`Exactly one character must have kind "detective", and it must be ${input.detective}.`);
   }
-  if (firstName(m.solution.murderer) !== input.murderer.toLowerCase()) {
+  if (resolveGuest(m.solution.murderer) !== input.murderer) {
     f.push(`solution.murderer must be ${input.murderer}.`);
   }
   if (!roomIds.includes(m.solution.roomId)) {
@@ -128,7 +128,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
       // 4. Clues come from the timeline, and the guest was there
       const t = timeline.get(clue.timelineRef);
       if (!t) f.push(`${where} points to timeline entry ${clue.timelineRef}, which does not exist.`);
-      else if (!t.present.some((p) => firstName(p) === g.toLowerCase())) {
+      else if (!t.present.some((p) => resolveGuest(p) === g)) {
         f.push(`${where} points to timeline entry ${t.id}, but ${g} is not in its present list. Add ${g} to that entry or point to one ${g} witnessed.`);
       }
       if (clue.implicatesMurderer) holders.add(g);
@@ -157,7 +157,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     if (!c.ask.guest || !c.ask.question) f.push(`${c.guest} needs an ask.`);
     else {
       if (!input.guests.includes(c.ask.guest) || c.ask.guest === c.guest) {
-        f.push(`${c.guest}'s ask.guest must be another guest's first name exactly, not "${c.ask.guest}".`);
+        f.push(`${c.guest}'s ask.guest must be another guest's entire lobby name, not "${c.ask.guest}".`);
       }
       if (over(c.ask.question, LIMITS.talkWords)) f.push(`${c.guest}'s ask question is ${wordCount(c.ask.question)} words; the limit is ${LIMITS.talkWords}.`);
     }

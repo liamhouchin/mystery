@@ -98,7 +98,8 @@ export function buildUserPrompt(input: GenerationInput): string {
   const setting = `${input.setting.name}. ${input.setting.description} The guests need not move between real rooms; each room is a round of the evening. Fit the names, period, NPCs, objects and weapon to this setting.`;
 
   return `THE GATHERING
-Guests, in no particular order (use these first names exactly): ${input.guests.join(", ")}.
+Guests, in no particular order: ${JSON.stringify(input.guests)}.
+Each entry is a separate player. Use the whole entry exactly, including spaces and initials, in guest, ask.guest, present and solution.murderer. Keep fictional surnames separate.
 Detective: ${input.detective}. Innocent, leads the evening.
 The one responsible: ${input.murderer}. This is fixed; do not change it.
 Ordinary guests, each with a secret and one clue per room: ${ordinary.join(", ")}.

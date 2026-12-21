@@ -177,6 +177,41 @@ describe("buildUserPrompt", () => {
 });
 
 describe("repairMystery", () => {
+  it("keeps overlapping lobby names distinct through repair and timeline checks", () => {
+    const input = sampleInput(4, 3);
+    input.guests = ["Alex", "Tim", "Erin", "Alex J"];
+    input.rooms = presetRooms("ocean-liner", 3);
+    const m = validMystery(input);
+    guest(m, "Alex").ask.guest = "alex j";
+    const long = guest(m, "Alex J");
+    long.guest = "ALEX J Thorne";
+    const event = m.timeline.find(t => t.id === long.clues[0]!.timelineRef)!;
+    const present = [...event.present];
+    repairMystery(m, input);
+    expect(m.characters.map(c => c.guest)).toEqual(input.guests);
+    expect(guest(m, "Alex").ask.guest).toBe("Alex J");
+    expect(event.present).toEqual(present);
+    expect(validateMystery(m, input)).toEqual([]);
+  });
+
+  it("does not mistake the longer player name for the shorter witness or culprit", () => {
+    const input = sampleInput();
+    input.guests = ["Alex J", "Alex", "Erin", "Liam"];
+    input.murderer = "Alex J";
+    const m = validMystery(input);
+    m.solution.murderer = "Alex J Vane";
+    expect(validateMystery(repairMystery(m, input), input)).toEqual([]);
+    const ref = guest(m, "Alex").clues[0]!.timelineRef;
+    const event = m.timeline.find(t => t.id === ref)!;
+    event.present = ["Alex J"];
+    expect(validateMystery(m, input).join()).toContain("not in its present list");
+    expect(validateMystery(repairMystery(m, input), input)).toEqual([]);
+    input.murderer = "Alex";
+    const wrong = validMystery(input);
+    wrong.solution.murderer = "Alex J";
+    expect(validateMystery(wrong, input).join()).toContain("solution.murderer");
+  });
+
   it("fixes small faults without a second call", () => {
     const input = sampleInput(6, 4);
     const m = clone(validMystery(input));

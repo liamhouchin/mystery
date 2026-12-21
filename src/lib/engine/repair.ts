@@ -1,3 +1,4 @@
+import { guestNameMatcher } from "./guest-name";
 import { publicEvidenceCount } from "./evidence";
 import type { GenerationInput } from "./input";
 import type { Mystery } from "./schema";
@@ -8,14 +9,14 @@ import type { Mystery } from "./schema";
  * changes who did it, what anyone saw, or how the puzzle works.
  */
 export function repairMystery(m: Mystery, input: GenerationInput): Mystery {
-  const firstName = (s: string) => s.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+  const resolveGuest = guestNameMatcher(input.guests);
   const timeline = new Map(m.timeline.map((t) => [t.id, t]));
 
   // A guest's first name used in a different case, or with a surname attached.
   for (const c of m.characters) {
-    const match = input.guests.find((g) => g.toLowerCase() === firstName(c.guest));
+    const match = resolveGuest(c.guest);
     if (match) c.guest = match;
-    const to = input.guests.find((g) => g.toLowerCase() === firstName(c.ask.guest));
+    const to = resolveGuest(c.ask.guest);
     if (to) c.ask.guest = to;
   }
 
@@ -23,7 +24,7 @@ export function repairMystery(m: Mystery, input: GenerationInput): Mystery {
   for (const c of m.characters) {
     for (const clue of c.clues) {
       const t = timeline.get(clue.timelineRef);
-      if (t && !t.present.some((p) => firstName(p) === c.guest.toLowerCase())) t.present.push(c.guest);
+      if (t && !t.present.some((p) => resolveGuest(p) === c.guest)) t.present.push(c.guest);
     }
   }
 
