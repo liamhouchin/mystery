@@ -7,7 +7,7 @@ import type { GenerationInput } from "@/lib/engine/input";
 import type { Mystery } from "@/lib/engine/schema";
 import * as game from "./game";
 import { MemoryStore } from "./memory-store";
-import { fallbackRooms } from "@/lib/engine/rooms";
+
 import type { View } from "./view";
 
 /** The fixture mystery, with every secret and clue made unique so leaks can be spotted. */
@@ -133,13 +133,38 @@ describe("settings", () => {
     const v = guestView(must(await game.view(d, c.code, c.token)));
     expect(v.rooms.map((r) => r.id)).toEqual(["dining-car", "lounge", "sleeper", "compartment"]);
   });
-  it("asks for rooms when the host describes their own", async () => {
-    const { d } = setup();
-    let asked = "";
-    d.rooms = async (description) => { asked = description; return { rooms: fallbackRooms(4) }; };
-    const c = must(await game.createGame(d, { ...body, settingId: "custom", customSetting: "A frat house on game night" }, "ip"));
-    expect(asked).toBe("A frat house on game night");
+  it("rejects custom creation and still reads legacy settings", async () => {
+    const { d, store } = setup();
+    Object.assign(d, { rooms: async () => ({ rooms: [] }) });
+    expect(await game.createGame(d, { ...body, settingId: "custom", customSetting: "Opera house" }, "ip"))
+      .toEqual({ ok: false, error: "bad_request" });
+    const c = must(await game.createGame(d, body, "ip"));
+    const g = (await store.gameByCode(c.code))!;
+    await store.updateGame(g.id, g.version, { config: { ...g.config,
+      setting: { id: "custom", name: "Opera", description: "Opera house" } } });
     expect(guestView(must(await game.view(d, c.code, c.token))).rooms).toHaveLength(4);
+  });
+  it("reserves creator and global capacity under concurrent starts", async () => {
+    const { d } = setup();
+    d.limits = { perCreatorPerDay: 5, perDay: 7 };
+    for (const [ip, expected] of [["one", 5], ["two", 2]] as const) {
+      const results = await Promise.all(Array.from({ length: 200 }, () => game.createGame(d, body, ip)));
+      expect(results.filter(r => r.ok)).toHaveLength(expected);
+    }
+  });
+  it("returns a lost final attempt to a failed lobby without another call", async () => {
+    let calls = 0;
+    const { d, store } = setup({ attempt: async input => { calls++; return passing(input); } });
+    const l = await lobby(d);
+    const g = (await store.gameByCode(l.code))!;
+    await store.updateGame(g.id, g.version, {
+      stage: "generating", murdererGuestId: l.id("Tim"),
+      gen: { ...g.gen, run: 1, attempt: 3, startedAt: "2026-11-26T19:00:00Z" },
+    });
+    const result = guestView(must(await game.generate(d, l.code, l.tokens.Laura!)));
+    expect(calls).toBe(0);
+    expect(result.stage).toBe("lobby");
+    expect((await store.gameByCode(l.code))!.gen.failed).toBe(true);
   });
   it("refuses an unknown setting or an empty description", async () => {
     const { d } = setup();
@@ -712,4 +737,16 @@ describe("selfies", () => {
     }
     expect(await game.setAppearance(d, code, null, { ...look, selfie: "/9j/AAAA" })).toMatchObject({ error: "unauthorised" });
   });
+});
+
+it("keeps player text out of validation and provider logs", async () => {
+  for (const attempt of [failing, async () => { throw new Error("Laura"); }]) {
+    const { d } = setup({ attempt });
+    const logs: string[] = [];
+    d.log = msg => logs.push(msg);
+    const l = await lobby(d);
+    must(await game.generate(d, l.code, l.tokens.Liam!));
+    expect(logs.join("")).toMatch(/attempt/);
+    expect(logs.join("")).not.toContain("Laura");
+  }
 });

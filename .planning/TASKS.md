@@ -1,6 +1,20 @@
 # Task board
 Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 
+## Now (see NEXT-PLAN.md)
+- [x] Full audit: see AUDIT-2026-12-21.md and DATA-MAP.md (owner: claude)
+- [ ] Merge PR #5, first and alone (owner: liam to approve)
+- [ ] Safety fixes S4, S5, S7, S9, S10, P2, P3 (owner: codex, codex/audit-safety, after task 1)
+- [ ] Ending, "What we know" card, screen and design fixes G1 to G7, U1 to U6, D1, D3 (owner: claude, waiting for Liam)
+- [ ] S6 text check and P1 lighter polling (owner: unclaimed, before payments and before ads)
+- [ ] 0 Selfie draft #10 (owner: codex, codex/selfie-portraits)
+- [ ] 1 Spend guards, draft #11 (owner: codex, codex/spend-guards)
+- [ ] 2 Ready-made stories (owner: codex, codex/ready-made-stories; ask Liam before paid runs)
+- [ ] 3 Optional accounts and past games (owner: codex, codex/accounts)
+- [ ] 4 Passes and admin (owner: codex, codex/passes-admin)
+- [ ] 5 Stripe, $10 for 7 days (owner: codex, blocked on audit fixes, key rotation, Stripe account)
+- [ ] Line-by-line review of #6 to #9 and selfies (owner: claude; #5 reviewed, tip read during the audit)
+
 ## Liam
 - [ ] Upgrade Vercel and Supabase to Pro (owner: liam)
 - [ ] Create a staging Supabase project (owner: liam)
@@ -14,16 +28,16 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 - [ ] Background story generation with status row (owner: claude; PR #1 in review; run migration 0002 before deploy)
 - [ ] Rate limits in Postgres (owner: unclaimed)
 - [ ] Moderation check on custom setting and victim text (owner: claude)
-- [ ] Host sign-in: Supabase Auth, Google + email link via Resend (owner: unclaimed)
-- [ ] Stripe 7-day pass, webhooks, auto-refund on failed generation (owner: codex)
-- [ ] Practice round: pre-written, 2 rooms (owner: claude)
+- [ ] Host sign-in: replaced by "Now" task 3
+- [ ] Stripe 7-day pass: replaced by "Now" task 5
+- [ ] Practice round: replaced by "Now" task 2
 - [ ] Supabase Realtime pings + polling fallback (owner: unclaimed)
 - [ ] Load test: 100 games at once (owner: codex)
 - [ ] PostHog funnel + error tracking (owner: unclaimed)
-- [ ] Legal pages (owner: claude)
+- [ ] Landing page, legal pages (owner: claude)
 - [ ] Remove leftover railway.json / nixpacks.toml (owner: unclaimed)
 - [ ] Moving setting scenes drawn in code, replacing the glossy pictures (owner: claude; branch claude/moving-scenes; draft PR #4, waiting on Liam)
-- [ ] Fully 3D posable detective (owner: codex, codex/detective-3d, parked by Liam)
+- [ ] Fully 3D posable detective (owner: codex, codex/detective-3d, stage 1 approved, stage 2 clay pending Liam review)
 - [ ] Other Blender characters: doctor, man with bow tie, woman with red scarf (parked until the detective is approved)
 
 ## Later

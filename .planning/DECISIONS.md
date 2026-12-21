@@ -20,3 +20,11 @@
 - 2026-12-21: Keep howItFits as strings in the provider schema. Nested citation objects exceeded the grammar limit. Expand source tags locally and validate before saving a game.
 - 2026-12-21: Lowercase fictional surnames for all-lowercase first names. Rookie, Classic (default) and Expert vary evidence spread, early suspicion and detective guidance. The illustrated portrait and accessory sheets in design/storybook-noir are mockups only.
 - 2026-12-21: Optional lobby selfies use native capture and a 320px center crop. Sharp (already installed by Next) strips metadata. Keep photos with seats, fetch separately for joined players only and exclude from story inputs. Saving an illustration deletes the photo.
+- 2026-12-21: Liam requires separate approvals for silhouette, facial features, hair, wardrobe, materials and lighting, each with fixed views, overlays and at least three correction rounds. Original paintings remain the final target.
+- 2026-12-21: Liam approved the stage 1 detective proportions. Proceed with stage 2 facial features in clay and stop for review.
+- 2026-12-21: Liam set the price at $10 for 7 days of unlimited games to start. One tier for now.
+- 2026-12-21: Liam wants ready-made stories, 3 per location, labelled as ready-made, so first games need no AI call. Generated stories stay.
+- 2026-12-21: Guests are offered an account when they scan in and can skip it. An account saves past games. Replaces "no accounts for guests".
+- 2026-12-21: Liam gets an admin role with unlimited games, and can grant free access to others.
+- 2026-12-21: A full security review and its fixes come before the paywall and before real users. Plan in NEXT-PLAN.md.
+- 2026-12-21: Keep a stable keyed creator bucket for the rolling window. Schedule daily deletion with pg_cron and serve licensed Latin fonts locally.

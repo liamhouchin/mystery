@@ -62,9 +62,12 @@ export class SupabaseStore implements Store {
     });
   }
 
-  async insertGame(game: Game) {
-    const { error } = await this.db.from("games").insert(gameToRow(game));
+  async insertGame(game: Game, limits: Parameters<Store["insertGame"]>[1]) {
+    const { data, error } = await this.db.rpc("reserve_game", {
+      candidate: gameToRow(game), creator_limit: limits.perCreatorPerDay, global_limit: limits.perDay,
+    });
     if (error) fail("insert game", error);
+    return data === true;
   }
 
   async gameByCode(code: string) {
@@ -167,13 +170,6 @@ export class SupabaseStore implements Store {
     }));
   }
 
-  async countGamesSince(since: string, creatorKey?: string) {
-    let q = this.db.from("games").select("id", { count: "exact", head: true }).gte("created_at", since);
-    if (creatorKey !== undefined) q = q.eq("creator_key", creatorKey);
-    const { count, error } = await q;
-    if (error) fail("count games", error);
-    return count ?? 0;
-  }
 
   async deleteGamesBefore(before: string) {
     const { error } = await this.db.from("games").delete().lt("created_at", before);
