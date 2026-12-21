@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Game, GamePatch, Guest, GuestPatch, Store, Vote } from "./types";
+import type { Game, GamePatch, Guest, Rejoin, SeatChange, ExitReason, Store, Vote } from "./types";
 
 type Row = Record<string, unknown>;
 
@@ -28,6 +28,7 @@ const rowToGame = (r: Row): Game => ({
   murdererGuestId: (r.murderer_guest_id ?? null) as string | null,
   roomStartedAt: (r.room_started_at ?? null) as string | null,
   version: r.version as number,
+  seatRevision: r.seat_revision as number,
   creatorKey: r.creator_key as string,
   createdAt: r.created_at as string,
 });
@@ -38,8 +39,7 @@ const rowToGuest = (r: Row): Guest => ({
   name: r.name as string,
   tokenHash: r.token_hash as string,
   joinedAt: r.joined_at as string,
-  rejoinTokenHash: (r.rejoin_token_hash ?? null) as string | null,
-  rejoinRequestedAt: (r.rejoin_requested_at ?? null) as string | null,
+  lastSeenAt: r.last_seen_at as string,
 });
 
 const UNIQUE_VIOLATION = "23505";
@@ -85,13 +85,11 @@ export class SupabaseStore implements Store {
   }
 
   async insertGuest(guest: Guest) {
-    const { error } = await this.db.from("guests").insert({
-      id: guest.id, game_id: guest.gameId, name: guest.name, token_hash: guest.tokenHash,
-      joined_at: guest.joinedAt, rejoin_token_hash: guest.rejoinTokenHash, rejoin_requested_at: guest.rejoinRequestedAt,
+    const { data, error } = await this.db.rpc("join_seat", {
+      gid: guest.gameId, seat: guest.id, player: guest.name, digest: guest.tokenHash, at_time: guest.joinedAt,
     });
-    if (error?.code === UNIQUE_VIOLATION) return "duplicate" as const;
-    if (error) fail("insert guest", error);
-    return "ok" as const;
+    if (error) fail("join seat", error);
+    return data as "ok" | "duplicate" | "started" | "full";
   }
 
   async guests(gameId: string) {
@@ -100,18 +98,37 @@ export class SupabaseStore implements Store {
     return (data ?? []).map(rowToGuest);
   }
 
-  async updateGuest(id: string, patch: GuestPatch) {
-    const row: Row = {};
-    if (patch.tokenHash !== undefined) row.token_hash = patch.tokenHash;
-    if (patch.rejoinTokenHash !== undefined) row.rejoin_token_hash = patch.rejoinTokenHash;
-    if (patch.rejoinRequestedAt !== undefined) row.rejoin_requested_at = patch.rejoinRequestedAt;
-    const { error } = await this.db.from("guests").update(row).eq("id", id);
-    if (error) fail("update guest", error);
+  async markSeen(guest: Guest, now: string) {
+    const { error } = await this.db.rpc("mark_seen", {
+      gid: guest.gameId, seat: guest.id, digest: guest.tokenHash, at_time: now,
+    });
+    if (error) fail("record presence", error);
   }
 
-  async deleteGuest(id: string) {
-    const { error } = await this.db.from("guests").delete().eq("id", id);
-    if (error) fail("delete guest", error);
+  async requests(gameId: string): Promise<Rejoin[]> {
+    const { data, error } = await this.db.from("rejoin_requests").select("*")
+      .eq("game_id", gameId).eq("status", "open").order("requested_at");
+    if (error) fail("read requests", error);
+    return (data ?? []).map(r => ({
+      id: r.id, guestId: r.guest_id, tokenHash: r.token_hash, shortCode: r.short_code,
+      requestedAt: r.requested_at, approvals: r.approvals,
+    }));
+  }
+
+  async exitReason(gameId: string, hash: string) {
+    const { data, error } = await this.db.from("seat_exits").select("reason")
+      .eq("game_id", gameId).eq("token_hash", hash).maybeSingle();
+    if (error) fail("read seat exit", error);
+    return (data?.reason ?? null) as ExitReason | null;
+  }
+
+  async changeSeat(game: Game, change: SeatChange, now: string) {
+    const { data, error } = await this.db.rpc("change_seat", {
+      gid: game.id, expected_version: game.version, expected_revision: game.seatRevision,
+      change, at_time: now,
+    });
+    if (error) fail("change seat", error);
+    return data === true;
   }
 
   async insertVote(vote: Vote) {

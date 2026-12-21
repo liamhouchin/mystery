@@ -38,6 +38,16 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
         <JoinCode code={v.code} />
       </div>
 
+      <details>
+        <summary className="cursor-pointer">Remove a guest</summary>
+        <div className="mt-2 flex flex-col gap-2">
+          {v.guests.filter(g => g.id !== v.you.id).map(g => (
+            <Button key={g.id} disabled={busy} onClick={() => {
+              if (window.confirm(`Remove ${g.name} from the lobby?`)) act("/remove", { guestId: g.id });
+            }}>Remove {g.name}</Button>
+          ))}
+        </div>
+      </details>
       <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
         <legend className="mb-1 p-0">
           <Label>Who&apos;s the detective?</Label>

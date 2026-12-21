@@ -55,6 +55,9 @@ export async function body(req: Request): Promise<Record<string, unknown>> {
 const STATUS: Record<ErrorCode, number> = {
   not_found: 404,
   bad_request: 400,
+  answered: 409,
+  too_many_requests: 429,
+  victim_name: 409,
   name_taken: 409,
   full: 409,
   started: 409,
