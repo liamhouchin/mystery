@@ -61,7 +61,7 @@ function MoveCue({ v }: { v: GuestView }) {
   const key = `${v.stage}:${v.roomIndex}`;
   const last = useRef<string | null>(null);
   const latest = useRef(v);
-  latest.current = v;
+  useEffect(() => { latest.current = v; }, [v]);
   const [cue, setCue] = useState<{ eyebrow: string; line: string; n: number } | null>(null);
 
   // Runs only when the stage or room changes, not on every poll.

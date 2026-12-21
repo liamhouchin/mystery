@@ -43,7 +43,7 @@ export function VotingScreen(p: GuestScreenProps) {
   const detectiveFoot = isDetective ? (
     <>
       <Sealed sealed={voting.sealed} expected={voting.expected} waiting={voting.waiting} />
-      <Hint>Anyone who doesn't answer counts as fooled.</Hint>
+      <Hint>Anyone who doesn&apos;t answer counts as fooled.</Hint>
       <Button kind="primary" disabled={busy || !voting.mine} onClick={() => act("/advance", { from: { stage: v.stage, roomIndex: v.roomIndex } })}>
         Reveal the answer
       </Button>

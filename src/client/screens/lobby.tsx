@@ -24,7 +24,7 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
           Welcome, {v.you.name}
         </Title>
         {gathering}
-        {v.generation.failed ? <Problem>The story didn't come together. The host will try again.</Problem> : null}
+        {v.generation.failed ? <Problem>The story didn&apos;t come together. The host will try again.</Problem> : null}
       </Board>
     );
   }
@@ -40,7 +40,7 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
 
       <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
         <legend className="mb-1 p-0">
-          <Label>Who's the detective?</Label>
+          <Label>Who&apos;s the detective?</Label>
         </legend>
         <Hint>Pick together. The detective is innocent, runs the game, and reads the answer at the end.</Hint>
         <div className="mt-1 grid grid-cols-2 gap-2">

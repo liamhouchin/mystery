@@ -8,6 +8,6 @@ export const fetchCache = "force-no-store";
 export const maxDuration = 300;
 
 /** Runs one attempt at writing the mystery. Phones call again until it is done. */
-export async function POST(req: Request, { params }: { params: { code: string } }) {
-  return guard(async () => respond(await generate(deps(), params.code, tokenFrom(req))));
+export async function POST(req: Request, { params }: { params: Promise<{ code: string }> }) {
+  return guard(async () => respond(await generate(deps(), (await params).code, tokenFrom(req))));
 }
