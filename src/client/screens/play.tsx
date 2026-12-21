@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Character } from "@/server/view";
 import { Evidence, Spotlight } from "../cast";
 import { HousePlan } from "../plan";
@@ -31,9 +31,9 @@ function HowToPlay({ readAloud = false }: { readAloud?: boolean }) {
           <p key={t} className="m-0 flex gap-2.5"><span className="font-semibold text-text">Do</span><span>{t}</span></p>
         ))}
         {DONT.map((t) => (
-          <p key={t} className="m-0 flex gap-2.5"><span className="font-semibold text-red">Don't</span><span>{t}</span></p>
+          <p key={t} className="m-0 flex gap-2.5"><span className="font-semibold text-red">Don&apos;t</span><span>{t}</span></p>
         ))}
-        <p className="m-0 text-muted">One player may lie about tonight. That's their advantage.</p>
+        <p className="m-0 text-muted">One player may lie about tonight. That&apos;s their advantage.</p>
       </div>
     </Panel>
   );
@@ -76,7 +76,7 @@ function Private({ v, names }: { v: GuestView; names: string[] }) {
             <Marked text={v.role.whatYouDid} names={names} dark />
           </p>
         ) : (
-          <p className="m-0 text-muted">You didn't do it.</p>
+          <p className="m-0 text-muted">You didn&apos;t do it.</p>
         )}
       </Toggle>
       <Toggle label="Your evening">
@@ -92,7 +92,7 @@ export function HostFallback({ v, act, label }: GuestScreenProps & { label: stri
   if (!v.you.isHost || v.you.isDetective) return null;
   return (
     <Toggle label="If the detective's phone dies">
-      <Hint>Only use this if the detective can't. It moves everyone on.</Hint>
+      <Hint>Only use this if the detective can&apos;t. It moves everyone on.</Hint>
       <Button onClick={() => act("/advance", moveFrom(v))}>{label}</Button>
     </Toggle>
   );
@@ -102,7 +102,7 @@ export function LetBackIn({ v }: { v: GuestView }) {
   if (!v.you.isHost && !v.you.isDetective) return null;
   return (
     <Toggle label="Let someone back in">
-      <Hint>Anyone who lost their page scans this and taps their name. You'll be asked to let them in.</Hint>
+      <Hint>Anyone who lost their page scans this and taps their name. You&apos;ll be asked to let them in.</Hint>
       <JoinCode code={v.code} />
     </Toggle>
   );
@@ -162,14 +162,16 @@ export function BriefScreen(p: GuestScreenProps) {
 // ---------------------------------------------------------------------------
 
 function useRoomTimer(v: GuestView) {
-  const offset = useMemo(() => new Date(v.serverNow).getTime() - Date.now(), [v.serverNow]);
-  const [now, setNow] = useState(() => Date.now());
+  const serverTime = Date.parse(v.serverNow);
+  const [tick, setTick] = useState({ serverTime, elapsed: 0 });
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const start = Date.now();
+    const t = setInterval(() => setTick({ serverTime, elapsed: Date.now() - start }), 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [serverTime]);
+  const now = serverTime + (tick.serverTime === serverTime ? tick.elapsed : 0);
   if (!v.roomStartedAt) return null;
-  const left = Math.round(v.minutesPerRoom * 60 - (now + offset - new Date(v.roomStartedAt).getTime()) / 1000);
+  const left = Math.round(v.minutesPerRoom * 60 - (now - new Date(v.roomStartedAt).getTime()) / 1000);
   return Math.max(0, left);
 }
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;

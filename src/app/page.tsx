@@ -77,7 +77,7 @@ const sample = [
   },
 ];
 
-function Sample({ dialog }: { dialog: React.RefObject<HTMLDialogElement> }) {
+function Sample({ dialog }: { dialog: React.RefObject<HTMLDialogElement | null> }) {
   const [step, setStep] = useState(0);
   const [vote, setVote] = useState("");
   const current = sample[step]!;

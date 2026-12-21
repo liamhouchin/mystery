@@ -10,10 +10,16 @@ export function JoinCode({ code }: { code: string }) {
 
   useEffect(() => {
     const u = `${window.location.origin}/g/${code}`;
-    setUrl(u);
+    let active = true;
     QRCode.toString(u, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#1b1c20", light: "#f3f1ec" } })
-      .then(setSvg)
-      .catch(() => setSvg(""));
+      .catch(() => "")
+      .then((value) => {
+        if (active) {
+          setUrl(u);
+          setSvg(value);
+        }
+      });
+    return () => { active = false; };
   }, [code]);
 
   return (

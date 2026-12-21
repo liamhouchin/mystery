@@ -5,9 +5,9 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
 /** The host or detective lets a guest back in, or refuses. */
-export async function POST(req: Request, { params }: { params: { code: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ code: string }> }) {
   return guard(async () => {
     const b = await body(req);
-    return respond(await answerRejoin(deps(), params.code, tokenFrom(req), b.guestId, b.approve));
+    return respond(await answerRejoin(deps(), (await params).code, tokenFrom(req), b.guestId, b.approve));
   });
 }

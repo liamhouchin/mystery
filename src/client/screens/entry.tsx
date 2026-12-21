@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { View } from "@/server/view";
 import { api, setPending, setToken } from "../api";
@@ -29,7 +30,7 @@ export function JoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
     <Board settingName={v.settingName}>
       <TopBar right={v.settingName.toUpperCase()} />
       <div className="cast-art" aria-hidden="true" />
-      <Title sub={`A murder mystery for tonight. ${v.victimName} is about to die, and one of you did it.`}>You're invited</Title>
+      <Title sub={`A murder mystery for tonight. ${v.victimName} is about to die, and one of you did it.`}>You&apos;re invited</Title>
       {full ? (
         <Problem>The table is full. Eight guests at most.</Problem>
       ) : (
@@ -84,7 +85,7 @@ export function PendingScreen({ v }: { v: Extract<View, { auth: "pending" }> }) 
       <Title sub={`You asked to come back in as ${v.requestedAs.name}.`}>Waiting at the door</Title>
       <Panel>
         <p className="m-0 text-base leading-relaxed">
-          The detective or host will see your request on their phone. Keep this page open; you're back in the moment they tap it.
+          The detective or host will see your request on their phone. Keep this page open; you&apos;re back in the moment they tap it.
         </p>
       </Panel>
       <Turning lines={["Someone's coming to the door...", "Footsteps in the hall...", "A key turns..."]} />
@@ -97,7 +98,7 @@ export function NotFoundScreen() {
     <Board>
       <TopBar />
       <Title sub="Check the code, or ask the host to send the link again.">No game with that code</Title>
-      <a href="/" className="text-text underline underline-offset-4">Back to the start</a>
+      <Link href="/" className="text-text underline underline-offset-4">Back to the start</Link>
     </Board>
   );
 }
