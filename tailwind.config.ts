@@ -1,19 +1,19 @@
 import type { Config } from "tailwindcss";
 
-/** The "dossier" look: a clean case file on a midnight green desk. */
+/** The "dossier" look: a clean case file on a walnut desk. */
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        desk: "#091719",
-        surface: "#102427",
-        raised: "#1b3436",
-        line: "#355052",
-        "line-strong": "#607475",
+        desk: "#191513",
+        surface: "#292019",
+        raised: "#403028",
+        line: "#584638",
+        "line-strong": "#907962",
         text: "#fbf0d9",
-        muted: "#c0c6b9",
-        faint: "#96a9a5",
+        muted: "#d1c3b2",
+        faint: "#bca995",
         paper: "#f5e6c9",
         ink: "#302017",
         "ink-soft": "#695542",

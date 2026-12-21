@@ -1,5 +1,6 @@
 "use client";
 
+import { SettingScene } from "@/client/scenes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -14,7 +15,7 @@ export default function FrontDoor() {
 
   return (
     <main className="opening">
-      <div className="study" aria-hidden="true"><div className="glow" /></div>
+      <div className="study" aria-hidden="true"><SettingScene id="manor" /></div>
       <header>
         <Wordmark />
         <button type="button" aria-haspopup="dialog" onClick={() => preview.current?.showModal()}>

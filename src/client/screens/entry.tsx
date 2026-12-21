@@ -31,7 +31,6 @@ export function JoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
   return (
     <Board settingName={v.settingName}>
       <TopBar right={v.settingName.toUpperCase()} />
-      <div className="cast-art" aria-hidden="true" />
       <Title sub={`A murder mystery for tonight. ${v.victimName} is about to die, and one of you did it.`}>You&apos;re invited</Title>
       <ExitNotice v={v} />
       <Button onClick={() => setReturning(true)} disabled={busy}>Already joined?</Button>
@@ -69,7 +68,7 @@ export function RejoinScreen({ v, onDone, back }: { v: Base; onDone: () => void;
   }
 
   return (
-    <Board>
+    <Board settingName={v.settingName}>
       <TopBar />
       <ExitNotice v={v} />
       {back && <Button onClick={back} disabled={busy}>Back</Button>}
@@ -91,7 +90,7 @@ export function RejoinScreen({ v, onDone, back }: { v: Base; onDone: () => void;
 
 export function PendingScreen({ v, cancel, error }: { v: Extract<View, { auth: "pending" }>; cancel: () => void; error: string | null }) {
   return (
-    <Board>
+    <Board settingName={v.settingName}>
       <TopBar />
       <Title sub={`You asked to come back in as ${v.requestedAs.name}.`}>Waiting at the door</Title>
       <Panel>

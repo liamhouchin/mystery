@@ -70,10 +70,11 @@ function MoveCue({ v }: { v: GuestView }) {
     const before = last.current;
     last.current = key;
     if (before === null || before === key) return; // first load: no cue
+    window.scrollTo(0, 0);
     const now = latest.current;
     const room = now.rooms[now.roomIndex];
     let next: { eyebrow: string; line: string } | null = null;
-    if (now.stage === "room" && room) next = { eyebrow: `Room ${now.roomIndex + 1} of ${now.rooms.length}`, line: `Everyone moves to the ${room.name.toLowerCase()}` };
+    if (now.stage === "room" && room) next = { eyebrow: `Room ${now.roomIndex + 1} of ${now.rooms.length}`, line: `Everyone moves to ${room.name}` };
     else if (now.stage === "briefs") next = { eyebrow: "The story is ready", line: "Read who you are" };
     else if (now.stage === "voting") next = { eyebrow: "Time to accuse", line: "Who did it?" };
     else if (now.stage === "reveal") next = { eyebrow: "The answer", line: "Listen to the detective" };

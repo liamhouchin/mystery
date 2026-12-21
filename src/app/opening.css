@@ -6,41 +6,22 @@
   flex-direction: column;
   justify-content: space-between;
   padding: max(16px, env(safe-area-inset-top)) max(18px, 4vw, env(safe-area-inset-right)) max(4svh, env(safe-area-inset-bottom)) max(18px, 4vw, env(safe-area-inset-left));
-  background: #031416;
+  background: #171310;
   color: #fff4df;
 }
-.study, .study::before, .study::after {
+.study, .study::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.study {
-  z-index: -1;
-  overflow: hidden;
-}
-.study::before {
-  content: "";
-  background: url(/art/study.webp) center top / cover no-repeat;
-  height: 100%;
-}
+.study { z-index: -1; overflow: hidden; }
+.study .setting-scene { height: 86%; }
 .study::after {
   content: "";
-  background:
-    linear-gradient(#020f16a6, transparent 15%, transparent 36%, #020e12a8 59%, #021316e6 90%),
-    radial-gradient(ellipse at 50% 34%, transparent 28%, #000c1199 90%);
+  background: linear-gradient(#120d0bcc, transparent 17% 37%, #17131099 52%, #171310 85%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .study .glow {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse 21% 43% at 15% 37%, #ff9b3840, transparent);
-    animation: firelight 3.7s ease-in-out infinite alternate;
-  }
   .opening dialog[open] { animation: reveal-menu .22s ease-out; }
-}
-@keyframes firelight {
-  0%, 65% { opacity: .25; }
-  38%, 100% { opacity: .9; }
 }
 @keyframes reveal-menu {
   from { opacity: 0; transform: translateY(12px); }
@@ -59,7 +40,7 @@
   padding: 0 15px;
   border: 1px solid #fff3;
   border-radius: var(--control-radius);
-  background: #07151999;
+  background: #211916bc;
   font-size: 14px;
   font-weight: 500;
 }
@@ -114,20 +95,20 @@
   gap: 14px;
   border: 1px solid #feebcb73;
   border-radius: var(--control-radius);
-  background: #123032b3;
+  background: #35251deb;
   min-height: 54px;
   font-weight: 600;
   font-size: 17px;
   text-shadow: none;
 }
 .start-actions .host {
-  background: linear-gradient(110deg, #ffdfa4, #ecb264);
-  color: #241809;
-  box-shadow: 0 5px 26px #d5984326;
+  background: #812f34;
+  color: #fff1db;
+  box-shadow: 0 5px 26px #10080655;
 }
 .host span { font-size: 22px; }
 .start-actions > *:hover, .opening header button:hover { filter: brightness(1.16); }
-.start-menu small { color: #c7ceca; font-size: 14px; }
+.start-menu small { color: #cfbea5; font-size: 14px; }
 .opening dialog {
   width: min(420px, 92vw);
   max-height: 92dvh;
@@ -135,23 +116,17 @@
   padding: 22px;
   border-radius: 22px;
   border: 1px solid #f1c47f55;
-  background: #102427;
+  background: #241c18;
   color: #fbf0d9;
 }
 .opening dialog::backdrop {
-  background: #020c10b8;
+  background: #130e0bb8;
   backdrop-filter: blur(9px);
 }
 body:has(.opening dialog[open]) { overflow: hidden; }
 @media (max-aspect-ratio: 1/1) {
-  .study::before {
-    top: 7%;
-    height: 80%;
-    mask-image: linear-gradient(transparent, black 10%, black 66%, transparent);
-  }
-  .study::after {
-    background: linear-gradient(transparent 32%, #03141655 44%, #031416ef 69%);
-  }
+  .study .setting-scene { height: 74%; }
+  .study::after { background: linear-gradient(#171310bb, transparent 20% 39%, #171310 72%); }
 }
 @media (max-width: 560px) {
   .start-actions { flex-direction: column; width: min(100%, 360px); gap: 10px; }
@@ -163,16 +138,6 @@ body:has(.opening dialog[open]) { overflow: hidden; }
   .start-menu { gap: 8px; margin-top: 22svh; }
   .start-menu h1 { font-size: clamp(31px, 10vw, 48px); }
   .start-menu p { font-size: 15px; }
-  .study::before { height: 72%; mask-image: linear-gradient(black 60%, transparent); }
+  .study .setting-scene { height: 62%; }
   .start-actions > * { min-height: 44px; }
-}
-@media (min-aspect-ratio: 19/10) {
-  .study::before {
-    width: 188svh;
-    left: 50%;
-    transform: translateX(-50%);
-    background-size: 100% auto;
-    mask-image: linear-gradient(90deg, transparent, black 21% 79%, transparent), linear-gradient(black 65%, transparent);
-    mask-composite: intersect;
-  }
 }
