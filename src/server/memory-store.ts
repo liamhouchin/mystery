@@ -1,6 +1,6 @@
 import { HostingDenied } from "./hosting";
 import type { Appearance } from "@/lib/appearance";
-import type { Game, GamePatch, Guest, ExitReason, Rejoin, SeatChange, Store, Vote } from "./types";
+import type { EventPatch, Game, GamePatch, Guest, ExitReason, PlannedEvent, Rejoin, Rsvp, RsvpAnswer, SeatChange, Store, Vote } from "./types";
 
 const copy = <T>(x: T): T => structuredClone(x);
 
@@ -154,7 +154,77 @@ export class MemoryStore implements Store {
           this.guestRows.delete(x.id);
         }
         this.voteRows = this.voteRows.filter((v) => v.gameId !== g.id);
+        for (const e of this.events.values()) if (e.gameId === g.id) e.gameId = null;
       }
     }
+  }
+
+  // Planned events -----------------------------------------------------------
+  events = new Map<string, PlannedEvent>();
+  rsvpRows = new Map<string, Rsvp>();
+
+  async insertEvent(event: PlannedEvent, limits: { perCreatorPerDay: number }) {
+    const since = new Date(Date.parse(event.createdAt) - 86_400_000).toISOString();
+    const recent = [...this.events.values()].filter(e => e.creatorKey === event.creatorKey && e.createdAt >= since);
+    if (recent.length >= limits.perCreatorPerDay) return false;
+    if ([...this.events.values()].some(e => e.code === event.code)) throw new Error("duplicate code");
+    this.events.set(event.id, copy(event));
+    return true;
+  }
+
+  async eventByCode(code: string) {
+    const e = [...this.events.values()].find(x => x.code === code);
+    return e ? copy(e) : null;
+  }
+
+  async updateEvent(id: string, expectedVersion: number, patch: EventPatch) {
+    const e = this.events.get(id);
+    if (!e || e.version !== expectedVersion || e.gameCode) return null;
+    const next = { ...e, ...copy(patch), version: e.version + 1 };
+    this.events.set(id, next);
+    return copy(next);
+  }
+
+  async linkEventGame(id: string, gameId: string, gameCode: string) {
+    const e = this.events.get(id);
+    if (!e || e.status !== "planned") return null;
+    if (!e.gameCode) Object.assign(e, { gameId, gameCode, version: e.version + 1 });
+    return e.gameCode;
+  }
+
+  async rsvps(eventId: string) {
+    return [...this.rsvpRows.values()].filter(r => r.eventId === eventId)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(copy);
+  }
+
+  async insertRsvp(rsvp: Rsvp, limit: number) {
+    const e = this.events.get(rsvp.eventId);
+    if (!e || e.status !== "planned" || e.gameCode) return "closed" as const;
+    const rows = [...this.rsvpRows.values()].filter(r => r.eventId === rsvp.eventId);
+    if (rows.some(r => r.name.toLowerCase() === rsvp.name.toLowerCase())) return "duplicate" as const;
+    if (rows.length >= limit) return "full" as const;
+    this.rsvpRows.set(rsvp.id, copy(rsvp));
+    return "ok" as const;
+  }
+
+  async updateRsvp(eventId: string, tokenHash: string, answer: RsvpAnswer, at: string) {
+    const r = [...this.rsvpRows.values()].find(x => x.eventId === eventId && x.tokenHash === tokenHash);
+    if (!r) return false;
+    Object.assign(r, { answer, updatedAt: at });
+    return true;
+  }
+
+  async deleteEventsBefore(before: string) {
+    for (const e of [...this.events.values()]) {
+      if (e.startsAt >= before) continue;
+      this.events.delete(e.id);
+      for (const r of [...this.rsvpRows.values()]) if (r.eventId === e.id) this.rsvpRows.delete(r.id);
+    }
+  }
+
+  async deleteGame(id: string) {
+    this.games.delete(id);
+    this.starts.delete(id);
+    for (const x of [...this.guestRows.values()]) if (x.gameId === id) this.guestRows.delete(x.id);
   }
 }

@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { HostingDenied, dailyLimit } from "./hosting";
 import type { Appearance } from "@/lib/appearance";
-import type { Game, GamePatch, Guest, Rejoin, SeatChange, ExitReason, Store, Vote } from "./types";
+import type { EventPatch, Game, GamePatch, Guest, PlannedEvent, Rejoin, Rsvp, RsvpAnswer, SeatChange, ExitReason, Store, Vote } from "./types";
 
 type Row = Record<string, unknown>;
 
@@ -42,6 +42,27 @@ const rowToGuest = (r: Row): Guest => ({
   tokenHash: r.token_hash as string,
   joinedAt: r.joined_at as string,
   lastSeenAt: r.last_seen_at as string,
+});
+
+const rowToEvent = (r: Row): PlannedEvent => ({
+  id: r.id as string, code: r.code as string, hostTokenHash: r.host_token_hash as string,
+  hostName: r.host_name as string, title: r.title as string, startsAt: new Date(r.starts_at as string).toISOString(),
+  timeZone: r.time_zone as string, venue: r.venue as string, notes: r.notes as string,
+  setup: r.setup as PlannedEvent["setup"], status: r.status as PlannedEvent["status"],
+  gameId: (r.game_id ?? null) as string | null, gameCode: (r.game_code ?? null) as string | null,
+  version: r.version as number, creatorKey: r.creator_key as string, createdAt: r.created_at as string,
+});
+
+const eventPatchToRow = (p: EventPatch): Row => {
+  const map: Record<string, string> = { title: "title", startsAt: "starts_at", timeZone: "time_zone", venue: "venue", notes: "notes", status: "status" };
+  const row: Row = {};
+  for (const [k, v] of Object.entries(p)) if (v !== undefined && map[k]) row[map[k]] = v;
+  return row;
+};
+
+const rowToRsvp = (r: Row): Rsvp => ({
+  id: r.id as string, eventId: r.event_id as string, name: r.name as string, answer: r.answer as RsvpAnswer,
+  tokenHash: r.token_hash as string, createdAt: r.created_at as string, updatedAt: r.updated_at as string,
 });
 
 const UNIQUE_VIOLATION = "23505";
@@ -187,5 +208,80 @@ export class SupabaseStore implements Store {
   async deleteGamesBefore(before: string) {
     const { error } = await this.db.from("games").delete().lt("created_at", before);
     if (error) fail("delete old games", error);
+  }
+
+  // Planned events -----------------------------------------------------------
+
+  async insertEvent(event: PlannedEvent, limits: { perCreatorPerDay: number }) {
+    // A soft cap: two simultaneous requests from one network can both pass.
+    const since = new Date(Date.parse(event.createdAt) - 86_400_000).toISOString();
+    const { count, error: countError } = await this.db.from("events").select("id", { count: "exact", head: true })
+      .eq("creator_key", event.creatorKey).gte("created_at", since);
+    if (countError) fail("count events", countError);
+    if ((count ?? 0) >= limits.perCreatorPerDay) return false;
+    const { error } = await this.db.from("events").insert({
+      id: event.id, code: event.code, host_token_hash: event.hostTokenHash, host_name: event.hostName,
+      title: event.title, starts_at: event.startsAt, time_zone: event.timeZone, venue: event.venue,
+      notes: event.notes, setup: event.setup, status: event.status, version: event.version,
+      creator_key: event.creatorKey, created_at: event.createdAt,
+    });
+    if (error) fail("insert event", error); // a code clash is retried by the caller
+    return true;
+  }
+
+  async eventByCode(code: string) {
+    const { data, error } = await this.db.from("events").select("*").eq("code", code).maybeSingle();
+    if (error) fail("read event", error);
+    return data ? rowToEvent(data) : null;
+  }
+
+  async updateEvent(id: string, expectedVersion: number, patch: EventPatch) {
+    const { data, error } = await this.db.from("events")
+      .update({ ...eventPatchToRow(patch), version: expectedVersion + 1 })
+      .eq("id", id).eq("version", expectedVersion).is("game_code", null)
+      .select("*").maybeSingle();
+    if (error) fail("update event", error);
+    return data ? rowToEvent(data) : null;
+  }
+
+  async linkEventGame(id: string, gameId: string, gameCode: string) {
+    const { data, error } = await this.db.rpc("link_event_game", { eid: id, gid: gameId, gcode: gameCode });
+    if (error) fail("link event game", error);
+    return (data ?? null) as string | null;
+  }
+
+  async rsvps(eventId: string) {
+    const { data, error } = await this.db.from("rsvps").select("*").eq("event_id", eventId).order("created_at");
+    if (error) fail("read replies", error);
+    return (data ?? []).map(rowToRsvp);
+  }
+
+  async insertRsvp(rsvp: Rsvp, limit: number) {
+    const { data, error } = await this.db.rpc("add_rsvp", {
+      candidate: {
+        id: rsvp.id, event_id: rsvp.eventId, name: rsvp.name, answer: rsvp.answer,
+        token_hash: rsvp.tokenHash, created_at: rsvp.createdAt, updated_at: rsvp.updatedAt,
+      },
+      max_rsvps: limit,
+    });
+    if (error) fail("add reply", error);
+    return data as "ok" | "duplicate" | "full" | "closed";
+  }
+
+  async updateRsvp(eventId: string, tokenHash: string, answer: RsvpAnswer, at: string) {
+    const { data, error } = await this.db.from("rsvps").update({ answer, updated_at: at })
+      .eq("event_id", eventId).eq("token_hash", tokenHash).select("id");
+    if (error) fail("update reply", error);
+    return (data ?? []).length > 0;
+  }
+
+  async deleteEventsBefore(before: string) {
+    const { error } = await this.db.from("events").delete().lt("starts_at", before);
+    if (error) fail("delete old events", error);
+  }
+
+  async deleteGame(id: string) {
+    const { error } = await this.db.from("games").delete().eq("id", id);
+    if (error) fail("delete game", error);
   }
 }

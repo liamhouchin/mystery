@@ -75,7 +75,7 @@ export type Vote = { gameId: string; guestId: string; suspectGuestId: string; cr
 
 export type GamePatch = Partial<Omit<Game, "id" | "code" | "version" | "seatRevision" | "creatorKey" | "createdAt">>;
 /** Storage. The Supabase version runs in production; the memory version runs in tests. */
-export interface Store {
+export interface Store extends EventStore {
   insertGame(game: Game, limits: { perCreatorPerDay: number; perDay: number }, account?: string): Promise<boolean>;
   gameByCode(code: string): Promise<Game | null>;
   /**
@@ -96,4 +96,58 @@ export interface Store {
   insertVote(vote: Vote): Promise<"ok" | "duplicate" | "closed">;
   votes(gameId: string): Promise<Vote[]>;
   deleteGamesBefore(before: string): Promise<void>;
+}
+
+/** A party planned ahead. Kept apart from live game state; a game is created only when the host starts it. */
+export type EventStatus = "planned" | "cancelled";
+export type RsvpAnswer = "going" | "maybe" | "no";
+
+/** The case the host chose, in the same shape the game setup takes (without the host's name). Not secret. */
+export type EventSetup = Record<string, unknown> & { settingId: string; storyId?: string };
+
+export type PlannedEvent = {
+  id: string;
+  code: string;
+  hostTokenHash: string;
+  hostName: string;
+  title: string;
+  startsAt: string; // UTC instant
+  timeZone: string; // the host's IANA time zone
+  venue: string;
+  notes: string;
+  setup: EventSetup;
+  status: EventStatus;
+  gameId: string | null; // cleared when the game expires
+  gameCode: string | null; // set once, when the host starts the game
+  version: number;
+  creatorKey: string;
+  createdAt: string;
+};
+
+export type Rsvp = {
+  id: string;
+  eventId: string;
+  name: string; // first name only
+  answer: RsvpAnswer;
+  tokenHash: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type EventPatch = Partial<Pick<PlannedEvent, "title" | "startsAt" | "timeZone" | "venue" | "notes" | "status">>;
+
+/** Event storage, the same two implementations as games. */
+export interface EventStore {
+  insertEvent(event: PlannedEvent, limits: { perCreatorPerDay: number }): Promise<boolean>;
+  eventByCode(code: string): Promise<PlannedEvent | null>;
+  /** Versioned like updateGame. Refuses once a game is linked. */
+  updateEvent(id: string, expectedVersion: number, patch: EventPatch): Promise<PlannedEvent | null>;
+  /** Links a game once. Returns the game code that won, or null if the event is cancelled or gone. */
+  linkEventGame(id: string, gameId: string, gameCode: string): Promise<string | null>;
+  rsvps(eventId: string): Promise<Rsvp[]>;
+  insertRsvp(rsvp: Rsvp, limit: number): Promise<"ok" | "duplicate" | "full" | "closed">;
+  updateRsvp(eventId: string, tokenHash: string, answer: RsvpAnswer, at: string): Promise<boolean>;
+  deleteEventsBefore(before: string): Promise<void>;
+  /** Removes a lobby that lost a start race. */
+  deleteGame(id: string): Promise<void>;
 }

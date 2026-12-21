@@ -74,6 +74,8 @@ const STATUS: Record<ErrorCode, number> = {
   voting_closed: 409,
   rate_limited: 429,
   unauthorised: 401,
+  cancelled: 409,
+  rsvp_taken: 409,
 };
 
 export function respond<T>(r: Result<T>): NextResponse {
