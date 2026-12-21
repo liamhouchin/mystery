@@ -10,3 +10,8 @@
 - 2026-12-20: Story generation runs in the background on Vercel with a status row. Rate limits in Postgres. Realtime pings plus per-phone fetch, polling fallback.
 - 2026-12-20: Separate staging and production. Agents work on branches; main deploys.
 - 2026-12-20: Claude Code and Codex share memory through AGENTS.md and .planning/.
+
+- 2026-12-21: Liam wants the 3D detective to match the original paintings. Review paired renders before export. Keep gameplay independent of wardrobe. No merge authorized.
+
+- 2026-12-21: Liam assigned the full playtest plan including story changes to Codex. Claude reviews. Each merge needs Liam’s OK. Ask before exceeding six paid generations.
+- 2026-12-21: PR A uses three open requests per seat, four-character matching codes and five-minute expiry. Presence and approvals use a separate revision so they cannot invalidate story writes.

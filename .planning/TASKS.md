@@ -31,7 +31,7 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 - [ ] Single-player mode research
 
 ## Playtest fix plan (assigned by Liam, Claude reviews)
-- [ ] A Seats and lobby (owner: codex, codex/seat-recovery, in progress)
+- [ ] A Seats and lobby (owner: codex, codex/seat-recovery, PR #6 awaiting Claude review)
 - [ ] B Voting and secrecy (owner: codex, queued)
 - [ ] C Story quality including prompts and validation (owner: codex, queued, ask Liam before exceeding six paid generations)
 - [ ] D Small fixes (owner: codex, queued)
