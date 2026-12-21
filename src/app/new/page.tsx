@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, setToken } from "@/client/api";
+import { SettingBackdrop, SettingScene } from "@/client/scenes";
 import { Button, Field, Problem, Segmented, Wordmark } from "@/client/ui";
 import { PRESETS } from "@/lib/engine/settings";
 
@@ -81,9 +82,7 @@ export default function NewGame() {
   return (
     <main className={`setup ${details ? "configuring" : ""}`}>
       <div className="scenery" aria-hidden="true">
-        {PRESETS.map(p => (
-          <div key={p.id} style={{ backgroundImage: `url(/art/${p.id}.webp)`, opacity: setting === p.id ? 1 : 0 }} />
-        ))}
+        <div><SettingBackdrop id={setting} /></div>
       </div>
       <header>
         <Wordmark />
@@ -104,7 +103,7 @@ export default function NewGame() {
               <label key={p.id} title={p.name}>
                 <input className="sr-only" type="radio" name="setting" id={`setting-${p.id}`}
                   checked={setting === p.id} onChange={() => setSetting(p.id)} />
-                <span className="scene-thumb" style={{ backgroundImage: `url(/art/${p.id}.webp)` }} />
+                <span className="scene-thumb"><SettingScene id={p.id} still /></span>
                 <span>{p.name}</span>
               </label>
             ))}

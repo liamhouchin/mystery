@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { PRESETS } from "@/lib/engine/settings";
 import { BRAND } from "@/lib/brand";
+import { SettingScene } from "./scenes";
 
 /** Shared pieces of the dossier look. */
 
@@ -24,7 +25,7 @@ export function Board({ children, blood = 0, aside, settingName }: {
   };
   return (
     <div className="relative min-h-screen overflow-x-hidden">
-      {setting && <div className="lobby-scene" aria-hidden="true" style={{ backgroundImage: `url(/art/${setting.id}.webp)` }} />}
+      {setting && <div className="lobby-scene" aria-hidden="true"><SettingScene id={setting.id} still /></div>}
       <Blood level={blood} />
       {aside ? (
         <main

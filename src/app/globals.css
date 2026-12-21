@@ -103,14 +103,13 @@ section.rounded-md, details.rounded-md, .opening dialog[open] {
 .lobby-scene {
   position: fixed;
   inset: 0;
-  background: center / cover;
   pointer-events: none;
 }
 .lobby-scene::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(#031114cc, #031517ed);
+  background: linear-gradient(#171513c4, #171513eb);
   backdrop-filter: blur(3px);
 }
 .lobby-scene + main .cast-art { border-radius: var(--panel-radius); }
