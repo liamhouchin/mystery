@@ -7,12 +7,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each(["paused", "sign_in", "pass_required", "rate_limited"] as const)(
+it.each(["paused", "sign_in", "pass_required", "rate_limited", "weekly_limit"] as const)(
   "maps a denied atomic start to %s without a second update", async denied => {
-    vi.stubEnv("ENFORCE_PASSES", "true");
+    vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "stub");
+    vi.stubEnv("SUPABASE_URL", "https://local.invalid");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "stub");
     const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
       expect(String(url)).toContain("/rpc/start_case");
-      expect(JSON.parse(String(init.body))).toMatchObject({ enforce: true, expected_version: 3 });
+      expect(JSON.parse(String(init.body))).toMatchObject({ enforce: true, free_case: "empty-vintage", weekly_limit: 1, expected_version: 3 });
       return Response.json({ denied });
     });
     vi.stubGlobal("fetch", fetchMock);

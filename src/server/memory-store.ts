@@ -1,4 +1,5 @@
 import { HostingDenied } from "./hosting";
+import { FREE_CASE_ID, WINDOW_DAYS, WRITTEN_PER_WINDOW, enforcing } from "./tiers";
 import type { Appearance } from "@/lib/appearance";
 import type { EventPatch, Game, GamePatch, Guest, ExitReason, PlannedEvent, Rejoin, Rsvp, RsvpAnswer, SeatChange, Store, Vote } from "./types";
 
@@ -14,12 +15,38 @@ export class MemoryStore implements Store {
 
   private writtenLimit = 50;
   private starts = new Map<string, string>();
+  private begun = new Set<string>();
+  /** Accounts, for tests and local play. Same rules as host_access in 0010_tiers.sql. */
+  profiles = new Map<string, { admin?: boolean; freeUsed?: boolean; passEndsAt?: number }>();
+  private hosts = new Map<string, string>();
+  private weekly: { account: string; at: number }[] = [];
 
-  async insertGame(game: Game, limits: Parameters<Store["insertGame"]>[1]) {
+  /** Throws HostingDenied. Returns the account to charge for a free case, if any. */
+  private access(account: string | undefined, story: string | undefined, limit: number, at = Date.now()) {
+    const profile = account ? this.profiles.get(account) : undefined;
+    const day = new Date(at).toISOString().slice(0, 10);
+    if (!story && [...this.starts.values()].filter(d => d === day).length >= limit) throw new HostingDenied("rate_limited");
+    if (profile?.admin) return "admin" as const;
+    if (!enforcing()) return "open" as const;
+    if (!profile) {
+      if (story === FREE_CASE_ID) return "open" as const;
+      throw new HostingDenied("sign_in");
+    }
+    if ((profile.passEndsAt ?? 0) > at) {
+      const used = this.weekly.filter(w => w.account === account && w.at > at - WINDOW_DAYS * 86_400_000).length;
+      if (!story && used >= WRITTEN_PER_WINDOW) throw new HostingDenied("weekly_limit");
+      return "pass" as const;
+    }
+    if (story === FREE_CASE_ID && !profile.freeUsed) return "free" as const;
+    throw new HostingDenied("pass_required");
+  }
+
+  async insertGame(game: Game, limits: Parameters<Store["insertGame"]>[1], account?: string) {
     const since = new Date(Date.parse(game.createdAt) - 86_400_000).toISOString();
     const recent = [...this.games.values()].filter(g => g.createdAt >= since);
-    if (process.env.ENFORCE_PASSES === "true") throw new HostingDenied("sign_in");
     this.writtenLimit = limits.perDay;
+    this.access(account, game.config.storyId, limits.perDay);
+    if (account) this.hosts.set(game.id, account);
     if (!game.config.storyId && recent.filter(g => !g.config.storyId && g.creatorKey === game.creatorKey)
       .length >= limits.perCreatorPerDay) return false;
     if (recent.some(g => g.code === game.code)) throw new Error("duplicate code");
@@ -35,10 +62,18 @@ export class MemoryStore implements Store {
   async updateGame(id: string, expectedVersion: number, patch: GamePatch) {
     const g = this.games.get(id);
     if (!g || g.version !== expectedVersion) return null;
-    if (patch.stage === "generating" && !this.starts.has(id)) {
-      const day = patch.gen!.startedAt!.slice(0, 10);
-      if ([...this.starts.values()].filter(d => d === day).length >= this.writtenLimit) throw new HostingDenied("rate_limited");
-      this.starts.set(id, day);
+    const host = this.hosts.get(id);
+    const begins = (patch.stage === "generating" && !this.starts.has(id)) ||
+      (patch.stage === "briefs" && !patch.gen && !this.begun.has(id));
+    if (begins) {
+      const at = patch.gen?.startedAt ? Date.parse(patch.gen.startedAt) : Date.now();
+      const access = this.access(host, g.config.storyId, this.writtenLimit, at);
+      if (access === "free") this.profiles.get(host!)!.freeUsed = true;
+      this.begun.add(id);
+      if (patch.stage === "generating") {
+        this.starts.set(id, patch.gen!.startedAt!.slice(0, 10));
+        if (host) this.weekly.push({ account: host, at });
+      }
     }
     const next = { ...g, ...copy(patch), version: g.version + 1 };
     this.games.set(id, next);
