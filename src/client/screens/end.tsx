@@ -196,7 +196,7 @@ export function RevealScreen(p: GuestScreenProps) {
         </dl>
       </Panel>
       <Toggle label="How the clues fit"><Numbered items={r.howItFits} names={names} /></Toggle>
-      <Link className="text-center underline" href={"/account?room=" + v.code}>Save this game or view past games</Link>
+      {v.accounts && <Link className="text-center underline" href={"/account?room=" + v.code}>Save this game or view past games</Link>}
       <Link className="flex min-h-[52px] items-center justify-center rounded-[var(--control-radius)] border border-line-strong px-4 font-semibold" href="/new">Host another game</Link>
     </Board>
   );

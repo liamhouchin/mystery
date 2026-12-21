@@ -56,6 +56,8 @@ export type BaseView = {
   roomStartedAt: string | null;
   title: string | null;
   generation: { running: boolean; attempt: number; failed: boolean; canRetry: boolean };
+  /** Whether sign-in is switched on for this server, so links to it can show. */
+  accounts: boolean;
 };
 
 export type VotingView = {
@@ -218,6 +220,8 @@ export function buildView(
     roomIndex: game.roomIndex,
     roomStartedAt: game.roomStartedAt,
     title: game.mystery?.title ?? null,
+    // Mirrors accountsEnabled() in accounts.ts, which can't be imported here (next/headers).
+    accounts: !!(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY && process.env.SUPABASE_PUBLISHABLE_KEY),
     generation: {
       running,
       attempt: game.gen.attempt,

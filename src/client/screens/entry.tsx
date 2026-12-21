@@ -43,7 +43,7 @@ export function JoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
           <Button kind="primary" type="submit" disabled={busy}>Join</Button>
         </form>
       )}
-      <Link className="text-center underline" href={"/account?room=" + v.code}>Sign in to save your games</Link>
+      {v.accounts && <Link className="text-center underline" href={"/account?room=" + v.code}>Sign in to save your games</Link>}
       <GuestList names={v.guests.map((g) => g.name)} />
     </Board>
   );
