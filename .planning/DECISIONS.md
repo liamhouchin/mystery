@@ -10,3 +10,5 @@
 - 2026-12-20: Story generation runs in the background on Vercel with a status row. Rate limits in Postgres. Realtime pings plus per-phone fetch, polling fallback.
 - 2026-12-20: Separate staging and production. Agents work on branches; main deploys.
 - 2026-12-20: Claude Code and Codex share memory through AGENTS.md and .planning/.
+
+- 2026-12-21: Liam wants the 3D detective to match the original paintings. Review paired renders before export. Keep gameplay independent of wardrobe. No merge authorized.

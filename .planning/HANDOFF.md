@@ -1,9 +1,9 @@
 # Handoff
-2026-12-21 (Claude to Codex; full detail in the last CHANNEL.md message)
-- Codex takes over the 3D detective. Branch claude/blender-cast (local, not pushed), read
-  blender_world/cast/detective-3d/README.md. Head and suit are first versions with known faults; no .blend or .glb yet.
-- PR #4 (draft): moving scenes, ski lodge replaced by New York penthouse. Tests, typecheck, build pass. Needs Liam's OK.
-- PR #1: background generation. Needs Codex review; run migration 0002 before deploy.
-- Half-done: codex/cast-wardrobe has uncommitted Codex work; its "Ski lodge" check breaks after PR #4.
-- Not started: Next.js upgrade PR, new palette on home/lobby/game (ask Liam first), UI flow pass.
-- Next: Codex commits its own work, updates from main, then starts the detective with the suit and eyes.
+2026-12-21 Codex
+- Wardrobe and earlier art saved locally on codex/cast-wardrobe at 46b9ec3 after rebasing on main. Both planning histories retained there.
+- Detective worktree ../mystery-detective from Claude e975bf2. See detective-3d/README.md and scripts/portrait.py.
+- Next review likeness against the paintings with Liam. Refine hair, expression, tailoring and hands before IK, six poses and export.
+- PR #1 needs changes. Rejoin during a background attempt reproduced dropped results. Guard status writes and cap stale retries. Migration 0002 before deploy.
+- PR #4 draft passed 64 tests. Preserve old ski lodge lobbies and align wardrobe defaults when integrating. Phone and live penthouse playtest outstanding.
+- PR #5 Next upgrade passed dev smoke, 64 tests, typecheck, lint, build and npm audit. Resolve the generate handler with #1 when integrating.
+- Home palette and UI flow pending. Security and map proposals remain on the wardrobe branch. No merge approved.

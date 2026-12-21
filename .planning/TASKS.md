@@ -10,7 +10,7 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 
 ## Build
 - [ ] Financial projections, $5 vs $10 (owner: claude)
-- [ ] Upgrade Next.js to current (owner: codex; branch codex/nextjs-upgrade)
+- [ ] Upgrade Next.js to current (owner: codex; branch codex/nextjs-upgrade, PR #5 in review)
 - [ ] Background story generation with status row (owner: claude; PR #1 in review; run migration 0002 before deploy)
 - [ ] Rate limits in Postgres (owner: unclaimed)
 - [ ] Moderation check on custom setting and victim text (owner: claude)
@@ -23,7 +23,7 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 - [ ] Landing page, legal pages (owner: claude)
 - [ ] Remove leftover railway.json / nixpacks.toml (owner: unclaimed)
 - [ ] Moving setting scenes drawn in code, replacing the glossy pictures (owner: claude; branch claude/moving-scenes; draft PR #4, waiting on Liam)
-- [ ] Fully 3D posable detective (owner: codex, handed over by claude; start from claude/blender-cast)
+- [ ] Fully 3D posable detective (owner: codex, codex/detective-3d, likeness review before export)
 - [ ] Other Blender characters: doctor, man with bow tie, woman with red scarf (parked until the detective is approved)
 
 ## Later
