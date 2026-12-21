@@ -10,3 +10,6 @@
 - 2026-12-20: Story generation runs in the background on Vercel with a status row. Rate limits in Postgres. Realtime pings plus per-phone fetch, polling fallback.
 - 2026-12-20: Separate staging and production. Agents work on branches; main deploys.
 - 2026-12-20: Claude Code and Codex share memory through AGENTS.md and .planning/.
+- 2026-12-20: Setting scenes are drawn in code on a plain canvas (no Three.js, no pictures) as matte 1930s travel posters; ship and train are seen side-on. They move on the setup screen, and stay still behind the game to save battery.
+- 2026-12-20: Teal, ivory and gold is out (Liam). The setup screen tries the design brief's palette: charcoal, walnut, parchment, burgundy, touches of brass. Other screens follow once Liam approves it.
+- 2026-12-20: New York penthouse (New Year's Eve, 1929) replaces the ski lodge as a ready-made setting (Liam).
