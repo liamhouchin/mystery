@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { currentUser, database } from "@/server/accounts";
+import { adminRpc, type AdminResult } from "@/server/entitlements";
+import { adminEmails } from "@/server/tiers";
 
 export async function requireAdmin() {
   const user = await currentUser();
@@ -47,4 +49,45 @@ export async function managePass(_: Lookup, form: FormData): Promise<Lookup> {
     .lte("starts_at", now.toISOString()).or("ends_at.is.null,ends_at.gt." + now.toISOString()).limit(1);
   if (result.error) return { ...empty, message: "Pass status unavailable." };
   return { email, found: true, active: !!result.data?.length, message };
+}
+
+export type Note = { message: string };
+const MESSAGES: Record<AdminResult, string> = {
+  granted: "Done.", pending: "Saved. It applies when they first sign in.", already: "Already set.",
+  revoked: "Admin removed.", cancelled: "Pending admin cancelled.", self: "You can’t remove yourself.",
+  last_admin: "There must be at least one admin.", not_found: "No such admin.", forbidden: "Not allowed.",
+  bad_days: "Choose 1 to 365 days.", unavailable: "Unavailable. Try again.",
+};
+const address = (form: FormData) => {
+  const email = z.string().trim().email().max(254).safeParse(form.get("email"));
+  return email.success ? email.data.toLowerCase() : null;
+};
+
+export async function addAdmin(_: Note, form: FormData): Promise<Note> {
+  const actor = await requireAdmin();
+  const email = address(form);
+  if (!email) return { message: "Enter an email address." };
+  const result = await adminRpc("grant_admin", { actor, address: email });
+  revalidatePath("/admin");
+  return { message: result === "granted" ? "Admin added." : MESSAGES[result] };
+}
+
+export async function removeAdmin(_: Note, form: FormData): Promise<Note> {
+  const actor = await requireAdmin();
+  const email = address(form);
+  if (!email) return { message: "Enter an email address." };
+  if (adminEmails().has(email)) return { message: "Listed in ADMIN_EMAILS. Remove it there." };
+  const result = await adminRpc("revoke_admin", { actor, address: email });
+  revalidatePath("/admin");
+  return { message: MESSAGES[result] };
+}
+
+export async function compPass(_: Note, form: FormData): Promise<Note> {
+  const actor = await requireAdmin();
+  const email = address(form);
+  const days = Number(form.get("days") || 7);
+  if (!email) return { message: "Enter an email address." };
+  if (!Number.isInteger(days)) return { message: MESSAGES.bad_days };
+  const result = await adminRpc("grant_comp_pass", { actor, address: email, days });
+  return { message: result === "granted" ? `Pass granted for ${days} days.` : MESSAGES[result] };
 }

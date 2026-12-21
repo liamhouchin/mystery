@@ -31,3 +31,5 @@
 - 2026-12-21: Preview the fixture-derived Empty Vintage only locally or with PREVIEW_STORIES=true until reviewed. Paid content remains separate.
 - 2026-12-21: Server-only Supabase sign-in and seat-token-authorized links. First linked profile wins. History survives lobby cleanup.
 - 2026-12-21: Enforce passes only with ENFORCE_PASSES=true. Reserve once at the first start, UTC daily caps. The global pause and spend ceiling also apply to admin hosts. No billing code.
+
+2026-12-21 Claude (claude/tiers): Tiers are host-paid; guests always play free. Free = `FREE_CASE_ID` once per account (anonymous hosts may start only that case). Pass ($10, 7 days) = all cases plus one written story per rolling 7 days (`written_starts`, replaces 3 per day). Admin = everything free. Enforcement is on whenever accounts are configured; `ENFORCE_PASSES=false` turns it off. Admins bootstrap from `ADMIN_EMAILS`, managed in /admin with pending grants and `admin_audit`. Payments go through a `PaymentProvider` interface; `PAYMENTS_MODE=test` grants passes locally, Stripe is a documented stub. Migration 0010.

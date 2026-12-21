@@ -1,5 +1,8 @@
-import { database } from "@/server/accounts";
+import { currentUser, database } from "@/server/accounts";
+import { listAdmins } from "@/server/entitlements";
+import { enforcing } from "@/server/tiers";
 import { pause, requireAdmin } from "./actions";
+import People from "./people";
 import Search from "./search";
 
 export const dynamic = "force-dynamic";
@@ -7,8 +10,8 @@ export const dynamic = "force-dynamic";
 export default async function Admin() {
   await requireAdmin();
   const db = database();
-  const [{ data: t }, { data: settings }] = await Promise.all([
-    db.rpc("daily_totals"), db.from("host_settings").select("paused").single(),
+  const [{ data: t }, { data: settings }, people, user] = await Promise.all([
+    db.rpc("daily_totals"), db.from("host_settings").select("paused").single(), listAdmins(), currentUser(),
   ]);
   const input = Number(process.env.PRICE_INPUT_PER_MTOK);
   const output = Number(process.env.PRICE_OUTPUT_PER_MTOK);
@@ -20,13 +23,15 @@ export default async function Admin() {
     <section>
       <h2>Today’s starts · UTC</h2>
       {t ? <p>{t.games} games · {t.written} written · {cost} estimated</p> : <p>Totals unavailable</p>}
-      <p>Pass enforcement {process.env.ENFORCE_PASSES === "true" ? "on" : "off"}</p>
+      <p>Tiers {enforcing() ? "on" : "off"} · payments {process.env.PAYMENTS_MODE ?? "off"}</p>
     </section>
     {settings && <form action={pause}>
       <button name="paused" value={settings.paused ? "no" : "yes"}>
         {settings.paused ? "Resume written stories" : "Pause written stories"}
       </button>
     </form>}
+    {people ? <People admins={people.admins.map(a => a.email)} pending={people.pending} me={user?.email?.toLowerCase() ?? ""} />
+      : <p>Admin list unavailable.</p>}
     <Search />
   </main>;
 }
