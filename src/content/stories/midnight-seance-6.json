@@ -9,6 +9,74 @@
     "name": "Madame Varga",
     "tie": "A celebrated medium, travelling to Venice to hold a séance for a duchess"
   },
+  "cards": [
+    {
+      "guest": "{{p1}}",
+      "surname": "Halloran",
+      "tagline": "Sceptical of everything. Says “says who?” and writes the answer down.",
+      "knows": "A newspaper reporter writing an exposé of Madame Varga. She knows, and she’s been charming to you. Unnervingly.",
+      "wear": "Old Fleet Street: a trench coat, a press card tucked in your hatband and a pencil chewed down to the lead.",
+      "facts": [
+        "You’ve exposed two fake mediums, a fake prince and a very real dog that could count.",
+        "You don’t believe in ghosts, luck or second-class tickets."
+      ]
+    },
+    {
+      "guest": "{{p2}}",
+      "surname": "Lorne",
+      "tagline": "Soft-spoken and tidy. Straightens anything crooked, including other people’s ties.",
+      "knows": "Madame Varga’s secretary and stage manager. You book her trains, answer her post and keep her diary.",
+      "wear": "Backstage elegance: a neat grey suit or dress, white gloves, hair scraped back and a stopwatch on a ribbon.",
+      "facts": [
+        "You’ve travelled with Madame to fourteen countries and never once been seasick.",
+        "You can pack a trunk so neatly that customs officers have wept."
+      ]
+    },
+    {
+      "guest": "{{p3}}",
+      "surname": "Marchetti",
+      "tagline": "A retired Milan police inspector who peels an orange very slowly while people talk, and never interrupts.",
+      "knows": "You’d never met Madame Varga until tonight. You’re only on this train for the opera in Venice.",
+      "wear": "Continental detective: a good overcoat, a fedora and an orange in your pocket at all times.",
+      "facts": [
+        "You once closed a case because a man’s shoes were drier than his umbrella.",
+        "You think séances are nonsense, but you would never say so to a medium’s face."
+      ]
+    },
+    {
+      "guest": "{{p4}}",
+      "surname": "Pemberton",
+      "tagline": "Grand and gushing, and always ready to tell you what the parrot would have said.",
+      "knows": "Madame Varga’s most devoted client. You’ve paid for forty séances to speak to your dear late parrot.",
+      "wear": "Old money in mourning: a feathered hat, pearls the size of gobstoppers, a lorgnette and a parrot brooch.",
+      "facts": [
+        "Your parrot spoke four languages and swore fluently in all of them.",
+        "You travel with nine trunks. Seven of them are hats."
+      ]
+    },
+    {
+      "guest": "{{p5}}",
+      "surname": "Duchamp",
+      "tagline": "A rival medium who speaks for the spirits at awkward moments and rolls the eyes back when thinking.",
+      "knows": "Madame Varga’s great rival. The duchess has summoned you both to Venice, which is going about as well as you’d think.",
+      "wear": "Full mystic: a turban or headscarf, layers of shawls, kohl round the eyes and as many bangles as you can carry.",
+      "facts": [
+        "The spirits tell you things. Mostly gossip, occasionally racing results.",
+        "You and Madame haven’t spoken directly since an incident with a tambourine in Budapest."
+      ]
+    },
+    {
+      "guest": "{{p6}}",
+      "surname": "Kowalski",
+      "tagline": "A stage magician who can’t stop doing coin tricks and will find a coin behind your ear, like it or not.",
+      "knows": "You build Madame Varga’s séance effects: the floating trumpet, the ghostly hand, the works. She’s a demanding client.",
+      "wear": "Music-hall magician: a top hat, a cape, a wand and a deck of cards you shuffle while other people talk.",
+      "facts": [
+        "You can escape from a locked trunk in under a minute. Getting in is the hard part.",
+        "You never reveal how a trick works. Not even to your mother. Especially not to your mother."
+      ]
+    }
+  ],
   "mystery": {
     "title": "The Midnight Séance",
     "npcs": [

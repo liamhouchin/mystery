@@ -12,7 +12,22 @@ type StoryFile = {
   id: string; title: string; teaser: string; settingId: string;
   mood: GameConfig["mood"]; difficulty: GameConfig["difficulty"];
   victim: { name: string; tie: string }; mystery: Mystery;
+  cards: { guest: string; surname: string; tagline: string; knows: string; wear: string; facts: string[] }[];
 };
+
+// Words that would point at the culprit or the crime, per case. Cards go out days ahead.
+const SPOILERS: Record<string, RegExp[]> = {
+  "empty-vintage": [/wax/i, /weight/i, /balance/i, /ruby/i, /refill/i, /metropole/i, /cuff/i, /jacket/i,
+    /boot room/i, /back passage/i, /cellar book/i, /\bkey/i, /\bcount(s|ed|ing)?\b/i, /inventory/i, /library/i],
+  "will-at-midnight": [/honey/i, /foxglove/i, /heart drops/i, /\bdrops\b/i, /toddy/i, /crossword/i, /\bforg(e|ed|ery|ing)\b/i,
+    /loan/i, /\bbank/i, /nessie/i, /thumbprint/i, /screens passage/i, /stone/i, /police/i],
+  "midnight-seance": [/emerald/i, /\bring\b/i, /pawn/i, /vienna/i, /trieste/i, /envelope/i, /crystal/i,
+    /button/i, /\bjet\b/i, /cuff/i, /sleeve/i, /incense/i, /countess/i, /zichy/i, /stove/i, /black/i, /dark/i],
+};
+// Nothing on a card may talk about the crime or a hidden role.
+const NEVER_ON_A_CARD = [/murder/i, /\bkill/i, /\bsecrets?\b/i, /guilt/i, /motive/i, /alibi/i, /weapon/i, /poison/i,
+  /culprit/i, /suspect/i, /\bclue/i, /\{\{p\d\}\}/];
+const CARD_LIMITS = { tagline: [40, 120], knows: [60, 130], wear: [60, 130], fact: [40, 110] } as const;
 
 const dir = join(__dirname, "../content/stories");
 const files = readdirSync(dir).filter(f => f.endsWith(".json")).map(name => ({
@@ -44,6 +59,17 @@ describe("ready-made story files", () => {
   it("are generated from their sources", async () => {
     for (const { file, json } of await buildAll()) {
       expect(readFileSync(file, "utf8"), `${file} is stale; run node scripts/stories/build.mjs`).toBe(json);
+    }
+  });
+
+  it("make the culprit's card no longer or shorter than the rest of the table's", () => {
+    for (const { story } of files.filter(f => f.name.endsWith("-8.json"))) {
+      const kinds = new Map(story.mystery.characters.map(c => [c.guest, c.kind]));
+      const size = (c: StoryFile["cards"][number]) => [c.tagline, c.knows, c.wear, ...c.facts].join("").length;
+      const others = story.cards.filter(c => kinds.get(c.guest) === "guest").map(size);
+      const culprit = size(story.cards.find(c => kinds.get(c.guest) === "murderer")!);
+      expect(culprit, story.id).toBeGreaterThan(Math.min(...others));
+      expect(culprit, story.id).toBeLessThan(Math.max(...others));
     }
   });
 
@@ -124,6 +150,31 @@ describe("ready-made story files", () => {
       // No spoilers before the game: the title and teaser never name the culprit.
       for (const s of [story.title, story.teaser]) {
         expect(s.toLowerCase()).not.toContain(murderer[0]!.surname.toLowerCase());
+      }
+    });
+
+    it("gives every character a spoiler-free card of the same shape", () => {
+      expect(story.cards.map(c => c.guest)).toEqual(m.characters.map(c => c.guest));
+      const culprit = murderer[0]!;
+      for (const card of story.cards) {
+        const character = m.characters.find(c => c.guest === card.guest)!;
+        expect(Object.keys(card).sort()).toEqual(["facts", "guest", "knows", "surname", "tagline", "wear"]);
+        expect(card.surname).toBe(character.surname);
+        expect(card.facts).toHaveLength(2);
+        const fields: [string, string, readonly [number, number]][] = [
+          ["tagline", card.tagline, CARD_LIMITS.tagline], ["knows", card.knows, CARD_LIMITS.knows],
+          ["wear", card.wear, CARD_LIMITS.wear], ...card.facts.map(f => ["fact", f, CARD_LIMITS.fact] as [string, string, readonly [number, number]]),
+        ];
+        for (const [field, text, [min, max]] of fields) {
+          expect([...text].length, `${card.surname} ${field}: ${text}`).toBeGreaterThanOrEqual(min);
+          expect([...text].length, `${card.surname} ${field}: ${text}`).toBeLessThanOrEqual(max);
+          for (const word of [...NEVER_ON_A_CARD, ...SPOILERS[story.id]!]) expect(text, `${card.surname} ${field}`).not.toMatch(word);
+          // A card never quotes the culprit's own story.
+          for (const source of [culprit.secret, culprit.murderer!.whatYouDid, m.solution.motive, m.solution.weapon]) {
+            expect(source ?? "").not.toContain(text);
+          }
+          if (character.secret) expect(character.secret).not.toContain(text);
+        }
       }
     });
 

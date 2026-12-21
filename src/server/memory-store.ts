@@ -1,6 +1,6 @@
 import { HostingDenied } from "./hosting";
 import type { Appearance } from "@/lib/appearance";
-import type { EventPatch, Game, GamePatch, Guest, ExitReason, PlannedEvent, Rejoin, Rsvp, RsvpAnswer, SeatChange, Store, Vote } from "./types";
+import type { EventPatch, Game, GamePatch, Guest, ExitReason, ListAnswer, ListedGuest, PlannedEvent, Rejoin, Rsvp, RsvpAnswer, SeatChange, Store, Vote } from "./types";
 
 const copy = <T>(x: T): T => structuredClone(x);
 
@@ -219,6 +219,7 @@ export class MemoryStore implements Store {
       if (e.startsAt >= before) continue;
       this.events.delete(e.id);
       for (const r of [...this.rsvpRows.values()]) if (r.eventId === e.id) this.rsvpRows.delete(r.id);
+      for (const r of [...this.listRows.values()]) if (r.eventId === e.id) this.listRows.delete(r.id);
     }
   }
 
@@ -226,5 +227,53 @@ export class MemoryStore implements Store {
     this.games.delete(id);
     this.starts.delete(id);
     for (const x of [...this.guestRows.values()]) if (x.gameId === id) this.guestRows.delete(x.id);
+  }
+
+  // Guest lists ---------------------------------------------------------------
+  listRows = new Map<string, ListedGuest>();
+
+  private open_(eventId: string) {
+    const e = this.events.get(eventId);
+    return e && e.status === "planned" && !e.gameCode ? e : null;
+  }
+
+  async listed(eventId: string) {
+    return [...this.listRows.values()].filter(r => r.eventId === eventId).sort((a, b) => a.position - b.position).map(copy);
+  }
+
+  async replaceList(eventId: string, expectedVersion: number, rows: ListedGuest[]) {
+    const e = this.open_(eventId);
+    if (!e || e.version !== expectedVersion) return false;
+    const names = new Set(rows.map(r => r.name.toLowerCase()));
+    if (names.size !== rows.length) return false;
+    for (const r of [...this.listRows.values()]) if (r.eventId === eventId) this.listRows.delete(r.id);
+    for (const r of rows) this.listRows.set(r.id, copy(r));
+    e.version++;
+    return true;
+  }
+
+  async swapListed(eventId: string, id: string, expectedRev: number, name: string, tokenHash: string, at: string) {
+    if (!this.open_(eventId)) return "closed" as const;
+    const row = this.listRows.get(id);
+    if (!row || row.eventId !== eventId || row.isHost || row.rev !== expectedRev) return "stale" as const;
+    const clash = [...this.listRows.values()].some(r => r.eventId === eventId && r.id !== id && r.name.toLowerCase() === name.toLowerCase());
+    if (clash) return "duplicate" as const;
+    Object.assign(row, { name, tokenHash, rev: row.rev + 1, answer: "pending", updatedAt: at });
+    return "ok" as const;
+  }
+
+  async answerListed(eventId: string, tokenHash: string, answer: ListAnswer, at: string) {
+    if (!this.open_(eventId)) return false;
+    const row = [...this.listRows.values()].find(r => r.eventId === eventId && r.tokenHash === tokenHash && !r.isHost);
+    if (!row) return false;
+    Object.assign(row, { answer, updatedAt: at });
+    return true;
+  }
+
+  async attachEventProfile(eventId: string, profileId: string) {
+    const e = this.events.get(eventId);
+    if (!e || (e.hostProfileId && e.hostProfileId !== profileId)) return false;
+    e.hostProfileId = profileId;
+    return true;
   }
 }

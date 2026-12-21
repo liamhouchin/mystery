@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { HostingDenied, dailyLimit } from "./hosting";
 import type { Appearance } from "@/lib/appearance";
-import type { EventPatch, Game, GamePatch, Guest, PlannedEvent, Rejoin, Rsvp, RsvpAnswer, SeatChange, ExitReason, Store, Vote } from "./types";
+import type { EventPatch, Game, GamePatch, Guest, ListAnswer, ListedGuest, PlannedEvent, Rejoin, Rsvp, RsvpAnswer, SeatChange, ExitReason, Store, Vote } from "./types";
 
 type Row = Record<string, unknown>;
 
@@ -51,6 +51,13 @@ const rowToEvent = (r: Row): PlannedEvent => ({
   setup: r.setup as PlannedEvent["setup"], status: r.status as PlannedEvent["status"],
   gameId: (r.game_id ?? null) as string | null, gameCode: (r.game_code ?? null) as string | null,
   version: r.version as number, creatorKey: r.creator_key as string, createdAt: r.created_at as string,
+  hostProfileId: (r.host_profile_id ?? null) as string | null,
+});
+
+const rowToListed = (r: Row): ListedGuest => ({
+  id: r.id as string, eventId: r.event_id as string, position: r.position as number, name: r.name as string,
+  seat: r.seat as string, isHost: r.is_host as boolean, isDetective: r.is_detective as boolean, rev: r.rev as number,
+  tokenHash: r.token_hash as string, answer: r.answer as ListAnswer, updatedAt: r.updated_at as string,
 });
 
 const eventPatchToRow = (p: EventPatch): Row => {
@@ -223,7 +230,7 @@ export class SupabaseStore implements Store {
       id: event.id, code: event.code, host_token_hash: event.hostTokenHash, host_name: event.hostName,
       title: event.title, starts_at: event.startsAt, time_zone: event.timeZone, venue: event.venue,
       notes: event.notes, setup: event.setup, status: event.status, version: event.version,
-      creator_key: event.creatorKey, created_at: event.createdAt,
+      creator_key: event.creatorKey, created_at: event.createdAt, host_profile_id: event.hostProfileId,
     });
     if (error) fail("insert event", error); // a code clash is retried by the caller
     return true;
@@ -283,5 +290,46 @@ export class SupabaseStore implements Store {
   async deleteGame(id: string) {
     const { error } = await this.db.from("games").delete().eq("id", id);
     if (error) fail("delete game", error);
+  }
+
+  // Guest lists ---------------------------------------------------------------
+
+  async listed(eventId: string) {
+    const { data, error } = await this.db.from("event_guests").select("*").eq("event_id", eventId).order("position");
+    if (error) fail("read guest list", error);
+    return (data ?? []).map(rowToListed);
+  }
+
+  async replaceList(eventId: string, expectedVersion: number, rows: ListedGuest[]) {
+    const { data, error } = await this.db.rpc("replace_guest_list", {
+      eid: eventId, expected_version: expectedVersion,
+      list: rows.map(r => ({
+        id: r.id, event_id: r.eventId, position: r.position, name: r.name, seat: r.seat, is_host: r.isHost,
+        is_detective: r.isDetective, rev: r.rev, token_hash: r.tokenHash, answer: r.answer, updated_at: r.updatedAt,
+      })),
+    });
+    if (error) fail("replace guest list", error);
+    return data === true;
+  }
+
+  async swapListed(eventId: string, id: string, expectedRev: number, name: string, tokenHash: string, at: string) {
+    const { data, error } = await this.db.rpc("swap_event_guest", {
+      eid: eventId, gid: id, expected_rev: expectedRev, new_name: name, digest: tokenHash, at_time: at,
+    });
+    if (error) fail("swap guest", error);
+    return data as "ok" | "duplicate" | "stale" | "closed";
+  }
+
+  async answerListed(eventId: string, tokenHash: string, answer: ListAnswer, at: string) {
+    const { data, error } = await this.db.rpc("answer_event_guest", { eid: eventId, digest: tokenHash, reply: answer, at_time: at });
+    if (error) fail("answer guest list", error);
+    return data === true;
+  }
+
+  async attachEventProfile(eventId: string, profileId: string) {
+    const { data, error } = await this.db.from("events").update({ host_profile_id: profileId })
+      .eq("id", eventId).or(`host_profile_id.is.null,host_profile_id.eq.${profileId}`).select("id");
+    if (error) fail("attach event", error);
+    return (data ?? []).length > 0;
   }
 }

@@ -45,7 +45,10 @@ export type ErrorCode =
   | "rate_limited"
   | "unauthorised"
   | "cancelled"
-  | "rsvp_taken";
+  | "rsvp_taken"
+  | "no_list"
+  | "someone_out"
+  | "invite_only";
 
 /** What a phone shows for each error. In the voice of the house. */
 export const ERROR_COPY: Record<ErrorCode, string> = {
@@ -71,6 +74,9 @@ export const ERROR_COPY: Record<ErrorCode, string> = {
   unauthorised: "We do not know you at this table yet.",
   cancelled: "The host called this party off.",
   rsvp_taken: "Someone with that name already replied. Try a nickname.",
+  no_list: "Make your guest list first.",
+  someone_out: "Someone on your list can’t come. Give their card to someone else first.",
+  invite_only: "This party has a guest list. Open the link your host sent you.",
 };
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: ErrorCode };

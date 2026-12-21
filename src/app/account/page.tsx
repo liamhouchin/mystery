@@ -3,6 +3,13 @@ import { cookies } from "next/headers";
 import { accountsEnabled, currentUser, database, roomCode } from "@/server/accounts";
 import { accountAction } from "./actions";
 
+/** Parties you're hosting: open any of them from here to manage it, on any device. */
+function hostedParties(profileId: string) {
+  return database().from("events").select("code,title,starts_at")
+    .eq("host_profile_id", profileId).eq("status", "planned").gte("starts_at", new Date(Date.now() - 86_400_000).toISOString())
+    .order("starts_at").limit(20);
+}
+
 export default async function Account({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const q = await searchParams;
   const room = roomCode(q.room);
@@ -11,6 +18,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const history = user ? await database().from("game_results")
     .select("id,title,played_at,setting_name,my_role,culprit,caught,players,was_right")
     .eq("profile_id", user.id).order("played_at", { ascending: false }).limit(100) : null;
+  const parties = user ? await hostedParties(user.id) : null;
   return <main className="mx-auto flex max-w-md flex-col gap-5 p-6">
     <Link href={room ? "/g/" + room : "/"}>{room ? "← Back to game" : "← Home"}</Link>
     <h1 className="font-display text-3xl">{user ? "Your past games" : "Save your games"}</h1>
@@ -23,6 +31,13 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <p>{user.email}</p>
         {hasSeat && !q.saved && <button name="intent" value="save">Save this game</button>}
         {room && !hasSeat && <Link href={"/g/" + room}>Continue to join →</Link>}
+        {!!parties?.data?.length && <section className="flex flex-col gap-2">
+          <h2 className="font-display text-2xl">Parties you’re hosting</h2>
+          {parties.data.map(p => <Link key={p.code} href={"/e/" + p.code} className="border-t py-3">
+            <small>{p.starts_at.slice(0, 10)}</small>
+            <span className="block font-display text-xl">{p.title}</span>
+          </Link>)}
+        </section>}
         {history?.error ? <p>History unavailable.</p> : !history?.data.length && <p>No completed games yet.</p>}
         {history?.data?.map(g => <article key={g.id} className="border-t py-3">
           <small>{g.played_at.slice(0, 10)} · {g.setting_name}</small>

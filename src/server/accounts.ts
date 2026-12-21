@@ -48,6 +48,15 @@ export async function currentUser() {
   return data.user;
 }
 
+/** The signed-in user's id, or null. Never fails a request because Auth is down. */
+export async function accountId(): Promise<string | null> {
+  try {
+    return (await currentUser())?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function linkSeat(code: string, token: string, account: string) {
   const { data, error } = await database().rpc("link_seat", {
     room_code: code, digest: hashToken(token), account,

@@ -15,6 +15,9 @@
 // - Timeline `present` lists may name seats that are absent at small sizes; they are dropped.
 // - Exhibits are named. Each room lists the exhibits it reads out, by size. A solution
 //   line cites a clue with { room, guest: "p1" } or an exhibit with { room, exhibit: "name" }.
+// - Every seat has a spoiler-free `card` (tagline, knows, wear, two facts) that guests may
+//   see before the night. It sits outside `mystery`, and every card has the same shape, so
+//   the culprit's card looks like anyone else's. Never name another seat in a card.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -82,6 +85,11 @@ export function buildSize(source, n) {
       ? { whatYouDid: s.whatYouDid, coverStory: s.coverStory, tips: s.tips.map((t) => ({ roomId: t.room, text: t.text })) }
       : null,
   }));
+  const cards = seats.map(([seat, s]) => {
+    const { tagline, knows, wear, facts } = s.card ?? {};
+    if (!tagline || !knows || !wear || facts?.length !== 2) throw new Error(`${src.id}: ${seat} needs a full card`);
+    return { guest: `{{${seat}}}`, surname: s.surname, tagline, knows, wear, facts };
+  });
   return {
     id: src.id,
     title: src.title,
@@ -90,6 +98,7 @@ export function buildSize(source, n) {
     mood: src.mood,
     difficulty: src.difficulty,
     victim: src.victim,
+    cards,
     mystery: {
       title: src.title,
       npcs: src.npcs,

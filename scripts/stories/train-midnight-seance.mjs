@@ -124,6 +124,15 @@ const story = {
   seats: {
     p1: {
       surname: "Halloran",
+      card: {
+        tagline: "Sceptical of everything. Says “says who?” and writes the answer down.",
+        knows: "A newspaper reporter writing an exposé of Madame Varga. She knows, and she’s been charming to you. Unnervingly.",
+        wear: "Old Fleet Street: a trench coat, a press card tucked in your hatband and a pencil chewed down to the lead.",
+        facts: [
+          "You’ve exposed two fake mediums, a fake prince and a very real dog that could count.",
+          "You don’t believe in ghosts, luck or second-class tickets.",
+        ],
+      },
       kind: "guest",
       roleLine: "A newspaper reporter writing an exposé of Madame Varga.",
       personality: "Sceptical of everything; says “says who?” and writes the answer down.",
@@ -143,6 +152,15 @@ const story = {
     },
     p2: {
       surname: "Lorne",
+      card: {
+        tagline: "Soft-spoken and tidy. Straightens anything crooked, including other people’s ties.",
+        knows: "Madame Varga’s secretary and stage manager. You book her trains, answer her post and keep her diary.",
+        wear: "Backstage elegance: a neat grey suit or dress, white gloves, hair scraped back and a stopwatch on a ribbon.",
+        facts: [
+          "You’ve travelled with Madame to fourteen countries and never once been seasick.",
+          "You can pack a trunk so neatly that customs officers have wept.",
+        ],
+      },
       kind: "murderer",
       roleLine: "Madame Varga’s secretary and stage manager, who works the knocks under the table.",
       personality: "Soft-spoken and tidy; straightens anything crooked, including other people’s ties.",
@@ -163,12 +181,30 @@ const story = {
     },
     p3: {
       surname: "Marchetti",
+      card: {
+        tagline: "A retired Milan police inspector who peels an orange very slowly while people talk, and never interrupts.",
+        knows: "You’d never met Madame Varga until tonight. You’re only on this train for the opera in Venice.",
+        wear: "Continental detective: a good overcoat, a fedora and an orange in your pocket at all times.",
+        facts: [
+          "You once closed a case because a man’s shoes were drier than his umbrella.",
+          "You think séances are nonsense, but you would never say so to a medium’s face.",
+        ],
+      },
       kind: "detective",
       roleLine: "A retired police inspector from Milan, travelling to Venice for the opera.",
       personality: "Peels an orange very slowly while people talk; never interrupts.",
     },
     p4: {
       surname: "Pemberton",
+      card: {
+        tagline: "Grand and gushing, and always ready to tell you what the parrot would have said.",
+        knows: "Madame Varga’s most devoted client. You’ve paid for forty séances to speak to your dear late parrot.",
+        wear: "Old money in mourning: a feathered hat, pearls the size of gobstoppers, a lorgnette and a parrot brooch.",
+        facts: [
+          "Your parrot spoke four languages and swore fluently in all of them.",
+          "You travel with nine trunks. Seven of them are hats.",
+        ],
+      },
       kind: "guest",
       roleLine: "Madame’s most devoted client, who has paid for forty séances to speak to a late parrot.",
       personality: "Grand and gushing; tells everyone what the parrot would have said.",
@@ -189,6 +225,15 @@ const story = {
     p5: {
       from: 5,
       surname: "Duchamp",
+      card: {
+        tagline: "A rival medium who speaks for the spirits at awkward moments and rolls the eyes back when thinking.",
+        knows: "Madame Varga’s great rival. The duchess has summoned you both to Venice, which is going about as well as you’d think.",
+        wear: "Full mystic: a turban or headscarf, layers of shawls, kohl round the eyes and as many bangles as you can carry.",
+        facts: [
+          "The spirits tell you things. Mostly gossip, occasionally racing results.",
+          "You and Madame haven’t spoken directly since an incident with a tambourine in Budapest.",
+        ],
+      },
       kind: "guest",
       roleLine: "A rival medium, also summoned to Venice by the duchess.",
       personality: "Speaks for the spirits at awkward moments; rolls the eyes back when thinking.",
@@ -209,6 +254,15 @@ const story = {
     p6: {
       from: 6,
       surname: "Kowalski",
+      card: {
+        tagline: "A stage magician who can’t stop doing coin tricks and will find a coin behind your ear, like it or not.",
+        knows: "You build Madame Varga’s séance effects: the floating trumpet, the ghostly hand, the works. She’s a demanding client.",
+        wear: "Music-hall magician: a top hat, a cape, a wand and a deck of cards you shuffle while other people talk.",
+        facts: [
+          "You can escape from a locked trunk in under a minute. Getting in is the hard part.",
+          "You never reveal how a trick works. Not even to your mother. Especially not to your mother.",
+        ],
+      },
       kind: "guest",
       roleLine: "A stage magician who builds Madame’s séance tricks.",
       personality: "Can’t stop doing coin tricks; says “nothing up my sleeve” far too often.",
@@ -229,6 +283,15 @@ const story = {
     p7: {
       from: 7,
       surname: "Ainsley",
+      card: {
+        tagline: "Eager, nervous and very rich. Apologises to furniture.",
+        knows: "Madame Varga passes on advice from your late uncle. He was a terrible man in life, but in death he’s wonderfully supportive.",
+        wear: "Bright young thing: a blazer or a flapper dress, a cocktail in hand and the confidence of inherited money.",
+        facts: [
+          "You’ve crashed three motorcars, all of them into the same hedge.",
+          "You inherited a racehorse, a castle in Wales and every one of your uncle’s grudges.",
+        ],
+      },
       kind: "guest",
       roleLine: "A young heir whose late uncle, Madame says, still gives excellent advice.",
       personality: "Eager and nervous; apologises to furniture.",
@@ -249,6 +312,15 @@ const story = {
     p8: {
       from: 8,
       surname: "Fenwick",
+      card: {
+        tagline: "Treats the weather with deep suspicion and checks the time constantly.",
+        knows: "You met Madame Varga at dinner tonight. She told you your aura was “beige”. You haven’t recovered.",
+        wear: "Furrier abroad: a vast fur coat, a fur hat, leather gloves and a pocket watch you check every two minutes.",
+        facts: [
+          "You can tell mink from rabbit blindfolded, by touch alone. It’s less useful than it sounds.",
+          "You’ve crossed the Alps by train forty times and never once enjoyed the view.",
+        ],
+      },
       kind: "guest",
       roleLine: "A fur dealer with an enormous trunk in the baggage car.",
       personality: "Treats the weather with great suspicion; checks the time constantly.",

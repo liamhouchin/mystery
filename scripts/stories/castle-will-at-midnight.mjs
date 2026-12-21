@@ -131,6 +131,15 @@ const story = {
   seats: {
     p1: {
       surname: "Buchanan",
+      card: {
+        tagline: "Speaks in a theatrical whisper and ends every story with “…and they were never seen again.”",
+        knows: "A distant Dunmorrow cousin. Lady Euphemia calls you “the Edinburgh one” and has never once got your name right.",
+        wear: "Ghost-tour chic: a long black cloak, a lantern if you have one and the face of someone who has seen things.",
+        facts: [
+          "You run ghost tours of Edinburgh. Your record is four fainters on a single Tuesday.",
+          "You own a tartan for every occasion, and a very long story about every tartan.",
+        ],
+      },
       kind: "guest",
       roleLine: "A distant Dunmorrow cousin who runs ghost tours in Edinburgh.",
       personality: "Says everything in a theatrical whisper; ends stories with “…and they were never seen again.”",
@@ -150,6 +159,15 @@ const story = {
     },
     p2: {
       surname: "Kilbride",
+      card: {
+        tagline: "Relentlessly helpful. Finishes other people’s sentences, usually wrongly.",
+        knows: "Lady Euphemia’s private secretary. You write her letters, keep her diary and find her spectacles nine times a day.",
+        wear: "Efficient Highland: a twinset or a tweed waistcoat, a pencil behind the ear and a clipboard you never put down.",
+        facts: [
+          "You type ninety words a minute and argue at roughly the same speed.",
+          "You’ve been to every one of Lady Euphemia’s will signings. They’re the social event of the winter.",
+        ],
+      },
       kind: "murderer",
       roleLine: "The dowager’s private secretary, who writes her letters and keeps her diary.",
       personality: "Relentlessly helpful; finishes other people’s sentences, usually wrongly.",
@@ -170,12 +188,30 @@ const story = {
     },
     p3: {
       surname: "Lennox",
+      card: {
+        tagline: "A retired procurator fiscal, polite as a cathedral, who repeats the last thing anyone said, slowly.",
+        knows: "Lady Euphemia’s bridge partner for twenty years. She bids like a pirate and you adore her for it.",
+        wear: "Respectable Scots lawyer: a dark three-piece suit, a tartan tie and a pocket watch you consult gravely.",
+        facts: [
+          "You’re stranded at Dunmorrow by the storm, which is either very bad luck or very good timing.",
+          "You have never once raised your voice. People find this far more frightening than shouting.",
+        ],
+      },
       kind: "detective",
       roleLine: "A retired procurator fiscal, the dowager’s bridge partner, stranded by the storm.",
       personality: "Polite as a cathedral; repeats the last thing anyone said, slowly.",
     },
     p4: {
       surname: "Moncrieff",
+      card: {
+        tagline: "The bedside manner of a weather forecast. Says “hmm” in three tones, all of them bad news.",
+        knows: "Lady Euphemia’s doctor for thirty years, and her favourite person to shout at. You shout back. It’s healthy.",
+        wear: "Country doctor: a battered medical bag, a stethoscope round the neck and tweeds that have seen a few calvings.",
+        facts: [
+          "Your prescription for most things is “a brisk walk and stop whining”.",
+          "You’ve delivered half the babies in the glen and can still tell you what each of them weighed.",
+        ],
+      },
       kind: "guest",
       roleLine: "The dowager’s doctor for thirty years, and her favourite person to shout at.",
       personality: "The bedside manner of a weather forecast; says “hmm” in three different tones.",
@@ -196,6 +232,15 @@ const story = {
     p5: {
       from: 5,
       surname: "Gow",
+      card: {
+        tagline: "Whispers “did you hear that?” about once an hour. It’s usually the plumbing.",
+        knows: "Lady Euphemia invited you to prove her tower is haunted. She’d very much like it to be. So would you.",
+        wear: "Paranormal investigator: a trench coat, a big torch, a notebook of readings and any gadget that beeps.",
+        facts: [
+          "You were once slapped by a poltergeist in Whitby. Probably. It may have been a gull.",
+          "You sleep with the lights on and call it research.",
+        ],
+      },
       kind: "guest",
       roleLine: "A ghost hunter, invited to prove the tower is haunted.",
       personality: "Whispers “did you hear that?” once an hour; it’s usually the plumbing.",
@@ -216,6 +261,15 @@ const story = {
     p6: {
       from: 6,
       surname: "Pringle",
+      card: {
+        tagline: "A romance novelist who narrates other people’s lives under their breath, with adjectives.",
+        knows: "You rent Dunmorrow’s east wing from Lady Euphemia for a song. Neither of you can sing.",
+        wear: "Gothic romance: lace, a shawl, far too many rings and a quill pen you don’t actually write with.",
+        facts: [
+          "You’ve written forty-one novels. Thirty-nine of them feature a brooding man on a cliff.",
+          "You keep a notebook of overheard conversations. Choose your words carefully tonight.",
+        ],
+      },
       kind: "guest",
       roleLine: "A romance novelist who rents the east wing, very cheaply.",
       personality: "Narrates other people’s lives under their breath, with adjectives.",
@@ -236,6 +290,15 @@ const story = {
     p7: {
       from: 7,
       surname: "Drummond",
+      card: {
+        tagline: "A booming voice and an enormous appetite. Turns everything into a sermon, then forgets the point.",
+        knows: "The minister of Dunmorrow kirk. Lady Euphemia has asked you to witness her new will at midnight.",
+        wear: "Sunday best: a dog collar, a black suit straining at the seams and crumbs down the front, optional.",
+        facts: [
+          "You’ve never met a buffet you couldn’t bless and then empty.",
+          "You preach for exactly forty minutes every Sunday, whatever the weather or the congregation.",
+        ],
+      },
       kind: "guest",
       roleLine: "The minister of Dunmorrow kirk, here to witness the will at midnight.",
       personality: "Booming voice, enormous appetite; turns everything into a sermon, then forgets the point.",
@@ -256,6 +319,15 @@ const story = {
     p8: {
       from: 8,
       surname: "Urquhart",
+      card: {
+        tagline: "Light on the feet, heavy on the cologne, and calls absolutely everyone “my angel”.",
+        knows: "Lady Euphemia’s fiancé, a ballroom dancing teacher forty years her junior. True love, obviously.",
+        wear: "Ballroom ready: sequins or a dinner suit, dancing shoes and enough cologne to stun a stag at fifty paces.",
+        facts: [
+          "You can tango, foxtrot and rumba, and you will demonstrate all three uninvited.",
+          "You and Lady Euphemia met at a tea dance in Pitlochry. She led.",
+        ],
+      },
       kind: "guest",
       roleLine: "The dowager’s fiancé, a ballroom dancing teacher forty years her junior.",
       personality: "Light on the feet, heavy on the cologne; calls everyone “my angel”.",
