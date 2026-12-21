@@ -42,7 +42,14 @@ const model = String(args.model ?? modelName());
 const fixedMood = args.mood as Mood | undefined;
 const effort = (args.effort as Effort | undefined) ?? effortLevel();
 
-const NAMES = ["Laura", "Tim", "Erin", "Liam", "Emily", "Mike", "Priya", "Sam"];
+// --story <slug> --setting <preset> --guests 4,5,6,7,8 --teaser "..."
+ // Keep candidates in samples until reviewed. Never overwrite published content.
+const story = args.story;
+if (story && (!/^[a-z0-9-]+$/.test(story) || !args.setting || !args.teaser ||
+  roomCount !== 4 || count !== 1 || guestCounts.some(n => !Number.isInteger(n) || n < 4 || n > 8))) {
+  throw new Error("Provide one story slug, setting and teaser with four rooms and 4–8 seats.");
+}
+const NAMES = story ? ["Arlen", "Bexley", "Corin", "Darcy", "Ellery", "Finley", "Greer", "Hadley"] : ["Laura", "Tim", "Erin", "Liam", "Emily", "Mike", "Priya", "Sam"];
 const VICTIMS = [
   { name: "Alistair Crane", tie: "A wine merchant who has hosted us every winter for years" },
   { name: "Dorothy Wexley", tie: "Our wealthy great-aunt, who changes her will every Christmas" },
@@ -68,8 +75,8 @@ for (const g of guestCounts) {
       n: k + 1,
       guests: g,
       input: {
-        victim: VICTIMS[k % VICTIMS.length]!,
-        mood: fixedMood ?? MOODS[k % MOODS.length]!,
+        victim: VICTIMS[story ? 0 : k % VICTIMS.length]!,
+        mood: fixedMood ?? MOODS[story ? 0 : k % MOODS.length]!,
         setting: { name: preset.name, description: preset.description },
         rooms: presetRooms(preset.id, roomCount),
         minutesPerRoom: 10,
@@ -107,6 +114,17 @@ async function main() {
     try {
       const result = await generateMystery(job.input, { model, effort, ...single });
       writeFileSync(file, render(job, result));
+      if (story && result.ok) {
+        const { victim, guests, mood } = job.input;
+        const tokens = new RegExp("\\b(" + guests.join("|") + ")\\b", "gi");
+        const mystery = JSON.parse(JSON.stringify(result.mystery), (_, value) =>
+          typeof value === "string" ? value.replace(tokens, name =>
+            `{{p${1 + guests.findIndex(n => n.toLowerCase() === name.toLowerCase())}}}`) : value);
+        writeFileSync(join(dir, `${story}-${guests.length}.json`), JSON.stringify({
+          id: story, title: mystery.title, teaser: args.teaser, settingId: args.setting,
+          mood, difficulty: "classic", victim, mystery,
+        }, null, 2) + "\n");
+      }
       done.push({ ...job, result, file });
       const tag = result.ok ? "ok" : "FAILED";
       console.log(`#${job.n} ${job.guests} guests: ${tag} after ${result.attempts.length} attempt(s), ${fmtTokens(result.usage)}${costText(result.usage)}`);

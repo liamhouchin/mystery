@@ -1,3 +1,4 @@
+import { storyById, castStory } from "./stories";
 import { accessories, portraitCount } from "@/lib/appearance";
 import { z } from "zod";
 import { attemptMystery, addUsage, zeroUsage, type AttemptResult, type PreviousAttempt } from "@/lib/engine/generate";
@@ -144,7 +145,14 @@ export async function createGame(
   body: unknown,
   creatorKey: string,
 ): Promise<Result<{ code: string; token: string }>> {
-  const parsed = CreateGameBody.safeParse(body);
+  const raw = z.object({ storyId: z.string().optional() }).passthrough().safeParse(body);
+  if (!raw.success) return err("bad_request");
+  const story = raw.data.storyId ? storyById(raw.data.storyId) : undefined;
+  if (raw.data.storyId !== undefined && (!story || raw.data.settingId !== story.settingId)) return err("bad_request");
+  const parsed = CreateGameBody.safeParse(story ? {
+    ...raw.data, victimName: story.victim.name, victimTie: story.victim.tie,
+    mood: story.mood, difficulty: story.difficulty, roomCount: 4,
+  } : body);
   if (!parsed.success) return err("bad_request");
   const b = parsed.data;
   if (sharesVictimName(b.hostName, b.victimName)) return err("victim_name");
@@ -165,6 +173,7 @@ export async function createGame(
     stage: "lobby",
     roomIndex: 0,
     config: {
+      storyId: story?.id,
       victim: { name: b.victimName, tie: b.victimTie },
       mood: b.mood,
       difficulty: b.difficulty,
@@ -327,6 +336,12 @@ export async function generate(d: Deps, code: string, token: string | null): Pro
     if (viewer.id !== game.hostGuestId) return err("not_yours");
     const detective = guests.find((g) => g.id === game.detectiveGuestId);
     if (guests.length < 4 || guests.length > 8 || !detective) return err("not_ready");
+    if (game.config.storyId) {
+      const cast = castStory(game.config, guests, detective);
+      if (!cast) return err("bad_request");
+      const saved = await d.store.updateGame(game.id, game.version, { ...cast, stage: "briefs" });
+      return saved ? view(d, code, token) : err("busy");
+    }
     if (game.gen.run >= MAX_RUNS) return err("out_of_tries");
     const names = guests.map((g) => g.name);
     const murdererName = (d.pickMurderer ?? pickMurderer)(names, detective.name);
