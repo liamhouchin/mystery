@@ -18,6 +18,7 @@ export default function FrontDoor() {
       <div className="study" aria-hidden="true"><SettingScene id="manor" /></div>
       <header>
         <Wordmark />
+        <Link href="/account" className="text-sm">Past games</Link>
         <button type="button" aria-haspopup="dialog" onClick={() => preview.current?.showModal()}>
           How to play
         </button>
