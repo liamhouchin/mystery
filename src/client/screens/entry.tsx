@@ -26,8 +26,9 @@ export function JoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
   }
 
   return (
-    <Board>
+    <Board settingName={v.settingName}>
       <TopBar right={v.settingName.toUpperCase()} />
+      <div className="cast-art" aria-hidden="true" />
       <Title sub={`A murder mystery for tonight. ${v.victimName} is about to die, and one of you did it.`}>You're invited</Title>
       {full ? (
         <Problem>The table is full. Eight guests at most.</Problem>

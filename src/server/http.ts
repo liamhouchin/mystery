@@ -8,6 +8,8 @@ import type { Store } from "./types";
 /** The header each phone sends its token in. */
 export const TOKEN_HEADER = "x-game-token";
 
+class StorageNotConfigured extends Error {}
+
 let store: Store | null = null;
 
 function getStore(): Store {
@@ -23,7 +25,7 @@ function getStore(): Store {
     const g = globalThis as { __gameStore?: MemoryStore };
     store = g.__gameStore ??= new MemoryStore();
   } else {
-    throw new Error("SUPABASE_URL and SUPABASE_SECRET_KEY must be set.");
+    throw new StorageNotConfigured("Game storage requires SUPABASE_URL and SUPABASE_SECRET_KEY.");
   }
   return store;
 }
@@ -75,6 +77,13 @@ export async function guard(fn: () => Promise<NextResponse>): Promise<NextRespon
   try {
     return await fn();
   } catch (e) {
+    if (e instanceof StorageNotConfigured) {
+      console.error(e.message);
+      return NextResponse.json({
+        error: "storage_unavailable",
+        message: "Game storage isn’t configured on this server.",
+      }, { status: 503 });
+    }
     console.error(e);
     return NextResponse.json({ error: "server", message: "Something went wrong in the house. Try again." }, { status: 500 });
   }
