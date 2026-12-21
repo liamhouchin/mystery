@@ -1,6 +1,16 @@
 # Task board
 Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 
+## Now (see NEXT-PLAN.md)
+- [ ] Full audit: security, gameplay, UX, design, performance (owner: claude, in progress)
+- [ ] 0 Save selfie work and open its PR (owner: codex, codex/selfie-portraits)
+- [ ] 1 Spend guards, live on main (owner: codex, codex/spend-guards)
+- [ ] 2 Ready-made stories (owner: codex, codex/ready-made-stories; ask Liam before paid runs)
+- [ ] 3 Optional accounts and past games (owner: codex, codex/accounts)
+- [ ] 4 Passes and admin (owner: codex, codex/passes-admin)
+- [ ] 5 Stripe, $10 for 7 days (owner: codex, blocked on audit fixes, key rotation, Stripe account)
+- [ ] Review the unmerged stack #5 to #9 and selfies (owner: claude)
+
 ## Liam
 - [ ] Upgrade Vercel and Supabase to Pro (owner: liam)
 - [ ] Create a staging Supabase project (owner: liam)
@@ -14,9 +24,9 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 - [ ] Background story generation with status row (owner: claude; PR #1 in review; run migration 0002 before deploy)
 - [ ] Rate limits in Postgres (owner: unclaimed)
 - [ ] Moderation check on custom setting and victim text (owner: claude)
-- [ ] Host sign-in: Supabase Auth, Google + email link via Resend (owner: unclaimed)
-- [ ] Stripe 7-day pass, webhooks, auto-refund on failed generation (owner: codex)
-- [ ] Practice round: pre-written, 2 rooms (owner: claude)
+- [ ] Host sign-in: replaced by "Now" task 3
+- [ ] Stripe 7-day pass: replaced by "Now" task 5
+- [ ] Practice round: replaced by "Now" task 2
 - [ ] Supabase Realtime pings + polling fallback (owner: unclaimed)
 - [ ] Load test: 100 games at once (owner: codex)
 - [ ] PostHog funnel + error tracking (owner: unclaimed)
