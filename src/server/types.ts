@@ -122,6 +122,29 @@ export type PlannedEvent = {
   version: number;
   creatorKey: string;
   createdAt: string;
+  /** A signed-in host's profile, so they can manage the party from any device. */
+  hostProfileId: string | null;
+};
+
+/** A guest's answer on a ready-made party's guest list. Everyone is assumed to come. */
+export type ListAnswer = "pending" | "going" | "no";
+
+/**
+ * One person on a ready-made party's guest list, host included. The casting is
+ * fixed when the list is made and never leaves the server.
+ */
+export type ListedGuest = {
+  id: string;
+  eventId: string;
+  position: number;
+  name: string;
+  seat: string; // the case's seat token, "{{p1}}".."{{p8}}"
+  isHost: boolean;
+  isDetective: boolean;
+  rev: number; // bumped when the card goes to someone else, which retires the old link
+  tokenHash: string;
+  answer: ListAnswer;
+  updatedAt: string;
 };
 
 export type Rsvp = {
@@ -150,4 +173,14 @@ export interface EventStore {
   deleteEventsBefore(before: string): Promise<void>;
   /** Removes a lobby that lost a start race. */
   deleteGame(id: string): Promise<void>;
+  /** The guest list, in order. */
+  listed(eventId: string): Promise<ListedGuest[]>;
+  /** Replaces the whole list while the event is planned, unstarted and still at expectedVersion. */
+  replaceList(eventId: string, expectedVersion: number, rows: ListedGuest[]): Promise<boolean>;
+  /** Gives one card to someone else: a new name and link, answer reset. Never the host's. */
+  swapListed(eventId: string, id: string, expectedRev: number, name: string, tokenHash: string, at: string):
+    Promise<"ok" | "duplicate" | "stale" | "closed">;
+  answerListed(eventId: string, tokenHash: string, answer: ListAnswer, at: string): Promise<boolean>;
+  /** Attaches the event to a host's profile, once. */
+  attachEventProfile(eventId: string, profileId: string): Promise<boolean>;
 }

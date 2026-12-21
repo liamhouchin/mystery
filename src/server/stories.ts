@@ -32,14 +32,52 @@ export function catalog() {
     ({ id, title, teaser, settingId }));
 }
 
-export function castStory(config: GameConfig, guests: Guest[], detective: Guest) {
+type StoryFile = (typeof files)[number];
+export type StoryCard = StoryFile["cards"][number];
+
+/**
+ * Who plays which character: every seat token mapped to a player id. The
+ * detective's seat goes to the chosen detective; everyone else is shuffled in.
+ * The culprit is whoever lands in the case's culprit seat.
+ */
+function assignSeats(file: StoryFile, ids: string[], detectiveId: string) {
+  const pool = ids.filter(id => id !== detectiveId);
+  const seats = new Map<string, string>();
+  for (const c of file.mystery.characters) {
+    seats.set(c.guest, c.kind === "detective" ? detectiveId : pool.splice(randomInt(pool.length), 1)[0]!);
+  }
+  return seats;
+}
+
+/** Fixes the casting ahead of the night, for a ready-made party's guest list. */
+export function dealSeats(storyId: string, ids: string[], detectiveId: string) {
+  const file = storyById(storyId, ids.length);
+  if (!file || new Set(ids).size !== ids.length || !ids.includes(detectiveId)) return null;
+  return assignSeats(file, ids, detectiveId);
+}
+
+/** The public card for one seat. Never anything from the mystery itself. */
+export function cardFor(storyId: string, size: number, seat: string): StoryCard | undefined {
+  return storyById(storyId, size)?.cards.find(c => c.guest === seat);
+}
+
+/**
+ * Casts a ready-made case onto the table. `fixed` is a casting made earlier
+ * (seat token to guest id); it is used as is, never reshuffled, and must cover
+ * every seat with a different guest and give the detective's seat to the detective.
+ */
+export function castStory(config: GameConfig, guests: Guest[], detective: Guest, fixed?: Map<string, string>) {
   const file = storyById(config.storyId!, guests.length);
   if (!file) return null;
-  const pool = guests.filter(g => g.id !== detective.id);
+  const ids = fixed ?? assignSeats(file, guests.map(g => g.id), detective.id);
+  const byId = new Map(guests.map(g => [g.id, g]));
   const seats = new Map<string, Guest>();
   for (const c of file.mystery.characters) {
-    seats.set(c.guest, c.kind === "detective" ? detective : pool.splice(randomInt(pool.length), 1)[0]!);
+    const guest = byId.get(ids.get(c.guest) ?? "");
+    if (!guest || (c.kind === "detective") !== (guest.id === detective.id)) return null;
+    seats.set(c.guest, guest);
   }
+  if (ids.size !== seats.size || new Set([...seats.values()]).size !== guests.length) return null;
   const murderer = seats.get(file.mystery.solution.murderer)!;
   const mystery = MysterySchema.parse(JSON.parse(JSON.stringify(file.mystery), (_, value) =>
     typeof value === "string" ? value.replace(/\{\{p[1-8]\}\}/g, token => seats.get(token)!.name) : value));

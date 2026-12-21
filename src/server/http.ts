@@ -76,6 +76,9 @@ const STATUS: Record<ErrorCode, number> = {
   unauthorised: 401,
   cancelled: 409,
   rsvp_taken: 409,
+  no_list: 409,
+  someone_out: 409,
+  invite_only: 403,
 };
 
 export function respond<T>(r: Result<T>): NextResponse {
