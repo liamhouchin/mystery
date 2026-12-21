@@ -1,3 +1,4 @@
+import type { Appearance } from "@/lib/appearance";
 import type { Game, GamePatch, Guest, ExitReason, Rejoin, SeatChange, Store, Vote } from "./types";
 
 const copy = <T>(x: T): T => structuredClone(x);
@@ -41,6 +42,24 @@ export class MemoryStore implements Store {
     return "ok" as const;
   }
 
+  private photos = new Map<string, string>();
+
+  async saveAppearance(game: Game, viewer: Guest, look: Appearance, photo: string | null) {
+    const current = this.games.get(game.id);
+    if (current?.stage !== "lobby" || current.version !== game.version ||
+        this.guestRows.get(viewer.id)?.tokenHash !== viewer.tokenHash) return false;
+    if (photo) this.photos.set(viewer.id, photo);
+    if (!look.selfieId) this.photos.delete(viewer.id);
+    current.config.appearances = { ...current.config.appearances, [viewer.id]: copy(look) };
+    current.version++;
+    return true;
+  }
+
+  async readSelfie(gameId: string, guestId: string, selfieId: string) {
+    if (this.games.get(gameId)?.config.appearances?.[guestId]?.selfieId !== selfieId) return null;
+    return this.photos.get(guestId) ?? null;
+  }
+
   async guests(gameId: string) {
     return [...this.guestRows.values()]
       .filter((x) => x.gameId === gameId)
@@ -82,6 +101,7 @@ export class MemoryStore implements Store {
       exits.set(guest.tokenHash, change.kind === "remove" ? "removed" : "replaced");
       this.exits.set(game.id, exits);
       if (change.kind === "remove") {
+        this.photos.delete(guest.id);
         this.guestRows.delete(guest.id);
         delete current.config.appearances?.[guest.id];
         if (current.detectiveGuestId === guest.id) current.detectiveGuestId = null;
@@ -117,7 +137,10 @@ export class MemoryStore implements Store {
         this.games.delete(g.id);
         this.exits.delete(g.id);
         for (const r of await this.requests(g.id)) this.open.delete(r.id);
-        for (const x of [...this.guestRows.values()]) if (x.gameId === g.id) this.guestRows.delete(x.id);
+        for (const x of [...this.guestRows.values()]) if (x.gameId === g.id) {
+          this.photos.delete(x.id);
+          this.guestRows.delete(x.id);
+        }
         this.voteRows = this.voteRows.filter((v) => v.gameId !== g.id);
       }
     }

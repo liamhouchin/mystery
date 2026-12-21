@@ -108,10 +108,10 @@ function characterOf(game: Game, name: string): MysteryCharacter | undefined {
     : c;
 }
 
-const publicGuest = (game: Game, g: Guest): PublicGuest => ({
+const publicGuest = (game: Game, g: Guest, joined = true): PublicGuest => ({
   id: g.id,
   name: g.name,
-  appearance: game.config.appearances?.[g.id],
+  appearance: joined ? game.config.appearances?.[g.id] : undefined,
   surname: characterOf(game, g.name)?.surname ?? null,
 });
 
@@ -183,7 +183,7 @@ export function buildView(
     stage: game.stage,
     version: game.version,
     serverNow: now.toISOString(),
-    guests: guests.map((g) => publicGuest(game, g)),
+    guests: guests.map((g) => publicGuest(game, g, !!viewer)),
     hostId: game.hostGuestId,
     detectiveId: game.detectiveGuestId,
     victimName: game.config.victim.name,
@@ -209,7 +209,7 @@ export function buildView(
         guests.filter(g => rule.ids.includes(g.id)).map(g => g.name).join(" or ") || "another player";
       const consent = rule.active && !pending.approvals.includes(target.id);
       return {
-        ...base, auth: "pending", requestedAs: publicGuest(game, target), shortCode: pending.shortCode,
+        ...base, auth: "pending", requestedAs: publicGuest(game, target, false), shortCode: pending.shortCode,
         instructions: `Show this code to ${who}.${consent ? " Confirm on your old phone if it’s still active." : ""}`,
       };
     }

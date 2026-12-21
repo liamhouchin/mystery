@@ -666,3 +666,50 @@ describe("party preferences", () => {
     expect(received).toBe(difficulty ?? "classic");
   });
 });
+
+describe("selfies", () => {
+  const look = { portrait: 2, accessory: 1 };
+  it("keeps a cropped selfie out of public views, polls and story generation", async () => {
+    const { default: sharp } = await import("sharp");
+    const jpeg = await sharp({ create: { width: 320, height: 320, channels: 3, background: "tan" } })
+      .withMetadata().jpeg().toBuffer();
+    const selfie = jpeg.toString("base64");
+    let writing = "";
+    const { d } = setup({ attempt: input => { writing = JSON.stringify(input); return passing(input); } });
+    const { tokens, code, id } = await lobby(d);
+    const save = () => game.setAppearance(d, code, tokens.Tim!, { ...look, selfie });
+    const saved = guestView(must(await save()));
+    const portrait = saved.guests.find(g => g.name === "Tim")!.appearance!;
+    const photo = portrait.selfieId!;
+    expect(photo).toBeTruthy();
+    expect(JSON.stringify(saved)).not.toContain("/9j/");
+    const pending = must(await game.requestRejoin(d, code, id("Tim")));
+    for (const token of [null, pending.token]) {
+      expect(JSON.stringify(must(await game.view(d, code, token)))).not.toContain(photo);
+      expect(await game.getSelfie(d, code, token, photo)).toMatchObject({ error: "unauthorised" });
+    }
+    const read = () => game.getSelfie(d, code, tokens.Laura!, photo);
+    const image = must(await read());
+    const meta = await sharp(Buffer.from(image, "base64")).metadata();
+    expect(meta.width).toBe(320);
+    expect(meta.exif).toBeUndefined();
+    must(await game.setAppearance(d, code, tokens.Tim!, { ...portrait, accessory: 3 }));
+    expect(must(await read())).toEqual(image);
+    expect(await game.setAppearance(d, code, tokens.Laura!, portrait)).toMatchObject({ error: "bad_request" });
+    must(await game.setAppearance(d, code, tokens.Tim!, look));
+    expect(await read()).toMatchObject({ error: "not_found" });
+    must(await save());
+    must(await game.generate(d, code, tokens.Liam!));
+    expect(writing).not.toMatch(/selfie|\/9j\//);
+    expect(await save()).toMatchObject({ error: "started" });
+  });
+
+  it("rejects invalid, excessive, and unsigned uploads", async () => {
+    const { d } = setup();
+    const { code, tokens } = await lobby(d);
+    for (const selfie of ["data:image/svg+xml,hi", "/9j/AAAA", "a".repeat(150000)]) {
+      expect(await game.setAppearance(d, code, tokens.Tim!, { ...look, selfie })).toMatchObject({ error: "bad_request" });
+    }
+    expect(await game.setAppearance(d, code, null, { ...look, selfie: "/9j/AAAA" })).toMatchObject({ error: "unauthorised" });
+  });
+});

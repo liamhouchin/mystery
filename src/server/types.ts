@@ -84,6 +84,8 @@ export interface Store {
    */
   updateGame(id: string, expectedVersion: number, patch: GamePatch): Promise<Game | null>;
   insertGuest(guest: Guest): Promise<"ok" | "duplicate" | "started" | "full">;
+  saveAppearance(game: Game, viewer: Guest, look: Appearance, photo: string | null): Promise<boolean>;
+  readSelfie(gameId: string, guestId: string, selfieId: string): Promise<string | null>;
   guests(gameId: string): Promise<Guest[]>;
   markSeen(guest: Guest, now: string): Promise<void>;
   requests(gameId: string): Promise<Rejoin[]>;
