@@ -12,3 +12,4 @@
 - 2026-12-20: Claude Code and Codex share memory through AGENTS.md and .planning/.
 
 - 2026-12-21: Liam wants the 3D detective to match the original paintings. Review paired renders before export. Keep gameplay independent of wardrobe. No merge authorized.
+- 2026-12-21: Liam requires separate approvals for silhouette, facial features, hair, wardrobe, materials and lighting, each with fixed views, overlays and at least three correction rounds. Original paintings remain the final target.
