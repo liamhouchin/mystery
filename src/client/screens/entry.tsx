@@ -33,7 +33,6 @@ export function JoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
       <TopBar right={v.settingName.toUpperCase()} />
       <Title sub={`A murder mystery for tonight. ${v.victimName} is about to die, and one of you did it.`}>You&apos;re invited</Title>
       <ExitNotice v={v} />
-      <Button onClick={() => setReturning(true)} disabled={busy}>Already joined?</Button>
       {full ? (
         <Problem>The table is full. Eight guests at most.</Problem>
       ) : (
@@ -43,6 +42,8 @@ export function JoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
           <Button kind="primary" type="submit" disabled={busy}>Join</Button>
         </form>
       )}
+      <button type="button" className="min-h-11 self-center text-sm text-muted underline underline-offset-4"
+        onClick={() => setReturning(true)} disabled={busy}>Already joined? Find your seat</button>
       {v.accounts && <Link className="text-center underline" href={"/account?room=" + v.code}>Sign in to save your games</Link>}
       <GuestList names={v.guests.map((g) => g.name)} />
     </Board>

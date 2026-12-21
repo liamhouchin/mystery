@@ -56,9 +56,9 @@ export function TalkAndAsk({ c, names }: { c: Character; names: string[] }) {
 }
 
 /** Behaviour cues. The same words for everyone; the lying line points at the secret page. */
-export function HowToPlay({ readAloud = false }: { readAloud?: boolean }) {
+export function HowToPlay({ readAloud = false, label }: { readAloud?: boolean; label?: string }) {
   return (
-    <Panel label={readAloud ? "How to play · read this to everyone" : "3 · How to play"}>
+    <Panel label={label ?? (readAloud ? "How to play · read this to everyone" : "3 · How to play")}>
       <p className="m-0"><strong className="font-semibold">Share:</strong> share your clue every round. Guard your secret until someone asks the right question.</p>
       <p className="m-0"><strong className="font-semibold">Invent freely:</strong> your mood, your habits, small talk, your past before tonight.</p>
       <p className="m-0"><strong className="font-semibold">Never change:</strong> your clues, the times you gave, or anything in your alibi.</p>
