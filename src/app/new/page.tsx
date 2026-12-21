@@ -14,7 +14,7 @@ type Mood = "dry_serious" | "light_comedy" | "unsettling";
 
 const teasers: Record<string, string> = {
   manor: "The family gathers for dinner. Someone won’t make it to dessert.",
-  "ski-lodge": "The pass is buried in snow. The killer is still inside.",
+  penthouse: "Forty floors up. The elevator’s stopped. Nobody’s leaving.",
   "ocean-liner": "Four days from shore. One passenger missing from dinner.",
   castle: "The will is about to be read. Everyone has something to gain.",
   hollywood: "The cameras have stopped rolling. Everyone’s still acting.",

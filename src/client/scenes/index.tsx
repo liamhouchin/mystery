@@ -6,7 +6,7 @@ import "./scenes.css";
 
 const scenes: Record<string, () => Promise<Scene>> = {
   manor: () => import("./manor").then(m => m.manor),
-  "ski-lodge": () => import("./ski-lodge").then(m => m.skiLodge),
+  penthouse: () => import("./penthouse").then(m => m.penthouse),
   "ocean-liner": () => import("./ocean-liner").then(m => m.oceanLiner),
   castle: () => import("./castle").then(m => m.castle),
   hollywood: () => import("./hollywood").then(m => m.hollywood),

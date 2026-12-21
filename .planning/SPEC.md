@@ -27,7 +27,7 @@ Two references sit beside this file:
 10. After the last room everyone, the detective included, seals one accusation. It cannot be changed.
 11. The murderer is caught when strictly more than half of the non-murderer guests name them. A missing answer counts as wrong. The murderer's own answer is not counted.
 12. Once the mystery is written the guest list is fixed. No late joiners.
-13. Setting: one of six ready-made places (country manor, ski lodge, ocean liner, Highland castle, Hollywood mansion, night train), or one the host describes in a sentence, for which a short model call draws the rooms. The real house is a later option.
+13. Setting: one of six ready-made places (country manor, New York penthouse, ocean liner, Highland castle, Hollywood mansion, night train), or one the host describes in a sentence, for which a short model call draws the rooms. The real house is a later option.
 14. Free and without accounts in v1.
 
 ## 3. The flow
