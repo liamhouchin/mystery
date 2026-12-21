@@ -750,3 +750,27 @@ it("keeps player text out of validation and provider logs", async () => {
     expect(logs.join("")).not.toContain("Laura");
   }
 });
+
+describe("ready-made cases", () => {
+  it.each([4, 5, 6, 7, 8])("casts %i seats without a model call or a generating stage", async size => {
+    let calls = 0;
+    const { d, store } = setup({ attempt: async input => { calls++; return passing(input); } });
+    const names = ["Ana Lee", "J.J.", "émile", "$&", "jo", "Álex", "Al", "O’Neil"].slice(0, size);
+    const host = must(await game.createGame(d, {
+      storyId: "empty-vintage", hostName: names[0], settingId: "manor", minutesPerRoom: 8,
+    }, "ip"));
+    for (const name of names.slice(1)) must(await game.join(d, host.code, name));
+    const guests = (await store.guests((await store.gameByCode(host.code))!.id));
+    must(await game.setDetective(d, host.code, host.token, guests[1]!.id));
+    const before = (await store.gameByCode(host.code))!;
+    const v = guestView(must(await game.generate(d, host.code, host.token)));
+    const after = (await store.gameByCode(host.code))!;
+    expect(v.stage).toBe("briefs");
+    expect(after.version).toBe(before.version + 1);
+    expect(calls).toBe(0);
+    expect(after.mystery!.characters.find(c => c.kind === "detective")!.guest).toBe(guests[1]!.name);
+    expect(after.mystery!.solution.murderer).toBe(guests.find(g => g.id === after.murdererGuestId)!.name);
+    expect(JSON.stringify(after.mystery)).not.toContain("{{p");
+    expect(JSON.stringify(v)).not.toContain("solution");
+  });
+});

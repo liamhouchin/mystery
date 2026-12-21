@@ -1,0 +1,545 @@
+{
+  "id": "empty-vintage",
+  "title": "The Empty Vintage",
+  "teaser": "A final toast. A cellar full of empty bottles.",
+  "settingId": "manor",
+  "mood": "dry_serious",
+  "difficulty": "classic",
+  "victim": {
+    "name": "Sir Oswin",
+    "tie": "The owner of the estate"
+  },
+  "mystery": {
+    "title": "The Empty Vintage",
+    "npcs": [
+      {
+        "name": "Mrs. Pell",
+        "role": "Housekeeper"
+      }
+    ],
+    "timeline": [
+      {
+        "id": 1,
+        "roomId": "drawing-room",
+        "present": [
+          "{{p1}}"
+        ],
+        "event": "I marked the stopper of the port with a chalk cross. The bottle was already empty at dinner.",
+        "time": "9:01"
+      },
+      {
+        "id": 2,
+        "roomId": "drawing-room",
+        "present": [
+          "{{p4}}"
+        ],
+        "event": "Sir Oswin wanted a private stock count before midnight.",
+        "time": "9:02"
+      },
+      {
+        "id": 3,
+        "roomId": "drawing-room",
+        "present": [
+          "{{p5}}"
+        ],
+        "event": "The dinner bell rang twice, although everyone was already seated.",
+        "time": "9:03"
+      },
+      {
+        "id": 4,
+        "roomId": "drawing-room",
+        "present": [
+          "{{p6}}"
+        ],
+        "event": "A card game broke up when Sir Oswin asked about a missing invoice.",
+        "time": "9:04"
+      },
+      {
+        "id": 5,
+        "roomId": "library",
+        "present": [
+          "Mrs. Pell"
+        ],
+        "event": "A note reads: Count every bottle before signing tomorrow.",
+        "time": "9:05"
+      },
+      {
+        "id": 6,
+        "roomId": "library",
+        "present": [
+          "{{p1}}"
+        ],
+        "event": "The estate books list a cellar full of port. I paid for it myself.",
+        "time": "9:06"
+      },
+      {
+        "id": 7,
+        "roomId": "library",
+        "present": [
+          "{{p4}}"
+        ],
+        "event": "I witnessed the new cellar contract. {{p2}} alone signed for every delivery.",
+        "time": "9:07"
+      },
+      {
+        "id": 8,
+        "roomId": "library",
+        "present": [
+          "{{p5}}"
+        ],
+        "event": "Sir Oswin underlined the word hotel in a railway guide.",
+        "time": "9:08"
+      },
+      {
+        "id": 9,
+        "roomId": "library",
+        "present": [
+          "{{p6}}"
+        ],
+        "event": "The ink on the last page is still wet.",
+        "time": "9:09"
+      },
+      {
+        "id": 10,
+        "roomId": "kitchen",
+        "present": [
+          "Mrs. Pell"
+        ],
+        "event": "Mrs. Pell heard a heavy thump below while the cook was in the yard.",
+        "time": "9:10"
+      },
+      {
+        "id": 11,
+        "roomId": "kitchen",
+        "present": [
+          "{{p1}}"
+        ],
+        "event": "I saw {{p2}} warm a stick of green sealing wax over the stove.",
+        "time": "9:11"
+      },
+      {
+        "id": 12,
+        "roomId": "kitchen",
+        "present": [
+          "{{p4}}"
+        ],
+        "event": "The balance is missing its two-pound weight. A lighter weight would never leave such a broad mark.",
+        "time": "9:12"
+      },
+      {
+        "id": 13,
+        "roomId": "kitchen",
+        "present": [
+          "{{p5}}"
+        ],
+        "event": "The cook went outside for coal just before the crash.",
+        "time": "9:13"
+      },
+      {
+        "id": 14,
+        "roomId": "kitchen",
+        "present": [
+          "{{p6}}"
+        ],
+        "event": "Someone put a wine label in the kettle to loosen the glue.",
+        "time": "9:14"
+      },
+      {
+        "id": 15,
+        "roomId": "cellar",
+        "present": [
+          "{{p2}}",
+          "Sir Oswin"
+        ],
+        "event": "The steward strikes Sir Oswin and hides the weight.",
+        "time": "9:15"
+      },
+      {
+        "id": 16,
+        "roomId": "cellar",
+        "present": [
+          "Mrs. Pell"
+        ],
+        "event": "Mrs. Pell recalls that {{p2}} wears a signet engraved with an anchor.",
+        "time": "9:16"
+      },
+      {
+        "id": 17,
+        "roomId": "cellar",
+        "present": [
+          "{{p1}}"
+        ],
+        "event": "A crescent of green wax sits inside the dent on the brass weight.",
+        "time": "9:17"
+      },
+      {
+        "id": 18,
+        "roomId": "cellar",
+        "present": [
+          "{{p4}}"
+        ],
+        "event": "I found a receipt for twenty cases sold to a hotel. The seller used a tiny anchor seal.",
+        "time": "9:18"
+      },
+      {
+        "id": 19,
+        "roomId": "cellar",
+        "present": [
+          "{{p5}}"
+        ],
+        "event": "The bottom row of bottles contains rainwater.",
+        "time": "9:19"
+      },
+      {
+        "id": 20,
+        "roomId": "cellar",
+        "present": [
+          "{{p6}}"
+        ],
+        "event": "Every label on the new rack peels off easily.",
+        "time": "9:20"
+      }
+    ],
+    "solution": {
+      "murderer": "{{p2}}",
+      "motive": "Hide the sale of the estate port",
+      "method": "A single blow to the temple",
+      "weapon": "The two-pound brass weight",
+      "time": "9:15",
+      "roomId": "cellar",
+      "readAloud": "{{p2}} sold the port and signed for deliveries that never arrived. The anchor on the receipt exposed the fraud. When Sir Oswin went downstairs to count the bottles, {{p2}} followed with the brass weight. Fresh wax in the dent gave away the hand that swung it.",
+      "howItFits": [
+        {
+          "text": "The steward signed for the missing stock.",
+          "roomId": "library",
+          "guest": "{{p4}}",
+          "exhibit": 0
+        },
+        {
+          "text": "The steward handled hot green wax.",
+          "roomId": "kitchen",
+          "guest": "{{p1}}",
+          "exhibit": 0
+        },
+        {
+          "text": "Wax connects the receipt to the weapon.",
+          "roomId": "cellar",
+          "guest": "{{p1}}",
+          "exhibit": 0
+        }
+      ]
+    },
+    "characters": [
+      {
+        "guest": "{{p1}}",
+        "surname": "Vane",
+        "kind": "guest",
+        "roleLine": "A wine critic",
+        "personality": "Insists on exact dates.",
+        "secret": "You passed off cheap wine as a rare vintage.",
+        "evening": "You joined the toast, checked the accounts, then passed through the kitchen. You only entered the cellar after Mrs. Pell called out.",
+        "talkAbout": [
+          "The port was poor last year.",
+          "You expected a toast before ten."
+        ],
+        "ask": {
+          "guest": "{{p2}}",
+          "question": "Why was the wine gone?"
+        },
+        "clues": [
+          {
+            "roomId": "drawing-room",
+            "text": "I marked the stopper of the port with a chalk cross. The bottle was already empty at dinner.",
+            "timelineRef": 1,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "library",
+            "text": "The estate books list a cellar full of port. I paid for it myself.",
+            "timelineRef": 6,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "kitchen",
+            "text": "I saw {{p2}} warm a stick of green sealing wax over the stove.",
+            "timelineRef": 11,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "cellar",
+            "text": "A crescent of green wax sits inside the dent on the brass weight.",
+            "timelineRef": 17,
+            "implicatesMurderer": true,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      },
+      {
+        "guest": "{{p2}}",
+        "surname": "Ashby",
+        "kind": "murderer",
+        "roleLine": "The estate steward",
+        "personality": "Always changes the subject to money.",
+        "secret": "You sold the estate port to cover gambling debts.",
+        "evening": "",
+        "talkAbout": [
+          "Stocktaking is beneath you.",
+          "You expected a toast before ten."
+        ],
+        "ask": {
+          "guest": "{{p3}}",
+          "question": "Did you count the glasses?"
+        },
+        "clues": [],
+        "murderer": {
+          "whatYouDid": "Sir Oswin caught you sealing a false receipt. You grabbed the brass weight, followed Sir Oswin downstairs and struck once.",
+          "coverStory": "You were by the stove sealing payroll envelopes. You went outside for coal before the crash.",
+          "tips": [
+            {
+              "roomId": "drawing-room",
+              "text": "Point out the critic’s chalk."
+            },
+            {
+              "roomId": "library",
+              "text": "Suggest a forged signature."
+            },
+            {
+              "roomId": "kitchen",
+              "text": "Admit using green wax. Insist it was for wages."
+            },
+            {
+              "roomId": "cellar",
+              "text": "Say the anchor seal could have been borrowed."
+            }
+          ]
+        }
+      },
+      {
+        "guest": "{{p3}}",
+        "surname": "Holt",
+        "kind": "detective",
+        "roleLine": "A visiting inspector",
+        "personality": "Lets silences stretch.",
+        "secret": null,
+        "evening": "",
+        "talkAbout": [],
+        "ask": {
+          "guest": "",
+          "question": ""
+        },
+        "clues": [],
+        "murderer": null
+      },
+      {
+        "guest": "{{p4}}",
+        "surname": "Thorne",
+        "kind": "guest",
+        "roleLine": "A family solicitor",
+        "personality": "Corrects every exaggeration.",
+        "secret": "You hid a codicil disinheriting a friend.",
+        "evening": "You joined the toast, checked the accounts, then passed through the kitchen. You only entered the cellar after Mrs. Pell called out.",
+        "talkAbout": [
+          "The estate changes hands tomorrow.",
+          "You expected a toast before ten."
+        ],
+        "ask": {
+          "guest": "{{p5}}",
+          "question": "Who rang the bell?"
+        },
+        "clues": [
+          {
+            "roomId": "drawing-room",
+            "text": "Sir Oswin wanted a private stock count before midnight.",
+            "timelineRef": 2,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "library",
+            "text": "I witnessed the new cellar contract. {{p2}} alone signed for every delivery.",
+            "timelineRef": 7,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "kitchen",
+            "text": "The balance is missing its two-pound weight. A lighter weight would never leave such a broad mark.",
+            "timelineRef": 12,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "cellar",
+            "text": "I found a receipt for twenty cases sold to a hotel. The seller used a tiny anchor seal.",
+            "timelineRef": 18,
+            "implicatesMurderer": true,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      },
+      {
+        "guest": "{{p5}}",
+        "surname": "Marsh",
+        "kind": "guest",
+        "roleLine": "A retired bell maker",
+        "personality": "Counts things when nervous.",
+        "secret": "You disabled the pantry bell to sneak upstairs.",
+        "evening": "You joined the toast, checked the accounts, then passed through the kitchen. You only entered the cellar after Mrs. Pell called out.",
+        "talkAbout": [
+          "The bell needs a new spring.",
+          "You expected a toast before ten."
+        ],
+        "ask": {
+          "guest": "{{p6}}",
+          "question": "Who dealt the last hand?"
+        },
+        "clues": [
+          {
+            "roomId": "drawing-room",
+            "text": "The dinner bell rang twice, although everyone was already seated.",
+            "timelineRef": 3,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "library",
+            "text": "Sir Oswin underlined the word hotel in a railway guide.",
+            "timelineRef": 8,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "kitchen",
+            "text": "The cook went outside for coal just before the crash.",
+            "timelineRef": 13,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "cellar",
+            "text": "The bottom row of bottles contains rainwater.",
+            "timelineRef": 19,
+            "implicatesMurderer": false,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      },
+      {
+        "guest": "{{p6}}",
+        "surname": "Calloway",
+        "kind": "guest",
+        "roleLine": "A card sharp",
+        "personality": "Treats every question as a wager.",
+        "secret": "You won a watch with a marked deck.",
+        "evening": "You joined the toast, checked the accounts, then passed through the kitchen. You only entered the cellar after Mrs. Pell called out.",
+        "talkAbout": [
+          "Sir Oswin owed you a rematch.",
+          "You expected a toast before ten."
+        ],
+        "ask": {
+          "guest": "{{p1}}",
+          "question": "Who paid the cook?"
+        },
+        "clues": [
+          {
+            "roomId": "drawing-room",
+            "text": "A card game broke up when Sir Oswin asked about a missing invoice.",
+            "timelineRef": 4,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "library",
+            "text": "The ink on the last page is still wet.",
+            "timelineRef": 9,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "kitchen",
+            "text": "Someone put a wine label in the kettle to loosen the glue.",
+            "timelineRef": 14,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "cellar",
+            "text": "Every label on the new rack peels off easily.",
+            "timelineRef": 20,
+            "implicatesMurderer": false,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      }
+    ],
+    "detective": {
+      "rooms": [
+        {
+          "roomId": "drawing-room",
+          "readAloud": "Mrs. Pell, the housekeeper, found Sir Oswin dead in the cellar just before ten. A single blow to the temple. The port beside the body was still corked. Who wanted the toast cancelled?",
+          "questions": [
+            "Who expected a toast?",
+            "What was Sir Oswin checking?"
+          ],
+          "publicEvidence": []
+        },
+        {
+          "roomId": "library",
+          "readAloud": "The ledger lies open at a page of deliveries. A hotel bill is tucked behind the blotter.",
+          "questions": [
+            "Who could sign for deliveries?",
+            "Why involve a hotel?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "A note reads: Count every bottle before signing tomorrow.",
+              "timelineRef": 5,
+              "implicatesMurderer": false
+            }
+          ]
+        },
+        {
+          "roomId": "kitchen",
+          "readAloud": "The garden door is swinging in the rain. Beside the stove, a scale tilts hard to one side.",
+          "questions": [
+            "Which exit did the cook use?",
+            "What is missing from the scales?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "Mrs. Pell heard a heavy thump below while the cook was in the yard.",
+              "timelineRef": 10,
+              "implicatesMurderer": false
+            }
+          ]
+        },
+        {
+          "roomId": "cellar",
+          "readAloud": "Behind the racks Mrs. Pell lifts a brass weight with a dent in the rim. Look closely before accusing anyone.",
+          "questions": [
+            "Whose mark is on the receipt?",
+            "How did wax get on the weight?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "Mrs. Pell recalls that {{p2}} wears a signet engraved with an anchor.",
+              "timelineRef": 16,
+              "implicatesMurderer": true
+            }
+          ]
+        }
+      ]
+    },
+    "redHerrings": [
+      "The cook’s unpaid wages",
+      "The critic’s chalk mark"
+    ]
+  }
+}

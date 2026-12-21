@@ -7,6 +7,7 @@ export type Stage = "lobby" | "generating" | "briefs" | "room" | "voting" | "rev
 
 /** What the host chose at setup. Not secret. */
 export type GameConfig = {
+  storyId?: string;
   appearances?: Record<string, Appearance>;
   victim: { name: string; tie: string };
   mood: Mood;

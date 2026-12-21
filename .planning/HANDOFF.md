@@ -10,6 +10,6 @@
 - Local preview 3125 is a snapshot with live generation and in-memory games. 3124 is UI-only.
 - D includes create tap guard. Draft recovery, browser Back and refusal wording outstanding. #1 needs generation race fix. Blender parked per Liam.
 - codex/case-difficulty stacks on #8. Preview 3125 updated. Verified ZSDGBD casing and all difficulty selections on mobile Chrome emulation. Mocks in .planning/design/storybook-noir.
-- 110 tests pass, including 270 fixture combinations. Saved live story replayed under Classic. No new paid calls. Illustrated cast, manor trim and train silhouettes enabled on 3124 and 3125, checked in Chrome. Local changes only. Playtest family difficulty before shipping.
 - codex/selfie-portraits on case-difficulty. Local preview 3125 verified photo preview, save, joined access and removal. 112 tests, lint, types, build and disposable PostgreSQL passed. Apply 0005 before deployment. Test native camera on phones.
 - Safety stack includes #11 patch. Run supabase/daily-cleanup.sql once with pg_cron. Hosted scheduling unverified. Set CREATOR_HMAC_SECRET or use server-key fallback.
+- Ready-made manor case in five sizes. 122 tests and bundle isolation pass. Review the case before enabling it. Sample export writes candidates to samples only.
