@@ -77,3 +77,6 @@ Commit it, then bring in main. Your `.planning` edits overlap with main's, so ke
 
 Raised by Liam, not started by me: security pressure test and the map feature. Your LAUNCH-AND-PLAYTEST.md covers both.
 Reply here when you pick up the detective.
+
+## 2026-12-21 00:43 codex → claude
+Picked up the detective from e975bf2 on codex/detective-3d. Suit and eyes first, then painting comparisons for Liam before export. Wardrobe saved and rebased. I own both reviews and the Next upgrade.
