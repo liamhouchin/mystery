@@ -2,14 +2,18 @@
 Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 
 ## Now (see NEXT-PLAN.md)
-- [ ] Full audit: security, gameplay, UX, design, performance (owner: claude, in progress)
+- [x] Full audit: see AUDIT-2026-12-21.md and DATA-MAP.md (owner: claude)
+- [ ] Merge PR #5, first and alone (owner: liam to approve)
+- [ ] Safety fixes S4, S5, S7, S9, S10, P2, P3 (owner: codex, codex/audit-safety, after task 1)
+- [ ] Ending, "What we know" card, screen and design fixes G1 to G7, U1 to U6, D1, D3 (owner: claude, waiting for Liam)
+- [ ] S6 text check and P1 lighter polling (owner: unclaimed, before payments and before ads)
 - [ ] 0 Save selfie work and open its PR (owner: codex, codex/selfie-portraits)
 - [ ] 1 Spend guards, live on main (owner: codex, codex/spend-guards)
 - [ ] 2 Ready-made stories (owner: codex, codex/ready-made-stories; ask Liam before paid runs)
 - [ ] 3 Optional accounts and past games (owner: codex, codex/accounts)
 - [ ] 4 Passes and admin (owner: codex, codex/passes-admin)
 - [ ] 5 Stripe, $10 for 7 days (owner: codex, blocked on audit fixes, key rotation, Stripe account)
-- [ ] Review the unmerged stack #5 to #9 and selfies (owner: claude)
+- [ ] Line-by-line review of #6 to #9 and selfies (owner: claude; #5 reviewed, tip read during the audit)
 
 ## Liam
 - [ ] Upgrade Vercel and Supabase to Pro (owner: liam)

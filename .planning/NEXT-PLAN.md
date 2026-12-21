@@ -4,9 +4,8 @@
 This plan adds what is needed to charge for it. Where it disagrees with SPEC.md or
 SPRINT-PRD.txt, this file wins.
 
-Claude is running a full audit (security, gameplay, UX, design, performance) at the same
-time. Results will go in `.planning/AUDIT-2026-12-21.md`, with a note in CHANNEL.md.
-**Expect changes to come out of it.** See "Leave alone for now" below.
+The audit is done: `.planning/AUDIT-2026-12-21.md`. What we store is in
+`.planning/DATA-MAP.md`. The fixes are under "From the audit" below.
 
 ## Direction
 1. **Keep it lean.** Pick the simplest thing that works. No new vendors, no abstractions
@@ -115,12 +114,23 @@ Row-level security on for every table, with no policies, as now. Only the server
 Unique on `game_results (profile_id, game_id)`, so a retry can't save a game twice. Read
 email from Supabase Auth. Don't copy it.
 
-## Leave alone for now
-The audit is likely to change these. Bug fixes are fine; don't restructure them.
-- `useGame.ts` polling and the `GET /api/games/[code]` response
-- `prompt.ts` and `validate.ts`
-- The brief, room, voting and reveal screens
-- `next.config.mjs` and response headers
+## From the audit
+Codes such as S4 refer to the audit file.
+
+**Merge order.** #5 first and alone: it closes the known holes in the live site. Then
+spend guards. Then #6, #7, #8, #9 and selfies, running migrations 0003 to 0005 first.
+Every merge needs Liam's OK.
+
+**Codex, `codex/audit-safety`, after task 1:** S4 daily delete, S5 HMAC, S7 self-hosted
+fonts then headers, S9 logs, S10 cookies, P2 and P3 clean-up. S6 and P1 come later, as
+their own PRs. P1 must land before advertising.
+
+**Claude, game screens, once Liam approves:** G1 to G7, U1 to U6, D1 and D3, matched
+selfies. G1 needs a server change so the answer stays on the detective's phone until
+"Show everyone".
+
+Until those land, Codex should not restructure the brief, room, voting, reveal, lobby or
+join screens, or `prompt.ts`. Small additions for tasks 2 and 3 are fine.
 
 ## Dropped or replaced
 - The separate 2-room practice round. A ready-made story teaches the game better.
