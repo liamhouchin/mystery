@@ -27,7 +27,7 @@ function HowToPlay({ readAloud = false }: { readAloud?: boolean }) {
 
 const fullName = (v: GuestView) => ("surname" in v.role ? `${v.you.name} ${v.role.surname}` : v.you.name);
 const guestNames = (v: GuestView) => v.guests.map((g) => g.name);
-const moveFrom = (v: GuestView) => ({ from: { stage: v.stage, roomIndex: v.roomIndex } });
+export const moveFrom = (v: GuestView) => ({ from: { stage: v.stage, roomIndex: v.roomIndex } });
 
 function TalkAndAsk({ c, names }: { c: Character; names: string[] }) {
   return (
@@ -92,7 +92,7 @@ export function ReviewNotes({ v }: { v: GuestView }) {
 
 export function advanceWithCheck(v: GuestView, act: GuestScreenProps["act"]) {
   const waiting = v.voting?.waiting ?? [];
-  if (waiting.length && !window.confirm(`${waiting.join(", ")} still need to vote. Reveal now and skip those votes?`)) return;
+  if (waiting.length && !window.confirm(`${waiting.join(", ")} still need to vote. Close the vote without them?`)) return;
   return act("/advance", { from: { ...moveFrom(v).from, confirmMissing: waiting.length > 0 } });
 }
 

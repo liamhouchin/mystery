@@ -67,7 +67,13 @@ export type VotingView = {
   waiting: string[];
 };
 
+export type AwardKind = "fooled_everyone" | "first_right" | "wrongly_accused";
+
 export type RevealView = {
+  /** False while only the detective has the answer, to read aloud. */
+  shown: boolean;
+  awards: { kind: AwardKind; guestIds: string[] }[];
+  secrets: { guestId: string; text: string }[];
   murderer: PublicGuest;
   motive: string;
   method: string;
@@ -122,6 +128,9 @@ function revealedThrough(game: Game): number {
   return -1;
 }
 
+/** The detective reads the answer first. Moving one step past the last room shows it to everyone. */
+export const isAnswerShown = (game: Game) => game.stage === "reveal" && game.roomIndex >= game.config.rooms.length;
+
 export function generationRunning(game: Game, now: Date): boolean {
   return (
     game.stage === "generating" &&
@@ -165,6 +174,22 @@ export function verdict(game: Game, guests: Guest[], votes: Vote[]) {
   });
   const rightCount = tally.filter((t) => t.right).length;
   return { tally, rightCount, juryCount: jury.length, caught: rightCount * 2 > jury.length };
+}
+
+/** Small prizes, worked out from the ballots alone. */
+function awardsFor(game: Game, guests: Guest[], votes: Vote[]): RevealView["awards"] {
+  const culprit = game.murdererGuestId!;
+  const ballots = votes.filter(v => v.guestId !== culprit).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  if (!ballots.length) return [];
+  const right = ballots.find(v => v.suspectGuestId === culprit);
+  const awards: RevealView["awards"] = [
+    right ? { kind: "first_right", guestIds: [right.guestId] } : { kind: "fooled_everyone", guestIds: [culprit] },
+  ];
+  const blamed = guests.filter(g => g.id !== culprit)
+    .map(g => ({ id: g.id, count: ballots.filter(v => v.suspectGuestId === g.id).length }));
+  const most = Math.max(...blamed.map(b => b.count));
+  if (most) awards.push({ kind: "wrongly_accused", guestIds: blamed.filter(b => b.count === most).map(b => b.id) });
+  return awards;
 }
 
 export function buildView(
@@ -276,12 +301,19 @@ export function buildView(
   }
 
   let reveal: RevealView | null = null;
-  if (game.stage === "reveal" && game.mystery) {
+  const shown = isAnswerShown(game);
+  if (game.stage === "reveal" && game.mystery && (shown || isDetective)) {
     const s = game.mystery.solution;
     const v = verdict(game, guests, votes);
     const murderer = guests.find((g) => g.id === game.murdererGuestId);
     const mine = v.tally.find((t) => t.guestId === viewer.id);
     reveal = {
+      shown,
+      awards: awardsFor(game, guests, votes),
+      secrets: guests.flatMap(g => {
+        const text = characterOf(game, g.name)?.secret;
+        return text ? [{ guestId: g.id, text }] : [];
+      }),
       murderer: murderer ? publicGuest(game, murderer) : { id: "", name: s.murderer, surname: null },
       motive: s.motive,
       method: s.method,

@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { GuestScreenProps } from "./types";
 import { BriefScreen, RoomScreen } from "./screens/play";
-import { VotingScreen } from "./screens/end";
+import { RevealScreen, VotingScreen } from "./screens/end";
 
 function props(culprit: boolean) {
   const you = { id: "1", name: "Jo" };
@@ -61,4 +61,13 @@ it("asks once about missing players and never asks on a complete ballot", async 
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it("shows the same listening screen to the murderer and everyone else", () => {
+  const html = (culprit: boolean) => {
+    const p = props(culprit);
+    return renderToStaticMarkup(<RevealScreen {...p} v={{ ...p.v, stage: "reveal", reveal: null }} />);
+  };
+  expect(html(true)).toBe(html(false));
+  expect(html(true)).toContain("Listen to the detective");
 });

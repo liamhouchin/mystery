@@ -147,3 +147,10 @@
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+.awards { display: flex; flex-direction: column; gap: 12px; }
+.awards li { display: flex; align-items: center; gap: 16px; }
+.awards li > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.award-faces { display: flex; flex: none; }
+.award-faces .portrait { width: 56px; border-radius: 50%; }
+.award-faces .portrait + .portrait { margin-left: -22px; }
+.award-faces .portrait:nth-child(n + 4) { display: none; }
