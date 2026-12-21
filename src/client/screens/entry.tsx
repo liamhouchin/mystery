@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { View } from "@/server/view";
-import { api, setPending, setToken } from "../api";
+import { api, getToken, setPending, setToken } from "../api";
 import { Board, Button, Field, Hint, Label, Panel, Problem, Title, TopBar, Turning } from "../ui";
 
 type Base = Extract<View, { auth: "none" }>;
@@ -13,13 +13,15 @@ export function JoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
   const [name, setName] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [returning, setReturning] = useState(false);
+  if (returning) return <RejoinScreen v={v} onDone={onDone} back={() => setReturning(false)} />;
   const full = v.guests.length >= 8;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return setProblem("Type your first name.");
     setBusy(true);
-    const r = await api<{ token: string }>(`/${v.code}/join`, { body: { name: name.trim() } });
+    const r = await api<{ token: string }>(`/${v.code}/join`, { token: getToken(v.code), body: { name: name.trim() } });
     setBusy(false);
     if (!r.ok) return setProblem(r.message);
     setToken(v.code, r.data.token);
@@ -31,6 +33,8 @@ export function JoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
       <TopBar right={v.settingName.toUpperCase()} />
       <div className="cast-art" aria-hidden="true" />
       <Title sub={`A murder mystery for tonight. ${v.victimName} is about to die, and one of you did it.`}>You&apos;re invited</Title>
+      <ExitNotice v={v} />
+      <Button onClick={() => setReturning(true)} disabled={busy}>Already joined?</Button>
       {full ? (
         <Problem>The table is full. Eight guests at most.</Problem>
       ) : (
@@ -45,14 +49,19 @@ export function JoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
   );
 }
 
-/** After the start: a guest who lost their page picks who they are and waits to be let in. */
-export function RejoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
+function ExitNotice({ v }: { v: Base }) {
+  if (!v.reason) return null;
+  return <Problem>{v.reason === "removed" ? "The host removed you from the lobby." :
+    "Another phone took your seat. You’ve been signed out."}</Problem>;
+}
+
+export function RejoinScreen({ v, onDone, back }: { v: Base; onDone: () => void; back?: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function pick(guestId: string) {
     setBusy(true);
-    const r = await api<{ token: string }>(`/${v.code}/rejoin`, { body: { guestId } });
+    const r = await api<{ token: string }>(`/${v.code}/rejoin`, { token: getToken(v.code), body: { guestId } });
     setBusy(false);
     if (!r.ok) return setProblem(r.message);
     setPending(v.code, r.data.token);
@@ -62,7 +71,9 @@ export function RejoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
   return (
     <Board>
       <TopBar />
-      <Title sub="The game has started. If you were playing and lost your place, tap your name. The detective or host will let you back in.">
+      <ExitNotice v={v} />
+      {back && <Button onClick={back} disabled={busy}>Back</Button>}
+      <Title sub="Tap your name to ask for your seat back.">
         Which guest are you?
       </Title>
       <div className="flex flex-col gap-2">
@@ -78,16 +89,17 @@ export function RejoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
   );
 }
 
-export function PendingScreen({ v }: { v: Extract<View, { auth: "pending" }> }) {
+export function PendingScreen({ v, cancel, error }: { v: Extract<View, { auth: "pending" }>; cancel: () => void; error: string | null }) {
   return (
     <Board>
       <TopBar />
       <Title sub={`You asked to come back in as ${v.requestedAs.name}.`}>Waiting at the door</Title>
       <Panel>
-        <p className="m-0 text-base leading-relaxed">
-          The detective or host will see your request on their phone. Keep this page open; you&apos;re back in the moment they tap it.
-        </p>
+        <strong className="font-mono text-3xl tracking-widest">{v.shortCode}</strong>
+        <p>{v.instructions}</p>
       </Panel>
+      <Problem>{error}</Problem>
+      <Button onClick={cancel}>Cancel</Button>
       <Turning lines={["Someone's coming to the door...", "Footsteps in the hall...", "A key turns..."]} />
     </Board>
   );

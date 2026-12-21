@@ -20,13 +20,14 @@ export function Game({ code }: { code: string }) {
   if (v.auth === "none") {
     screen = v.stage === "lobby" ? <JoinScreen v={v} onDone={g.refresh} /> : <RejoinScreen v={v} onDone={g.refresh} />;
   } else if (v.auth === "pending") {
-    screen = <PendingScreen v={v} />;
+    screen = <PendingScreen v={v} cancel={() => g.act("/rejoin/cancel")} error={g.actionError} />;
   } else {
     const props: GuestScreenProps = { v, act: g.act, busy: g.busy, actionError: g.actionError };
     screen = (
       <>
         <MoveCue v={v} />
         <Knocks v={v} act={g.act} />
+        {g.rejoinError && <div role="alert" className="text-center">{g.rejoinError}</div>}
         {v.stage === "lobby" ? <LobbyScreen {...props} />
           : v.stage === "generating" ? <GeneratingScreen {...props} />
           : v.stage === "briefs" ? <BriefScreen {...props} />
@@ -103,16 +104,16 @@ function MoveCue({ v }: { v: GuestView }) {
 function Knocks({ v, act }: { v: GuestView; act: GuestScreenProps["act"] }) {
   if (!v.rejoinRequests.length) return null;
   return (
-    <div className="sticky z-40 mx-auto flex w-full max-w-[440px] flex-col gap-2 px-5 pt-3" style={{ top: "env(safe-area-inset-top, 0px)" }}>
+    <div className="sticky z-40 mx-auto flex max-h-[50dvh] overflow-y-auto w-full max-w-[440px] flex-col gap-2 px-5 pt-3" style={{ top: "env(safe-area-inset-top, 0px)" }}>
       {v.rejoinRequests.map((g) => (
-        <div key={g.id} role="alert" className="flex flex-col gap-2.5 rounded-md bg-paper p-3.5 text-ink">
-          <p className="m-0 text-[15px] font-medium">{g.name} wants to come back in.</p>
+        <div key={g.requestId} role="alert" className="flex flex-col gap-2.5 rounded-md bg-paper p-3.5 text-ink">
+          <p className="m-0 text-[15px] font-medium">{g.own ? "Someone is asking to join as you." : `${g.name} wants to come back in.`} Match code <strong>{g.shortCode}</strong>.</p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => act("/rejoin/answer", { guestId: g.id, approve: false })} className="min-h-[44px] flex-1 rounded-md border border-ink bg-transparent font-sans text-sm font-semibold text-ink">
-              Refuse
+            <button type="button" onClick={() => act("/rejoin/answer", { requestId: g.requestId, approve: false })} className="min-h-[44px] flex-1 rounded-md border border-ink bg-transparent font-sans text-sm font-semibold text-ink">
+              {g.own ? "That’s not me" : "Refuse"}
             </button>
-            <button type="button" onClick={() => act("/rejoin/answer", { guestId: g.id, approve: true })} className="min-h-[44px] flex-1 rounded-md border-0 bg-red font-sans text-sm font-semibold text-white">
-              Let {g.name} in
+            <button type="button" disabled={g.waiting} onClick={() => act("/rejoin/answer", { requestId: g.requestId, approve: true })} className="min-h-[44px] flex-1 rounded-md border-0 bg-red font-sans text-sm font-semibold text-white">
+              {g.waiting ? "Waiting for approval" : g.own ? "That’s me" : `Let ${g.name} in`}
             </button>
           </div>
         </div>

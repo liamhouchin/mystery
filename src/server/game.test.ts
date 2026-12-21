@@ -335,10 +335,12 @@ describe("coming back in", () => {
     expect(waiting.auth).toBe("pending");
     expect(JSON.stringify(waiting)).not.toContain("SECRET-Laura");
 
-    expect(await game.answerRejoin(d, l.code, l.tokens.Mike!, l.id("Laura"), true)).toEqual({ ok: false, error: "not_yours" });
     const erin = guestView(must(await game.view(d, l.code, l.tokens.Erin!)));
     expect(erin.rejoinRequests.map((g) => g.name)).toEqual(["Laura"]);
-    must(await game.answerRejoin(d, l.code, l.tokens.Erin!, l.id("Laura"), true));
+    const requestId = erin.rejoinRequests[0]!.requestId;
+    expect(await game.answerRejoin(d, l.code, l.tokens.Mike!, requestId, true)).toEqual({ ok: false, error: "not_yours" });
+    must(await game.answerRejoin(d, l.code, l.tokens.Laura!, requestId, true));
+    must(await game.answerRejoin(d, l.code, l.tokens.Erin!, requestId, true));
 
     const back = guestView(must(await game.view(d, l.code, pending)));
     expect(back.you.name).toBe("Laura");
@@ -350,8 +352,8 @@ describe("coming back in", () => {
   it("a refused request leaves the guest's old token working", async () => {
     const { d } = setup();
     const l = await started(d);
-    const pending = must(await game.requestRejoin(d, l.code, l.id("Laura"))).token;
-    must(await game.answerRejoin(d, l.code, l.tokens.Liam!, l.id("Laura"), false));
+    const { token: pending, requestId } = must(await game.requestRejoin(d, l.code, l.id("Laura")));
+    must(await game.answerRejoin(d, l.code, l.tokens.Liam!, requestId, false));
     expect(must(await game.view(d, l.code, pending)).auth).toBe("none");
     expect(must(await game.view(d, l.code, l.tokens.Laura!)).auth).toBe("guest");
   });
@@ -380,4 +382,199 @@ describe("lobby portraits", () => {
     expect(await save(tokens.Tim!, look)).toMatchObject({ error: "started" });
     await check();
   });
+});
+
+describe("seat recovery", () => {
+  async function recovery(target = "Laura", combined = false) {
+    const ctx = setup();
+    const { d, tick } = ctx;
+    const l = await lobby(d);
+    const { code, tokens, id } = l;
+    if (combined) must(await game.setDetective(d, code, tokens.Liam!, id("Liam")));
+    must(await game.generate(d, code, tokens.Liam!));
+    tick(31_000);
+    const see = async (token: string) => must(await game.view(d, code, token));
+    const ask = async () => must(await game.requestRejoin(d, code, id(target)));
+    const answer = (name: string, requestId: string, yes = true) =>
+      game.answerRejoin(d, code, tokens[name]!, requestId, yes);
+    return { ...ctx, ...l, see, ask, answer };
+  }
+
+  it("matches codes, closes competing requests and never shows a stranger a role", async () => {
+    const { ask, answer, see, tokens } = await recovery();
+    const real = await ask(), other = await ask();
+    const banners = guestView(await see(tokens.Liam!)).rejoinRequests;
+    expect(banners).toHaveLength(2);
+    expect(new Set(banners.map(b => b.shortCode)).size).toBe(2);
+    expect(await see(real.token)).toMatchObject({ auth: "pending", shortCode: banners.find(b => b.requestId === real.requestId)!.shortCode });
+    must(await answer("Liam", real.requestId));
+    expect(guestView(await see(real.token)).you.name).toBe("Laura");
+    expect(await see(other.token)).not.toHaveProperty("role");
+    expect(await see(tokens.Laura!)).toMatchObject({ auth: "none", reason: "replaced" });
+  });
+
+  it("resolves simultaneous answers once", async () => {
+    const { ask, answer } = await recovery();
+    const r = await ask();
+    const results = await Promise.all([answer("Liam", r.requestId), answer("Erin", r.requestId, false)]);
+    expect(results.filter(r => r.ok)).toHaveLength(1);
+    expect(results).toContainEqual({ ok: false, error: "answered" });
+  });
+
+  it("caps simultaneous requests and releases a cancelled slot", async () => {
+    const { d, code, id, ask } = await recovery();
+    const r = await ask();
+    const results = await Promise.all(Array.from({ length: 5 }, () => game.requestRejoin(d, code, id("Laura"))));
+    expect(results.filter(r => r.ok)).toHaveLength(2);
+    must(await game.cancelRejoin(d, code, r.token));
+    await ask();
+  });
+
+  it("requires the active phone's consent and lets it refuse", async () => {
+    const { ask, answer, see, tokens } = await recovery();
+    await see(tokens.Laura!);
+    for (const agree of [false, true]) {
+      const r = await ask();
+      must(await answer("Liam", r.requestId));
+      expect((await see(r.token)).auth).toBe("pending");
+      expect(guestView(await see(tokens.Laura!)).rejoinRequests[0]?.requestId).toBe(r.requestId);
+      must(await answer("Laura", r.requestId, agree));
+      expect((await see(r.token)).auth).toBe(agree ? "guest" : "none");
+    }
+  });
+
+  it("throttles presence without changing the game version", async () => {
+    const { store, tick, see, tokens, id } = await recovery();
+    const last = () => store.guestRows.get(id("Mike"))!.lastSeenAt;
+    const before = last();
+    const v = await see(tokens.Mike!);
+    expect(last()).not.toBe(before);
+    const first = last();
+    tick(14_999);
+    await see(tokens.Mike!);
+    expect(last()).toBe(first);
+    tick(1);
+    expect((await see(tokens.Mike!)).version).toBe(v.version);
+    expect(last()).not.toBe(first);
+  });
+
+  it.each([true, false])("needs two distinct peers when leadership is lost (combined %s)", async combined => {
+    const { ask, answer, see } = await recovery("Liam", combined);
+    const r = await ask();
+    must(await answer("Mike", r.requestId));
+    await answer("Mike", r.requestId);
+    expect((await see(r.token)).auth).toBe("pending");
+    must(await answer("Emily", r.requestId));
+    expect((await see(r.token)).auth).toBe("guest");
+  });
+});
+
+const small = { hostName: "Lee", victimName: "Pat Smith", victimTie: "Our friend",
+  mood: "dry_serious", roomCount: 3, minutesPerRoom: 10 };
+
+it("recovers a two-person lobby with one approval", async () => {
+  const { d, tick } = setup();
+  const { code, token } = must(await game.createGame(d, small, "one"));
+  const peer = must(await game.join(d, code, "Joe"));
+  const host = guestView(must(await game.view(d, code, token))).you.id;
+  tick(31_000);
+  const r = must(await game.requestRejoin(d, code, host));
+  must(await game.answerRejoin(d, code, peer.token, r.requestId, true));
+  expect(guestView(must(await game.view(d, code, r.token))).you.isHost).toBe(true);
+});
+
+it("lets only the host remove another lobby seat, clearing its look and detective", async () => {
+  const { d, store } = setup();
+  const { code, tokens, id } = await lobby(d);
+  const remove = (who: string, target: string) => game.removeGuest(d, code, tokens[who]!, id(target));
+  must(await game.setAppearance(d, code, tokens.Erin!, { portrait: 1, accessory: 1 }));
+  expect((await remove("Mike", "Erin")).ok).toBe(false);
+  expect((await remove("Liam", "Liam")).ok).toBe(false);
+  expect(must(await remove("Liam", "Erin")).detectiveId).toBeNull();
+  expect((await store.gameByCode(code))!.config.appearances?.[id("Erin")]).toBeUndefined();
+  expect(must(await game.view(d, code, tokens.Erin!))).toMatchObject({ auth: "none", reason: "removed" });
+  must(await game.setDetective(d, code, tokens.Liam!, id("Mike")));
+  must(await game.generate(d, code, tokens.Liam!));
+  expect((await remove("Liam", "Mike")).ok).toBe(false);
+});
+
+it("returns the existing seat on join", async () => {
+  const { d } = setup();
+  const { code, tokens } = await lobby(d);
+  expect(must(await game.join(d, code, "Other", tokens.Mike)).token).toBe(tokens.Mike);
+});
+it("rejects a victim name collision at creation and join", async () => {
+  const { d } = setup();
+  expect((await game.createGame(d, { ...small, hostName: " PAT " }, "one")).ok).toBe(false);
+  const { code } = must(await game.createGame(d, small, "one"));
+  expect((await game.join(d, code, "pat")).ok).toBe(false);
+});
+it("rejects an insert delayed until after Start", async () => {
+  const { d, store } = setup();
+  const { code, tokens } = await lobby(d);
+  const insert = store.insertGuest.bind(store);
+  store.insertGuest = async guest => {
+    must(await game.generate(d, code, tokens.Liam!));
+    return insert(guest);
+  };
+  expect(await game.join(d, code, "Late")).toEqual({ ok: false, error: "started" });
+});
+it("retries detective conflicts and reports busy if none save", async () => {
+  const { d, store } = setup();
+  const { code, tokens, id } = await lobby(d);
+  const update = store.updateGame.bind(store);
+  let skip = 1;
+  store.updateGame = async (...args) => skip-- > 0 ? null : update(...args);
+  const choose = () => game.setDetective(d, code, tokens.Liam!, id("Mike"));
+  expect(must(await choose()).detectiveId).toBe(id("Mike"));
+  skip = 10;
+  expect(await choose()).toEqual({ ok: false, error: "busy" });
+});
+
+it("offers recovery in a full lobby and shows the request code and Cancel", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { JoinScreen, PendingScreen } = await import("@/client/screens/entry");
+  const { d } = setup();
+  const { code, id } = await lobby(d);
+  must(await game.join(d, code, "Sam"));
+  must(await game.join(d, code, "Al"));
+  const v = must(await game.view(d, code, null));
+  if (v.auth !== "none") throw new Error("unexpected seat");
+  expect(renderToStaticMarkup(createElement(JoinScreen, { v, onDone() {} }))).toContain("Already joined?");
+  const r = must(await game.requestRejoin(d, code, id("Laura")));
+  const waiting = must(await game.view(d, code, r.token));
+  if (waiting.auth !== "pending") throw new Error("expected pending request");
+  const html = renderToStaticMarkup(createElement(PendingScreen, { v: waiting, cancel() {}, error: null }));
+  expect(html).toContain(waiting.shortCode);
+  expect(html).toContain("Cancel");
+});
+
+it("rechecks consent if the old phone wakes during approval", async () => {
+  const { d, store, tick } = setup();
+  const { code, tokens, id } = await started(d);
+  tick(31_000);
+  must(await game.view(d, code, tokens.Liam!));
+  const r = must(await game.requestRejoin(d, code, id("Laura")));
+  const save = store.changeSeat.bind(store);
+  store.changeSeat = async (...args) => {
+    store.changeSeat = save;
+    must(await game.view(d, code, tokens.Laura!));
+    return save(...args);
+  };
+  must(await game.answerRejoin(d, code, tokens.Liam!, r.requestId, true));
+  expect(must(await game.view(d, code, r.token)).auth).toBe("pending");
+  tick(300_000);
+  expect(must(await game.view(d, code, r.token)).auth).toBe("none");
+  expect(await game.answerRejoin(d, code, tokens.Liam!, r.requestId, true)).toMatchObject({ error: "answered" });
+});
+
+it("keeps a generation result when a phone asks to rejoin during writing", async () => {
+  const { d } = setup();
+  const { code, tokens, id } = await lobby(d);
+  d.attempt = async input => {
+    must(await game.requestRejoin(d, code, id("Laura")));
+    return passing(input);
+  };
+  expect(must(await game.generate(d, code, tokens.Liam!)).stage).toBe("briefs");
 });

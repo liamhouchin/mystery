@@ -40,6 +40,7 @@ export type Game = {
   murdererGuestId: string | null;
   roomStartedAt: string | null;
   version: number;
+  seatRevision: number;
   creatorKey: string;
   createdAt: string;
 };
@@ -50,15 +51,27 @@ export type Guest = {
   name: string;
   tokenHash: string;
   joinedAt: string;
-  rejoinTokenHash: string | null;
-  rejoinRequestedAt: string | null;
+  lastSeenAt: string;
 };
+
+export type Rejoin = {
+  id: string;
+  guestId: string;
+  tokenHash: string;
+  shortCode: string;
+  requestedAt: string;
+  approvals: string[];
+};
+
+export type ExitReason = "removed" | "replaced";
+export type SeatChange =
+  | { kind: "remove"; guestId: string }
+  | { kind: "request"; request: Rejoin }
+  | { kind: "answer"; request: Rejoin; status: "open" | "approved" | "refused" };
 
 export type Vote = { gameId: string; guestId: string; suspectGuestId: string; createdAt: string };
 
-export type GamePatch = Partial<Omit<Game, "id" | "code" | "version" | "creatorKey" | "createdAt">>;
-export type GuestPatch = Partial<Pick<Guest, "tokenHash" | "rejoinTokenHash" | "rejoinRequestedAt">>;
-
+export type GamePatch = Partial<Omit<Game, "id" | "code" | "version" | "seatRevision" | "creatorKey" | "createdAt">>;
 /** Storage. The Supabase version runs in production; the memory version runs in tests. */
 export interface Store {
   insertGame(game: Game): Promise<void>;
@@ -69,10 +82,13 @@ export interface Store {
    * changed it first.
    */
   updateGame(id: string, expectedVersion: number, patch: GamePatch): Promise<Game | null>;
-  insertGuest(guest: Guest): Promise<"ok" | "duplicate">;
+  insertGuest(guest: Guest): Promise<"ok" | "duplicate" | "started" | "full">;
   guests(gameId: string): Promise<Guest[]>;
-  updateGuest(id: string, patch: GuestPatch): Promise<void>;
-  deleteGuest(id: string): Promise<void>;
+  markSeen(guest: Guest, now: string): Promise<void>;
+  requests(gameId: string): Promise<Rejoin[]>;
+  exitReason(gameId: string, hash: string): Promise<ExitReason | null>;
+  // Compare both revisions under the game row lock. Retry stale decisions from scratch.
+  changeSeat(game: Game, change: SeatChange, now: string): Promise<boolean>;
   insertVote(vote: Vote): Promise<"ok" | "duplicate">;
   votes(gameId: string): Promise<Vote[]>;
   countGamesSince(since: string, creatorKey?: string): Promise<number>;

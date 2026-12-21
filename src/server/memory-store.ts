@@ -1,4 +1,4 @@
-import type { Game, GamePatch, Guest, GuestPatch, Store, Vote } from "./types";
+import type { Game, GamePatch, Guest, ExitReason, Rejoin, SeatChange, Store, Vote } from "./types";
 
 const copy = <T>(x: T): T => structuredClone(x);
 
@@ -6,6 +6,8 @@ const copy = <T>(x: T): T => structuredClone(x);
 export class MemoryStore implements Store {
   games = new Map<string, Game>();
   guestRows = new Map<string, Guest>();
+  private open = new Map<string, Rejoin>();
+  private exits = new Map<string, Map<string, ExitReason>>();
   voteRows: Vote[] = [];
 
   async insertGame(game: Game) {
@@ -27,11 +29,15 @@ export class MemoryStore implements Store {
   }
 
   async insertGuest(guest: Guest) {
+    const game = this.games.get(guest.gameId);
+    if (game?.stage !== "lobby") return "started" as const;
+    if ([...this.guestRows.values()].filter(g => g.gameId === game.id).length >= 8) return "full" as const;
     const clash = [...this.guestRows.values()].some(
       (x) => x.gameId === guest.gameId && x.name.toLowerCase() === guest.name.toLowerCase(),
     );
     if (clash) return "duplicate" as const;
     this.guestRows.set(guest.id, copy(guest));
+    game.version++;
     return "ok" as const;
   }
 
@@ -42,13 +48,50 @@ export class MemoryStore implements Store {
       .map(copy);
   }
 
-  async updateGuest(id: string, patch: GuestPatch) {
-    const g = this.guestRows.get(id);
-    if (g) this.guestRows.set(id, { ...g, ...patch });
+  async markSeen(guest: Guest, now: string) {
+    const row = this.guestRows.get(guest.id);
+    if (row?.tokenHash !== guest.tokenHash || Date.parse(now) - Date.parse(row.lastSeenAt) < 15_000) return;
+    row.lastSeenAt = now;
+    this.games.get(row.gameId)!.seatRevision++;
   }
 
-  async deleteGuest(id: string) {
-    this.guestRows.delete(id);
+  async requests(gameId: string) {
+    return [...this.open.values()].filter(r => this.guestRows.get(r.guestId)?.gameId === gameId).map(copy);
+  }
+
+  async exitReason(gameId: string, hash: string) {
+    return this.exits.get(gameId)?.get(hash) ?? null;
+  }
+
+  async changeSeat(game: Game, change: SeatChange, now: string) {
+    const current = this.games.get(game.id);
+    if (!current || current.version !== game.version || current.seatRevision !== game.seatRevision) return false;
+    const guest = this.guestRows.get(change.kind === "remove" ? change.guestId : change.request.guestId);
+    if (guest?.gameId !== game.id) return false;
+    current.seatRevision++;
+    for (const r of this.open.values()) {
+      if (r.guestId === guest.id && Date.parse(now) - Date.parse(r.requestedAt) >= 300_000) this.open.delete(r.id);
+    }
+    if (change.kind === "request" || (change.kind === "answer" && change.status === "open")) {
+      this.open.set(change.request.id, copy(change.request));
+    } else if (change.kind === "answer" && change.status === "refused") {
+      this.open.delete(change.request.id);
+    } else {
+      for (const r of this.open.values()) if (r.guestId === guest.id) this.open.delete(r.id);
+      const exits = this.exits.get(game.id) ?? new Map<string, ExitReason>();
+      exits.set(guest.tokenHash, change.kind === "remove" ? "removed" : "replaced");
+      this.exits.set(game.id, exits);
+      if (change.kind === "remove") {
+        this.guestRows.delete(guest.id);
+        delete current.config.appearances?.[guest.id];
+        if (current.detectiveGuestId === guest.id) current.detectiveGuestId = null;
+        current.version++;
+      } else {
+        guest.tokenHash = change.request.tokenHash;
+        guest.lastSeenAt = now;
+      }
+    }
+    return true;
   }
 
   async insertVote(vote: Vote) {
@@ -71,6 +114,8 @@ export class MemoryStore implements Store {
     for (const g of [...this.games.values()]) {
       if (g.createdAt < before) {
         this.games.delete(g.id);
+        this.exits.delete(g.id);
+        for (const r of await this.requests(g.id)) this.open.delete(r.id);
         for (const x of [...this.guestRows.values()]) if (x.gameId === g.id) this.guestRows.delete(x.id);
         this.voteRows = this.voteRows.filter((v) => v.gameId !== g.id);
       }

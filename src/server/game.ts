@@ -1,12 +1,12 @@
 import { accessories, portraitCount } from "@/lib/appearance";
 import { z } from "zod";
 import { attemptMystery, addUsage, zeroUsage, type AttemptResult, type PreviousAttempt } from "@/lib/engine/generate";
-import { MOODS, pickMurderer, type GenerationInput } from "@/lib/engine/input";
+import { MOODS, sharesVictimName, pickMurderer, type GenerationInput } from "@/lib/engine/input";
 import { roomsForSetting } from "@/lib/engine/rooms";
 import { PRESETS, presetById, presetRooms } from "@/lib/engine/settings";
 import type { Room } from "@/lib/engine/input";
 import { hashToken, newCode, newId, newToken, normaliseCode } from "./tokens";
-import type { Game, Guest, Store } from "./types";
+import type { Game, Guest, Rejoin, Store } from "./types";
 import { approversFor, buildView, generationRunning, MAX_ATTEMPTS_PER_RUN, MAX_RUNS, type View } from "./view";
 
 /**
@@ -30,6 +30,9 @@ export type Deps = {
 export type ErrorCode =
   | "not_found"
   | "bad_request"
+  | "answered"
+  | "too_many_requests"
+  | "victim_name"
   | "name_taken"
   | "full"
   | "started"
@@ -45,12 +48,15 @@ export type ErrorCode =
 export const ERROR_COPY: Record<ErrorCode, string> = {
   not_found: "There is no gathering with that code.",
   bad_request: "Something in that was not quite right. Try again.",
+  answered: "This request was already answered or expired.",
+  too_many_requests: "Three requests are waiting. Try again in a few minutes.",
+  victim_name: "Choose a different name from the victim’s first name.",
   name_taken: "That name is already at the table.",
   full: "The table is full. Eight guests at most.",
   started: "The evening has already begun.",
   not_yours: "That is not yours to do.",
   not_ready: "A gathering needs four to eight guests and a detective.",
-  busy: "The story is still being written.",
+  busy: "The game changed. Try again.",
   out_of_tries: "The story would not come together tonight.",
   sealed: "Your answer is already sealed.",
   rate_limited: "Too many gatherings today. Try again tomorrow.",
@@ -81,19 +87,27 @@ export const CreateGameBody = z.object({
 // ---------------------------------------------------------------------------
 // Reading
 
-type Loaded = { game: Game; guests: Guest[]; viewer: Guest | null; pending: Guest | null };
+type Loaded = { game: Game; guests: Guest[]; viewer: Guest | null };
 
 async function load(d: Deps, code: string, token: string | null): Promise<Result<Loaded>> {
   const game = await d.store.gameByCode(normaliseCode(code));
   if (!game) return err("not_found");
   const guests = await d.store.guests(game.id);
   const h = token ? hashToken(token) : null;
-  return ok({
-    game,
-    guests,
-    viewer: (h && guests.find((g) => g.tokenHash === h)) || null,
-    pending: (h && guests.find((g) => g.rejoinTokenHash === h)) || null,
-  });
+  const viewer = guests.find(g => g.tokenHash === h) ?? null;
+  const now = nowOf(d);
+  if (viewer && now.getTime() - Date.parse(viewer.lastSeenAt) >= 15_000) {
+    await d.store.markSeen(viewer, now.toISOString());
+    // The seat could have changed while we were recording presence.
+    const fresh = await d.store.guests(game.id);
+    return ok({ game, guests: fresh, viewer: fresh.find(g => g.tokenHash === h) ?? null });
+  }
+  return ok({ game, guests, viewer });
+}
+
+async function openRequests(d: Deps, game: Game) {
+  const now = nowOf(d).getTime();
+  return (await d.store.requests(game.id)).filter(r => now - Date.parse(r.requestedAt) < 300_000);
 }
 
 /** Moves the game to its next version so every phone refreshes. */
@@ -108,9 +122,18 @@ async function touch(d: Deps, game: Game): Promise<void> {
 export async function view(d: Deps, code: string, token: string | null): Promise<Result<View>> {
   const l = await load(d, code, token);
   if (!l.ok) return l;
-  const { game, guests, viewer, pending } = l.value;
+  const { game, guests } = l.value;
+  let { viewer } = l.value;
+  const requests = token ? await openRequests(d, game) : [];
+  const hash = token && hashToken(token);
+  const pending = requests.find(r => r.tokenHash === hash);
+  const reason = !viewer && !pending && hash ? await d.store.exitReason(game.id, hash) : null;
+  // Approval may have landed between reading guests and requests.
+  if (!viewer && !pending && hash && !reason) {
+    viewer = (await d.store.guests(game.id)).find(g => g.tokenHash === hash) ?? null;
+  }
   const votes = game.stage === "voting" || game.stage === "reveal" ? await d.store.votes(game.id) : [];
-  return ok(buildView(game, guests, votes, viewer, pending, nowOf(d)));
+  return ok(buildView(game, guests, votes, viewer, pending, nowOf(d), requests, reason));
 }
 
 // ---------------------------------------------------------------------------
@@ -124,6 +147,7 @@ export async function createGame(
   const parsed = CreateGameBody.safeParse(body);
   if (!parsed.success) return err("bad_request");
   const b = parsed.data;
+  if (sharesVictimName(b.hostName, b.victimName)) return err("victim_name");
   const now = nowOf(d);
   const limits = d.limits ?? DEFAULT_LIMITS;
 
@@ -167,6 +191,7 @@ export async function createGame(
     murdererGuestId: null,
     roomStartedAt: null,
     version: 0,
+    seatRevision: 0,
     creatorKey,
     createdAt: now.toISOString(),
   };
@@ -182,35 +207,31 @@ export async function createGame(
   }
   await d.store.insertGuest({
     id: hostId, gameId: game.id, name: b.hostName, tokenHash: hashToken(token),
-    joinedAt: now.toISOString(), rejoinTokenHash: null, rejoinRequestedAt: null,
+    joinedAt: now.toISOString(), lastSeenAt: nowOf(d).toISOString(),
   });
   return ok({ code: game.code, token });
 }
 
-export async function join(d: Deps, code: string, rawName: unknown): Promise<Result<{ token: string }>> {
+export async function join(d: Deps, code: string, rawName: unknown, existing: string | null = null): Promise<Result<{ token: string }>> {
+  const l = await load(d, code, existing);
+  if (!l.ok) return l;
+  const { game, guests, viewer } = l.value;
+  if (existing && viewer) return ok({ token: existing });
   const name = Name.safeParse(rawName);
   if (!name.success) return err("bad_request");
-  const l = await load(d, code, null);
-  if (!l.ok) return l;
-  const { game, guests } = l.value;
   if (game.stage !== "lobby") return err("started");
+  if (sharesVictimName(name.data, game.config.victim.name)) return err("victim_name");
   if (guests.length >= 8) return err("full");
 
   const token = newToken();
   const id = newId();
   const inserted = await d.store.insertGuest({
     id, gameId: game.id, name: name.data, tokenHash: hashToken(token),
-    joinedAt: nowOf(d).toISOString(), rejoinTokenHash: null, rejoinRequestedAt: null,
+    joinedAt: nowOf(d).toISOString(), lastSeenAt: nowOf(d).toISOString(),
   });
   if (inserted === "duplicate") return err("name_taken");
 
-  // Two guests joining at the same moment can both pass the count above.
-  const after = await d.store.guests(game.id);
-  if (after.length > 8 && after.findIndex((g) => g.id === id) >= 8) {
-    await d.store.deleteGuest(id);
-    return err("full");
-  }
-  await touch(d, game);
+  if (inserted !== "ok") return err(inserted);
   return ok({ token });
 }
 
@@ -239,15 +260,30 @@ export async function setAppearance(d: Deps, code: string, token: string | null,
 }
 
 export async function setDetective(d: Deps, code: string, token: string | null, guestId: unknown): Promise<Result<View>> {
-  const l = await load(d, code, token);
-  if (!l.ok) return l;
-  const { game, guests, viewer } = l.value;
-  if (!viewer) return err("unauthorised");
-  if (viewer.id !== game.hostGuestId) return err("not_yours");
-  if (game.stage !== "lobby") return err("started");
-  if (typeof guestId !== "string" || !guests.some((g) => g.id === guestId)) return err("bad_request");
-  await d.store.updateGame(game.id, game.version, { detectiveGuestId: guestId });
-  return view(d, code, token);
+  for (let i = 0; i < 5; i++) {
+    const l = await load(d, code, token);
+    if (!l.ok) return l;
+    const { game, guests, viewer } = l.value;
+    if (!viewer) return err("unauthorised");
+    if (viewer.id !== game.hostGuestId) return err("not_yours");
+    if (game.stage !== "lobby") return err("started");
+    if (typeof guestId !== "string" || !guests.some((g) => g.id === guestId)) return err("bad_request");
+    if (await d.store.updateGame(game.id, game.version, { detectiveGuestId: guestId })) return view(d, code, token);
+  }
+  return err("busy");
+}
+
+export async function removeGuest(d: Deps, code: string, token: string | null, guestId: unknown): Promise<Result<View>> {
+  for (let i = 0; i < 5; i++) {
+    const l = await load(d, code, token);
+    if (!l.ok) return l;
+    const { game, guests, viewer } = l.value;
+    if (!viewer || viewer.id !== game.hostGuestId || guestId === viewer.id) return err("not_yours");
+    if (game.stage !== "lobby") return err("started");
+    if (typeof guestId !== "string" || !guests.some(g => g.id === guestId)) return err("bad_request");
+    if (await d.store.changeSeat(game, { kind: "remove", guestId }, nowOf(d).toISOString())) return view(d, code, token);
+  }
+  return err("busy");
 }
 
 // ---------------------------------------------------------------------------
@@ -419,43 +455,65 @@ export async function vote(d: Deps, code: string, token: string | null, suspectI
 // ---------------------------------------------------------------------------
 // Coming back in
 
-/**
- * A guest without a working token asks to come back in as themselves. They
- * get a pending token that does nothing until the host or detective approves,
- * so nobody can read another guest's secret by tapping their name.
- */
-export async function requestRejoin(d: Deps, code: string, guestId: unknown): Promise<Result<{ token: string }>> {
-  const l = await load(d, code, null);
-  if (!l.ok) return l;
-  const { game, guests } = l.value;
-  const g = guests.find((x) => x.id === guestId);
-  if (!g) return err("bad_request");
+export async function requestRejoin(d: Deps, code: string, guestId: unknown): Promise<Result<{ token: string; requestId: string }>> {
   const token = newToken();
-  await d.store.updateGuest(g.id, { rejoinTokenHash: hashToken(token), rejoinRequestedAt: nowOf(d).toISOString() });
-  await touch(d, game);
-  return ok({ token });
+  for (let i = 0; i < 5; i++) {
+    const l = await load(d, code, null);
+    if (!l.ok) return l;
+    const { game, guests } = l.value;
+    if (typeof guestId !== "string" || !guests.some(g => g.id === guestId)) return err("bad_request");
+    const open = await openRequests(d, game);
+    if (open.filter(r => r.guestId === guestId).length >= 3) return err("too_many_requests");
+    let shortCode = newCode().slice(0, 4);
+    while (open.some(r => r.shortCode === shortCode)) shortCode = newCode().slice(0, 4);
+    const request: Rejoin = {
+      id: newId(), guestId, tokenHash: hashToken(token), shortCode,
+      requestedAt: nowOf(d).toISOString(), approvals: [],
+    };
+    if (await d.store.changeSeat(game, { kind: "request", request }, request.requestedAt)) {
+      return ok({ token, requestId: request.id });
+    }
+  }
+  return err("busy");
+}
+
+export async function cancelRejoin(d: Deps, code: string, token: string | null): Promise<Result<View>> {
+  if (!token) return err("unauthorised");
+  for (let i = 0; i < 5; i++) {
+    const game = await d.store.gameByCode(normaliseCode(code));
+    if (!game) return err("not_found");
+    const request = (await openRequests(d, game)).find(r => r.tokenHash === hashToken(token));
+    if (!request) return err("answered");
+    if (await d.store.changeSeat(game, { kind: "answer", request, status: "refused" }, nowOf(d).toISOString())) {
+      return view(d, code, null);
+    }
+  }
+  return err("busy");
 }
 
 export async function answerRejoin(
-  d: Deps,
-  code: string,
-  token: string | null,
-  guestId: unknown,
-  approve: unknown,
+  d: Deps, code: string, token: string | null, requestId: unknown, approve: unknown,
 ): Promise<Result<View>> {
-  const l = await load(d, code, token);
-  if (!l.ok) return l;
-  const { game, guests, viewer } = l.value;
-  if (!viewer) return err("unauthorised");
-  const g = guests.find((x) => x.id === guestId);
-  if (!g || !g.rejoinTokenHash || typeof approve !== "boolean") return err("bad_request");
-  if (!approversFor(game, guests, g.id).includes(viewer.id)) return err("not_yours");
-  await d.store.updateGuest(
-    g.id,
-    approve
-      ? { tokenHash: g.rejoinTokenHash, rejoinTokenHash: null, rejoinRequestedAt: null }
-      : { rejoinTokenHash: null, rejoinRequestedAt: null },
-  );
-  await touch(d, game);
-  return view(d, code, token);
+  if (typeof requestId !== "string" || typeof approve !== "boolean") return err("bad_request");
+  for (let i = 0; i < 5; i++) {
+    const l = await load(d, code, token);
+    if (!l.ok) return l;
+    const { game, guests, viewer } = l.value;
+    const request = (await openRequests(d, game)).find(r => r.id === requestId);
+    if (!request) return err("answered");
+    if (!viewer) return err("unauthorised");
+    const now = nowOf(d);
+    const rule = approversFor(game, guests, request.guestId, now);
+    if (viewer.id !== request.guestId && !rule.ids.includes(viewer.id)) return err("not_yours");
+    const approvals = new Set(request.approvals);
+    approvals.add(viewer.id);
+    const enough = rule.ids.filter(id => approvals.has(id)).length >= rule.required;
+    const consent = !rule.active || approvals.has(request.guestId);
+    const status = !approve ? "refused" : enough && consent ? "approved" : "open";
+    request.approvals = [...approvals];
+    if (await d.store.changeSeat(game, { kind: "answer", request, status }, now.toISOString())) {
+      return view(d, code, token);
+    }
+  }
+  return err("busy");
 }

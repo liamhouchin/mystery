@@ -19,6 +19,7 @@ export function useGame(code: string) {
   const [notFound, setNotFound] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [rejoinError, setRejoinError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const failures = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,7 +45,9 @@ export function useGame(code: string) {
   );
 
   const refresh = useCallback(async () => {
-    const r = await api(`/${code}`, { token: token() });
+    const sent = token();
+    const r = await api(`/${code}`, { token: sent });
+    if (sent !== token()) return;
     if (r.ok) {
       failures.current = 0;
       setReconnecting(false);
@@ -93,10 +96,12 @@ export function useGame(code: string) {
     async (path: string, body: unknown = {}): Promise<boolean> => {
       setBusy(true);
       setActionError(null);
+      setRejoinError(null);
       const r = await api(`/${code}${path}`, { body, token: token() });
       setBusy(false);
       if (!r.ok) {
-        setActionError(r.message);
+        if (path === "/rejoin/answer") setRejoinError(r.message);
+        else setActionError(r.message);
         return false;
       }
       if (r.data && typeof r.data === "object" && "stage" in r.data) accept(r.data);
@@ -123,5 +128,5 @@ export function useGame(code: string) {
     return () => clearTimeout(t);
   }, [stage, running, signedIn, code, token, refresh]);
 
-  return { view, notFound, reconnecting, actionError, setActionError, busy, act, refresh };
+  return { view, notFound, reconnecting, rejoinError, actionError, setActionError, busy, act, refresh };
 }

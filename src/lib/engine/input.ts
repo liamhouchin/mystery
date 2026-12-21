@@ -16,6 +16,9 @@ export type Room = z.infer<typeof RoomSchema>;
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+export const sharesVictimName = (guest: string, victim: string) =>
+  same(guest, victim.trim().split(/\s+/)[0] ?? "");
+
 export const GenerationInputSchema = z
   .object({
     victim: z.object({
@@ -39,7 +42,7 @@ export const GenerationInputSchema = z
 
     v.guests.forEach((g, i) => {
       if (v.guests.findIndex((o) => same(o, g)) !== i) issue(`Two guests are called ${g}`);
-      if (same(g, v.victim.name.split(/\s+/)[0] ?? "")) issue(`The victim shares a name with ${g}`);
+      if (sharesVictimName(g, v.victim.name)) issue(`The victim shares a name with ${g}`);
     });
     if (!v.guests.includes(v.detective)) issue("The detective must be one of the guests");
     if (!v.guests.includes(v.murderer)) issue("The murderer must be one of the guests");

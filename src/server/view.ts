@@ -1,7 +1,7 @@
 import type { Appearance } from "@/lib/appearance";
 import type { Room } from "@/lib/engine/input";
 import type { Character as MysteryCharacter } from "@/lib/engine/schema";
-import type { Game, Guest, Vote } from "./types";
+import type { Game, Guest, Vote, Rejoin, ExitReason } from "./types";
 
 /**
  * What one phone may see. This is the line that keeps the game honest: the
@@ -81,13 +81,13 @@ export type RevealView = {
 };
 
 export type View =
-  | (BaseView & { auth: "none" })
-  | (BaseView & { auth: "pending"; requestedAs: PublicGuest })
+  | (BaseView & { auth: "none"; reason: ExitReason | null })
+  | (BaseView & { auth: "pending"; requestedAs: PublicGuest; shortCode: string; instructions: string })
   | (BaseView & {
       auth: "guest";
       you: { id: string; name: string; isHost: boolean; isDetective: boolean };
       role: GuestRole;
-      rejoinRequests: PublicGuest[];
+      rejoinRequests: { requestId: string; shortCode: string; name: string; own: boolean; waiting: boolean }[];
       voting: VotingView | null;
       reveal: RevealView | null;
     });
@@ -122,12 +122,15 @@ export function generationRunning(game: Game, now: Date): boolean {
   );
 }
 
-/** Who can let a guest back in: the host and the detective, other than the guest asking. */
-export function approversFor(game: Game, guests: Guest[], requesterId: string): string[] {
-  const named = [game.hostGuestId, game.detectiveGuestId].filter((x): x is string => !!x && x !== requesterId);
-  if (named.length) return [...new Set(named)];
-  // The host is also the detective and is the one locked out: anyone else may approve.
-  return guests.filter((g) => g.id !== requesterId).map((g) => g.id);
+export function approversFor(game: Game, guests: Guest[], target: string, now: Date) {
+  const recent = (g: Guest) => now.getTime() - Date.parse(g.lastSeenAt) < 30_000;
+  const others = guests.filter(g => g.id !== target);
+  const leaders = others.filter(g => recent(g) && (g.id === game.hostGuestId || g.id === game.detectiveGuestId));
+  return {
+    ids: (leaders.length ? leaders : others).map(g => g.id),
+    required: leaders.length || (game.stage === "lobby" && others.length < 2) ? 1 : 2,
+    active: guests.some(g => g.id === target && recent(g)),
+  };
 }
 
 function characterFields(c: MysteryCharacter, evening: string): Character {
@@ -161,8 +164,10 @@ export function buildView(
   guests: Guest[],
   votes: Vote[],
   viewer: Guest | null,
-  pending: Guest | null,
+  pending: Rejoin | undefined,
   now: Date,
+  requests: Rejoin[],
+  reason: ExitReason | null,
 ): View {
   const running = generationRunning(game, now);
   const base: BaseView = {
@@ -189,8 +194,18 @@ export function buildView(
   };
 
   if (!viewer) {
-    if (pending) return { ...base, auth: "pending", requestedAs: publicGuest(game, pending) };
-    return { ...base, auth: "none" };
+    const target = guests.find(g => g.id === pending?.guestId);
+    if (pending && target) {
+      const rule = approversFor(game, guests, target.id, now);
+      const who = rule.required === 2 ? "two other players" :
+        guests.filter(g => rule.ids.includes(g.id)).map(g => g.name).join(" or ") || "another player";
+      const consent = rule.active && !pending.approvals.includes(target.id);
+      return {
+        ...base, auth: "pending", requestedAs: publicGuest(game, target), shortCode: pending.shortCode,
+        instructions: `Show this code to ${who}.${consent ? " Confirm on your old phone if it’s still active." : ""}`,
+      };
+    }
+    return { ...base, auth: "none", reason };
   }
 
   const isDetective = viewer.id === game.detectiveGuestId;
@@ -226,10 +241,16 @@ export function buildView(
     }
   }
 
-  const canApprove = (requester: Guest) => approversFor(game, guests, requester.id).includes(viewer.id);
-  const rejoinRequests = guests
-    .filter((g) => g.rejoinTokenHash && g.id !== viewer.id && canApprove(g))
-    .map((g) => publicGuest(game, g));
+  const rejoinRequests = requests.flatMap(r => {
+    const target = guests.find(g => g.id === r.guestId);
+    if (!target) return [];
+    const rule = approversFor(game, guests, target.id, now);
+    const own = target.id === viewer.id;
+    if (!own && !rule.ids.includes(viewer.id)) return [];
+    const waiting = r.approvals.includes(viewer.id) &&
+      (own || (rule.active && !r.approvals.includes(target.id)) || rule.required === 2);
+    return [{ requestId: r.id, shortCode: r.shortCode, name: target.name, own, waiting }];
+  });
 
   let voting: VotingView | null = null;
   if (game.stage === "voting") {
