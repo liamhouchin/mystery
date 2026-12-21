@@ -1,3 +1,4 @@
+import type { Appearance } from "@/lib/appearance";
 import type { Mood, Room } from "@/lib/engine/input";
 import type { PreviousAttempt, Usage } from "@/lib/engine/generate";
 import type { Mystery } from "@/lib/engine/schema";
@@ -6,6 +7,7 @@ export type Stage = "lobby" | "generating" | "briefs" | "room" | "voting" | "rev
 
 /** What the host chose at setup. Not secret. */
 export type GameConfig = {
+  appearances?: Record<string, Appearance>;
   victim: { name: string; tie: string };
   mood: Mood;
   /** A ready-made setting by id, or "custom" with the host's own words. */

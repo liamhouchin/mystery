@@ -1,0 +1,3 @@
+export const accessories = ["None", "Letter", "Lens", "Key", "Watch"] as const;
+export type Appearance = { portrait: number; accessory: number };
+export const portraitCount = 8;

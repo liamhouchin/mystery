@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { PublicGuest } from "@/server/view";
 import type { GuestScreenProps } from "../types";
 import { Board, Button, Clue, Hint, Label, Numbered, Panel, Problem, Sheet, Title, TopBar } from "../ui";
+import { Face, Spotlight } from "../cast";
 import { HostFallback } from "./play";
 
 const full = (g: PublicGuest | undefined) => (g ? `${g.name}${g.surname ? ` ${g.surname}` : ""}` : "someone");
@@ -52,9 +53,10 @@ export function VotingScreen(p: GuestScreenProps) {
 
   if (voting.mine) {
     return (
-      <Board blood={4}>
+      <Board settingName={v.settingName}>
         {top}
-        <Title sub={`You named ${full(named)}. ${isDetective ? "" : "Wait for the detective to reveal the answer."}`}>Answer locked in</Title>
+        {named && <Spotlight v={v} guest={named} caption="Your sealed accusation" />}
+        <p className="text-center">Answer locked in.{isDetective ? "" : " Wait for the detective to reveal the answer."}</p>
         <Problem>{actionError}</Problem>
         {detectiveFoot}
         <HostFallback {...p} label="Reveal the answer now" />
@@ -63,28 +65,27 @@ export function VotingScreen(p: GuestScreenProps) {
   }
 
   return (
-    <Board blood={4}>
+    <Board settingName={v.settingName}>
       {top}
       <Title sub={v.role.kind === "murderer" ? "Pick anyone but yourself. Your answer isn't counted." : "Pick one. You can't change it."}>
         Who did it?
       </Title>
-      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+      <fieldset className="m-0 grid grid-cols-2 gap-3 border-0 p-0 sm:grid-cols-3">
         <legend className="sr-only">Suspects</legend>
         {voting.suspects.map((s) => (
           <label
             key={s.id}
-            className={`flex min-h-[52px] cursor-pointer items-center gap-3 rounded-md px-4 text-[17px] ${
-              choice === s.id ? "bg-text font-semibold text-desk" : "border border-line-strong bg-desk text-text"
-            }`}
+            className="suspect"
           >
             <input type="radio" name="suspect" id={`suspect-${s.id}`} checked={choice === s.id} onChange={() => setChoice(s.id)} className="sr-only" />
-            {full(s)}
+            <Face v={v} guest={s} />
+            <span>{full(s)}</span>
           </label>
         ))}
       </fieldset>
       <Problem>{actionError}</Problem>
       <Button kind="primary" disabled={busy || !choice} onClick={() => act("/vote", { suspectId: choice })}>
-        Lock in my answer
+        {choice ? `Accuse ${full(v.guests.find(g => g.id === choice))}` : "Choose a suspect"}
       </Button>
       {detectiveFoot}
       <HostFallback {...p} label="Reveal the answer now" />
@@ -96,6 +97,7 @@ export function RevealScreen({ v }: GuestScreenProps) {
   const r = v.reveal!;
   const names = v.guests.map((g) => g.name);
   const guestName = (id: string | null) => full(v.guests.find((g) => g.id === id));
+  const culprit = <Spotlight v={v} guest={r.murderer} caption="The murderer" />;
   const verdict = r.caught
     ? `${r.rightCount} of ${r.juryCount} named ${r.murderer.name}. Caught.`
     : `Only ${r.rightCount} of ${r.juryCount} named ${r.murderer.name}. They got away with it.`;
@@ -103,7 +105,7 @@ export function RevealScreen({ v }: GuestScreenProps) {
   if (v.role.kind === "detective") {
     return (
       <Board
-        blood={4}
+        settingName={v.settingName}
         aside={
           <Panel label="How the clues fit">
             <Numbered items={r.howItFits} names={names} />
@@ -111,7 +113,8 @@ export function RevealScreen({ v }: GuestScreenProps) {
         }
       >
         <TopBar name={`${nameOf(v)} · detective`} right="THE ANSWER" />
-        <Title>Read this to everyone</Title>
+        {culprit}
+        <Hint>Read this to everyone.</Hint>
         <Sheet label="Read aloud">
           <Clue names={names}>{r.readAloud}</Clue>
         </Sheet>
@@ -134,8 +137,9 @@ export function RevealScreen({ v }: GuestScreenProps) {
 
   if (v.role.kind === "murderer") {
     return (
-      <Board blood={4}>
+      <Board settingName={v.settingName}>
         <TopBar name={nameOf(v)} right="THE ANSWER" />
+        {culprit}
         <Title sub={verdict}>{r.caught ? "You've been caught" : "You got away with it"}</Title>
         <Hint>The detective is reading out the full story.</Hint>
       </Board>
@@ -143,9 +147,10 @@ export function RevealScreen({ v }: GuestScreenProps) {
   }
 
   return (
-    <Board blood={4}>
+    <Board settingName={v.settingName}>
       <TopBar name={nameOf(v)} right="THE ANSWER" />
-      <Title sub={r.youWereRight ? "You got it right." : "You were fooled."}>It was {full(r.murderer)}</Title>
+      {culprit}
+      <p className="text-center text-xl">{r.youWereRight ? "You got it right." : "You were fooled."}</p>
       <Sheet label="The verdict">
         <p className="m-0 font-display text-[21px] font-medium leading-[1.38]">{verdict}</p>
       </Sheet>

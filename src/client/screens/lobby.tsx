@@ -3,11 +3,11 @@
 import { JoinCode } from "../qr";
 import type { GuestScreenProps } from "../types";
 import { Board, Button, Hint, Label, Panel, Problem, Title, TopBar, Turning } from "../ui";
-import { GuestList } from "./entry";
+import { Gathering } from "../cast";
 
 export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
   const detective = v.guests.find((g) => g.id === v.detectiveId);
-  const names = v.guests.map((g) => g.name);
+  const gathering = <Gathering {...{ v, act, busy, actionError }} />;
   const enough = v.guests.length >= 4 && v.guests.length <= 8;
 
   if (!v.you.isHost) {
@@ -23,7 +23,7 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
         >
           Welcome, {v.you.name}
         </Title>
-        <GuestList names={names} detective={detective?.name} />
+        {gathering}
         {v.generation.failed ? <Problem>The story didn't come together. The host will try again.</Problem> : null}
       </Board>
     );
@@ -33,10 +33,10 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
     <Board settingName={v.settingName} aside={<div className="hidden lg:block"><JoinCode code={v.code} /></div>}>
       <TopBar name={v.you.name} right={v.settingName.toUpperCase()} />
       <Title sub="Everyone scans the code on their own phone and types their first name.">Guests are arriving</Title>
+      {gathering}
       <div className="lg:hidden">
         <JoinCode code={v.code} />
       </div>
-      <GuestList names={names} detective={detective?.name} />
 
       <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
         <legend className="mb-1 p-0">
