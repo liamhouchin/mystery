@@ -9,3 +9,4 @@
 - PR #4 draft passed 64 tests. Preserve old ski lodge lobbies and align wardrobe defaults when integrating. Phone and live penthouse playtest outstanding.
 - PR #5 Next upgrade passed dev smoke, 64 tests, typecheck, lint, build and npm audit. Resolve the generate handler with #1 when integrating.
 - Home palette and UI flow pending. Security and map proposals remain on the wardrobe branch. No merge approved.
+- Spend guards verified locally. Apply 0002_spend_guards.sql before deployment. The separate background-generation branch also uses number 0002 and needs renumbering if revived.

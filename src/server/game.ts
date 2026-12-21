@@ -2,9 +2,7 @@ import { accessories, portraitCount } from "@/lib/appearance";
 import { z } from "zod";
 import { attemptMystery, addUsage, zeroUsage, type AttemptResult, type PreviousAttempt } from "@/lib/engine/generate";
 import { MOODS, pickMurderer, type GenerationInput } from "@/lib/engine/input";
-import { roomsForSetting } from "@/lib/engine/rooms";
 import { PRESETS, presetById, presetRooms } from "@/lib/engine/settings";
-import type { Room } from "@/lib/engine/input";
 import { hashToken, newCode, newId, newToken, normaliseCode } from "./tokens";
 import type { Game, Guest, Store } from "./types";
 import { approversFor, buildView, generationRunning, MAX_ATTEMPTS_PER_RUN, MAX_RUNS, type View } from "./view";
@@ -21,8 +19,6 @@ export type Deps = {
   /** One model call. Replaced in tests. */
   attempt?: (input: GenerationInput, previous: PreviousAttempt) => Promise<AttemptResult>;
   pickMurderer?: (guests: string[], detective: string) => string;
-  /** Rooms for a setting the host described. Replaced in tests. */
-  rooms?: (description: string, count: number) => Promise<{ rooms: Room[] }>;
   limits?: { perCreatorPerDay: number; perDay: number };
   log?: (message: string) => void;
 };
@@ -75,7 +71,6 @@ export const CreateGameBody = z.object({
   roomCount: z.number().int().min(3).max(5),
   minutesPerRoom: z.union([z.literal(8), z.literal(10), z.literal(15)]),
   settingId: z.string().default("manor"),
-  customSetting: z.string().trim().max(300).optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -127,24 +122,11 @@ export async function createGame(
   const now = nowOf(d);
   const limits = d.limits ?? DEFAULT_LIMITS;
 
-  const dayAgo = new Date(now.getTime() - 86_400_000).toISOString();
-  if ((await d.store.countGamesSince(dayAgo, creatorKey)) >= limits.perCreatorPerDay) return err("rate_limited");
-  if ((await d.store.countGamesSince(dayAgo)) >= limits.perDay) return err("rate_limited");
+  const p = presetById(b.settingId);
+  if (!p) return err("bad_request");
+  const setting = { id: p.id, name: p.name, description: p.description };
+  const rooms = presetRooms(p.id, b.roomCount);
   await d.store.deleteGamesBefore(new Date(now.getTime() - GAME_TTL_DAYS * 86_400_000).toISOString());
-
-  let setting: Game["config"]["setting"];
-  let rooms: Room[];
-  if (b.settingId === "custom") {
-    const description = b.customSetting?.trim() ?? "";
-    if (description.length < 3) return err("bad_request");
-    setting = { id: "custom", name: description.slice(0, 60), description };
-    rooms = (await (d.rooms ?? roomsForSetting)(description, b.roomCount)).rooms;
-  } else {
-    const p = presetById(b.settingId);
-    if (!p) return err("bad_request");
-    setting = { id: p.id, name: p.name, description: p.description };
-    rooms = presetRooms(p.id, b.roomCount);
-  }
 
   const token = newToken();
   const hostId = newId();
@@ -173,7 +155,7 @@ export async function createGame(
 
   for (let i = 0; ; i++) {
     try {
-      await d.store.insertGame(game);
+      if (!await d.store.insertGame(game, limits)) return err("rate_limited");
       break;
     } catch (e) {
       if (i >= 4) throw e;
@@ -281,6 +263,13 @@ export async function generate(d: Deps, code: string, token: string | null): Pro
     });
   } else if (game.stage === "generating") {
     if (generationRunning(game, now)) return err("busy");
+    if (game.gen.attempt >= MAX_ATTEMPTS_PER_RUN) {
+      const failed = await d.store.updateGame(game.id, game.version, {
+        stage: "lobby", murdererGuestId: null,
+        gen: { ...game.gen, previous: null, startedAt: null, failed: true },
+      });
+      return failed ? view(d, code, token) : err("busy");
+    }
     claimed = await d.store.updateGame(game.id, game.version, {
       gen: { ...game.gen, attempt: game.gen.attempt + 1, startedAt: now.toISOString() },
     });
