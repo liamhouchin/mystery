@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Character } from "@/server/view";
+import { Evidence, Spotlight } from "../cast";
 import { HousePlan } from "../plan";
 import { JoinCode } from "../qr";
 import type { GuestScreenProps, GuestView } from "../types";
-import { Board, bloodLevel, Button, Clue, Hint, Label, Marked, Numbered, Panel, Problem, Sheet, Title, Toggle, TopBar } from "../ui";
+import { Board, Button, Clue, Hint, Label, Marked, Numbered, Panel, Problem, Sheet, Title, Toggle, TopBar } from "../ui";
 
 /**
  * The brief and the rooms. A guest's screen and the culprit's screen have the
@@ -111,14 +112,16 @@ export function LetBackIn({ v }: { v: GuestView }) {
 
 export function BriefScreen(p: GuestScreenProps) {
   const { v, act, busy, actionError } = p;
+  const me = v.guests.find(g => g.id === v.you.id)!;
   const first = v.rooms[0]?.name.toLowerCase() ?? "first room";
   const names = guestNames(v);
 
   if (v.role.kind === "detective") {
     return (
-      <Board aside={<><HousePlan rooms={v.rooms} current={-1} notes={{}} names={names} /><LetBackIn v={v} /></>}>
+      <Board settingName={v.settingName} aside={<><HousePlan rooms={v.rooms} current={-1} notes={{}} names={names} /><LetBackIn v={v} /></>}>
         <TopBar name={`${fullName(v)} · detective`} right="YOUR PART" />
-        <Title sub="You didn't do it, and you don't know who did.">{fullName(v)}, detective</Title>
+        <Spotlight v={v} guest={me} caption="The detective" />
+        <Hint>You didn’t do it, and you don’t know who did.</Hint>
         <Sheet label="Your job">
           <p className="m-0 text-[17px] leading-relaxed">
             Lead everyone through {v.rooms.length} rooms. In each, read your lines, ask your questions, and let them talk.
@@ -138,21 +141,18 @@ export function BriefScreen(p: GuestScreenProps) {
   if (v.role.kind !== "guest" && v.role.kind !== "murderer") return null;
   const c = v.role;
   return (
-    <Board
+    <Board settingName={v.settingName}
       aside={<><HousePlan rooms={v.rooms} current={-1} notes={{}} names={names} /><HostFallback {...p} label={`Start in the ${first}`} /></>}
     >
       <TopBar name={fullName(v)} right="YOUR PART" />
-      <Title sub={c.roleLine}>{fullName(v)}</Title>
-      <Sheet label="Your secret">
-        <p className="m-0 font-display text-[20px] font-medium leading-[1.38]">
-          <Marked text={c.secret} names={names} />
-        </p>
-      </Sheet>
+      <Spotlight v={v} guest={me} caption="Your character" />
+      <p className="text-center text-lg">{c.roleLine}</p>
+      <Hint>Open your secret privately before you begin.</Hint>
+      <Private v={v} names={names} />
       <Panel label="Who you are">
         <p className="m-0 text-base leading-relaxed">{c.personality}</p>
       </Panel>
       <TalkAndAsk c={c} names={names} />
-      <Private v={v} names={names} />
       <HowToPlay />
       <Hint>{v.you.isHost ? "You set up the game, but you know no more than anyone. " : ""}Your first clue arrives in the {first}.</Hint>
     </Board>
@@ -204,14 +204,13 @@ export function RoomScreen(p: GuestScreenProps) {
   const left = useRoomTimer(v);
   const names = guestNames(v);
   useWakeLock(v.role.kind === "detective");
-  const blood = bloodLevel(v.stage, i, v.rooms.length);
   const where = `ROOM ${i + 1}/${v.rooms.length}`;
   const moveLabel = next ? `Move everyone to the ${next.name.toLowerCase()}` : "Time to accuse";
 
   if (v.role.kind === "detective") {
     const r = v.role.room;
     return (
-      <Board blood={blood} aside={<><HousePlan rooms={v.rooms} current={i} notes={{}} names={names} /><LetBackIn v={v} /></>}>
+      <Board settingName={v.settingName} aside={<><HousePlan rooms={v.rooms} current={i} notes={{}} names={names} /><LetBackIn v={v} /></>}>
         <TopBar name={`${fullName(v)} · detective`} right={where} />
         <div className="flex items-end justify-between gap-3">
           <Title>{room?.name ?? "A room"}</Title>
@@ -227,9 +226,8 @@ export function RoomScreen(p: GuestScreenProps) {
               <Numbered items={r.questions} names={names} />
             </section>
             {r.publicEvidence.map((e, j) => (
-              <Panel key={j} label="When the talk slows · read out" tone="amber">
-                <p className="m-0 text-base leading-relaxed"><Marked text={e} names={names} dark /></p>
-              </Panel>
+              <Evidence key={`${i}-${j}`} index={j + i + 1} text={e} names={names}
+                label={`Exhibit ${j + 1} · Read when talk slows`} />
             ))}
           </>
         ) : null}
@@ -250,15 +248,12 @@ export function RoomScreen(p: GuestScreenProps) {
   const notes = Object.fromEntries((role.kind === "guest" ? role.clues : role.tips).map((x) => [x.roomId, x.text]));
   const text = notes[room?.id ?? ""] ?? "";
   return (
-    <Board
-      blood={blood}
+    <Board settingName={v.settingName}
       aside={<><HousePlan rooms={v.rooms} current={i} notes={notes} names={names} /><HostFallback {...p} label={moveLabel} /><LetBackIn v={v} /></>}
     >
       <TopBar name={fullName(v)} right={left !== null ? `${where} · ${clock(left)}` : where} />
       <Title>{room?.name ?? "A room"}</Title>
-      <Sheet label="This room">
-        <Clue names={names}>{text}</Clue>
-      </Sheet>
+      <Evidence key={i} index={i} text={text} names={names} label="Your private clue" />
       <Hint>Read it, then put your phone down and talk.</Hint>
       <TalkAndAsk c={role} names={names} />
       <Private v={v} names={names} />

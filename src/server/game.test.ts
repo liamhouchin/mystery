@@ -356,3 +356,28 @@ describe("coming back in", () => {
     expect(must(await game.view(d, l.code, l.tokens.Laura!)).auth).toBe("guest");
   });
 });
+
+describe("lobby portraits", () => {
+  it("keeps concurrent choices, rejects impersonation and locks on start", async () => {
+    const { d } = setup();
+    const { tokens, code, id } = await lobby(d);
+    const look = { portrait: 7, accessory: 4 };
+    const save = (token: string | null, body: unknown) => game.setAppearance(d, code, token, body);
+    expect(await save(null, look)).toMatchObject({ error: "unauthorised" });
+    for (const bad of [{ guestId: id("Tim") }, { portrait: 8 }, { accessory: -1 }, { portrait: 0.5 }]) {
+      expect(await save(tokens.Liam!, { ...look, ...bad })).toMatchObject({ error: "bad_request" });
+    }
+    const other = { portrait: 1, accessory: 0 };
+    const results = await Promise.all([save(tokens.Liam!, look), save(tokens.Tim!, other)]);
+    results.forEach(must);
+    const check = async () => {
+      const v = must(await game.view(d, code, tokens.Laura!));
+      expect(v.guests.find(g => g.name === "Liam")?.appearance).toEqual(look);
+      expect(v.guests.find(g => g.name === "Tim")?.appearance).toEqual(other);
+    };
+    await check();
+    must(await game.generate(d, code, tokens.Liam!));
+    expect(await save(tokens.Tim!, look)).toMatchObject({ error: "started" });
+    await check();
+  });
+});

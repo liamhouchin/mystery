@@ -3,16 +3,16 @@
 import { JoinCode } from "../qr";
 import type { GuestScreenProps } from "../types";
 import { Board, Button, Hint, Label, Panel, Problem, Title, TopBar, Turning } from "../ui";
-import { GuestList } from "./entry";
+import { Gathering } from "../cast";
 
 export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
   const detective = v.guests.find((g) => g.id === v.detectiveId);
-  const names = v.guests.map((g) => g.name);
+  const gathering = <Gathering {...{ v, act, busy, actionError }} />;
   const enough = v.guests.length >= 4 && v.guests.length <= 8;
 
   if (!v.you.isHost) {
     return (
-      <Board>
+      <Board settingName={v.settingName}>
         <TopBar name={v.you.name} right={v.settingName.toUpperCase()} />
         <Title
           sub={
@@ -23,20 +23,20 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
         >
           Welcome, {v.you.name}
         </Title>
-        <GuestList names={names} detective={detective?.name} />
+        {gathering}
         {v.generation.failed ? <Problem>The story didn't come together. The host will try again.</Problem> : null}
       </Board>
     );
   }
 
   return (
-    <Board aside={<div className="hidden lg:block"><JoinCode code={v.code} /></div>}>
+    <Board settingName={v.settingName} aside={<div className="hidden lg:block"><JoinCode code={v.code} /></div>}>
       <TopBar name={v.you.name} right={v.settingName.toUpperCase()} />
       <Title sub="Everyone scans the code on their own phone and types their first name.">Guests are arriving</Title>
+      {gathering}
       <div className="lg:hidden">
         <JoinCode code={v.code} />
       </div>
-      <GuestList names={names} detective={detective?.name} />
 
       <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
         <legend className="mb-1 p-0">
@@ -90,9 +90,10 @@ const WRITING = [
 
 export function GeneratingScreen({ v }: GuestScreenProps) {
   return (
-    <Board>
+    <Board settingName={v.settingName}>
       <TopBar name={v.you.name} right={v.settingName.toUpperCase()} />
       <div className="flex flex-1 flex-col items-center justify-center gap-6 py-10">
+        <div className="cast-art" aria-hidden="true" />
         <Turning lines={WRITING} />
         <Panel>
           <p className="m-0 text-[15px] leading-relaxed text-muted">

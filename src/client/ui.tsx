@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { PRESETS } from "@/lib/engine/settings";
 import { BRAND } from "@/lib/brand";
 
 /** Shared pieces of the dossier look. */
@@ -10,13 +11,20 @@ import { BRAND } from "@/lib/brand";
  * (the plan of the house, the join code, extra controls) sits in a second
  * column beside the main content and stays in view while it scrolls.
  */
-export function Board({ children, blood = 0, aside }: { children: ReactNode; blood?: number; aside?: ReactNode }) {
+export function Board({ children, blood = 0, aside, settingName }: {
+  children: ReactNode;
+  blood?: number;
+  aside?: ReactNode;
+  settingName?: string;
+}) {
+  const setting = settingName && PRESETS.find(p => p.name === settingName);
   const gutter = {
     paddingLeft: "max(20px, env(safe-area-inset-left, 0px))",
     paddingRight: "max(20px, env(safe-area-inset-right, 0px))",
   };
   return (
     <div className="relative min-h-screen overflow-x-hidden">
+      {setting && <div className="lobby-scene" aria-hidden="true" style={{ backgroundImage: `url(/art/${setting.id}.webp)` }} />}
       <Blood level={blood} />
       {aside ? (
         <main
@@ -57,6 +65,15 @@ export function Title({ children, sub }: { children: ReactNode; sub?: ReactNode 
   );
 }
 
+export function Wordmark() {
+  return (
+    <span className="wordmark font-display">
+      <span aria-hidden="true" className="brand-mark" />
+      {BRAND.name}
+    </span>
+  );
+}
+
 /** The strip along the top: who you are on the left, where the evening is on the right. */
 export function TopBar({ name, right }: { name?: string; right?: ReactNode }) {
   return (
@@ -69,7 +86,7 @@ export function TopBar({ name, right }: { name?: string; right?: ReactNode }) {
           <span className="truncate">{name}</span>
         </span>
       ) : (
-        <span className="font-display text-lg font-bold">{BRAND.name}</span>
+        <Wordmark />
       )}
       {right ? <span className="shrink-0 font-mono text-xs tracking-[0.08em] text-muted">{right}</span> : null}
     </div>
@@ -87,8 +104,8 @@ const initials = (name: string) =>
 /** The main sheet on a screen: light paper with a red edge along the top. */
 export function Sheet({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2.5 rounded-md border-t-4 border-red bg-paper px-5 pb-5 pt-4 text-ink">
-      <span className="font-mono text-xs uppercase tracking-[0.1em] text-red">{label}</span>
+    <section className="flex flex-col gap-2.5 case-paper rounded-md border-t-4 border-red bg-paper px-5 pb-5 pt-4 text-ink">
+      <span className="font-mono text-xs uppercase tracking-[0.1em] text-red-deep">{label}</span>
       {children}
     </section>
   );
@@ -142,7 +159,7 @@ export function Numbered({ items, names = [] }: { items: string[]; names?: strin
     <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
       {items.map((t, i) => (
         <li key={i} className="flex items-baseline gap-2.5 text-base leading-relaxed">
-          <span className="font-semibold text-red">{i + 1}</span>
+          <span className="font-semibold text-amber">{i + 1}</span>
           <span>
             <Marked text={t} names={names} dark />
           </span>
@@ -171,7 +188,7 @@ export function Button({
 }) {
   const look =
     kind === "primary"
-      ? "border-0 bg-red text-white"
+      ? "primary-action border-0 bg-amber text-ink"
       : kind === "light"
         ? "border-0 bg-text text-desk"
         : "border border-line-strong bg-desk text-text";
@@ -275,7 +292,7 @@ export function Segmented<T extends string | number>({
           return (
             <label
               key={String(o.value)}
-              className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center px-2 text-[15px] ${
+              className={`choice flex min-h-[44px] flex-1 cursor-pointer items-center justify-center px-2 text-[15px] ${
                 checked ? "bg-text font-semibold text-desk" : "text-text"
               }`}
             >

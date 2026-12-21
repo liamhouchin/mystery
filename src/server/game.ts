@@ -1,3 +1,4 @@
+import { accessories, portraitCount } from "@/lib/appearance";
 import { z } from "zod";
 import { attemptMystery, addUsage, zeroUsage, type AttemptResult, type PreviousAttempt } from "@/lib/engine/generate";
 import { MOODS, pickMurderer, type GenerationInput } from "@/lib/engine/input";
@@ -211,6 +212,30 @@ export async function join(d: Deps, code: string, rawName: unknown): Promise<Res
   }
   await touch(d, game);
   return ok({ token });
+}
+
+const AppearanceBody = z.object({
+  portrait: z.number().int().min(0).lt(portraitCount),
+  accessory: z.number().int().min(0).lt(accessories.length),
+}).strict();
+
+/** Only the authenticated player can choose their public appearance. */
+export async function setAppearance(d: Deps, code: string, token: string | null, body: unknown): Promise<Result<View>> {
+  const parsed = AppearanceBody.safeParse(body);
+  if (!parsed.success) return err("bad_request");
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const loaded = await load(d, code, token);
+    if (!loaded.ok) return loaded;
+    const { game, viewer } = loaded.value;
+    if (!viewer) return err("unauthorised");
+    if (game.stage !== "lobby") return err("started");
+    const appearances = { ...game.config.appearances, [viewer.id]: parsed.data };
+    const updated = await d.store.updateGame(game.id, game.version, {
+      config: { ...game.config, appearances },
+    });
+    if (updated) return view(d, code, token);
+  }
+  return err("busy");
 }
 
 export async function setDetective(d: Deps, code: string, token: string | null, guestId: unknown): Promise<Result<View>> {

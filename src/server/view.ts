@@ -1,3 +1,4 @@
+import type { Appearance } from "@/lib/appearance";
 import type { Room } from "@/lib/engine/input";
 import type { Character as MysteryCharacter } from "@/lib/engine/schema";
 import type { Game, Guest, Vote } from "./types";
@@ -9,7 +10,7 @@ import type { Game, Guest, Vote } from "./types";
  * added only at the reveal.
  */
 
-export type PublicGuest = { id: string; name: string; surname: string | null };
+export type PublicGuest = { appearance?: Appearance; id: string; name: string; surname: string | null };
 
 /** What a guest or the culprit can talk about. Both get the same shape, so their screens look alike. */
 export type Character = {
@@ -102,6 +103,7 @@ const characterOf = (game: Game, name: string): MysteryCharacter | undefined =>
 const publicGuest = (game: Game, g: Guest): PublicGuest => ({
   id: g.id,
   name: g.name,
+  appearance: game.config.appearances?.[g.id],
   surname: characterOf(game, g.name)?.surname ?? null,
 });
 

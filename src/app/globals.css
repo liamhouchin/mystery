@@ -13,8 +13,8 @@ body {
 
 body {
   margin: 0;
-  background: #15171c;
-  color: #e9eaec;
+  background: radial-gradient(ellipse at top left, #183638, transparent 65%) fixed, #091719;
+  color: #fbf0d9;
   font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
@@ -49,3 +49,68 @@ body {
   width: 100%;
   height: auto;
 }
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f1c47f;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+.cast-art {
+  width: 100%;
+  aspect-ratio: 1.5;
+  background: url(/art/cast.webp) center / cover;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #f1c47f55;
+}
+label:has(input[type=radio]:focus-visible) {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.primary-action:enabled {
+  background-image: linear-gradient(#ffdb9c, #dfa75c);
+  box-shadow: inset 0 1px #fff6, 0 4px 14px #0003;
+}
+.primary-action:enabled:hover { filter: brightness(1.08); }
+.case-paper {
+  background-image: linear-gradient(120deg, #fff4, transparent 60%, #b486471f);
+  box-shadow: 0 8px 24px #0003;
+}
+.text-red { color: #ff918a; }
+.bg-paper .text-red { color: #92262b; }
+
+.brand-mark {
+  width: 1.6em;
+  height: 1.6em;
+  background: url(/icon.svg) center / contain no-repeat;
+}
+:root { --control-radius: 16px; --panel-radius: 24px; }
+@supports (corner-shape: squircle) {
+  :root { --control-radius: 25px; --panel-radius: 42px; }
+  :is(button, input, select, dialog, .rounded-md, .host, .choice, .case-details, .scene-thumb) {
+    corner-shape: squircle;
+  }
+}
+button.rounded-md, input.rounded-md, select, .opening input {
+  border-radius: var(--control-radius);
+}
+section.rounded-md, details.rounded-md, .opening dialog[open] {
+  border-radius: var(--panel-radius);
+}
+.lobby-scene {
+  position: fixed;
+  inset: 0;
+  background: center / cover;
+  pointer-events: none;
+}
+.lobby-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#031114cc, #031517ed);
+  backdrop-filter: blur(3px);
+}
+.lobby-scene + main .cast-art { border-radius: var(--panel-radius); }
