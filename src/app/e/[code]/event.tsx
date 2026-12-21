@@ -119,7 +119,7 @@ function Invite({ view, tokenRef, onChange, accounts, linkToken }: {
           : view.status === "planned" && <p className="text-sm text-muted">Got a link from {view.host}? Open it to see your character.</p>)
         : view.status === "planned" && <Reply view={view} tokenRef={tokenRef} onChange={onChange} />}
 
-      {listed ? <PublicList view={view} /> : <Guests view={view} />}
+      {listed ? !host && <PublicList view={view} /> : <Guests view={view} />}
     </>
   );
 }

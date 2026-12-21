@@ -3,7 +3,7 @@ import { sharesVictimName } from "@/lib/engine/input";
 import { isTimeZone, zonedToUtc } from "@/lib/when";
 import { buildEventView, cardOf, firstName, usesGuestList, type EventView, type EventViewer, type ManageView } from "./event-view";
 import { createGame, parseSetup, type Deps, type ErrorCode, type Result } from "./game";
-import { castStory, dealSeats, storyById } from "./stories";
+import { cardFor, castStory, dealSeats, storyById } from "./stories";
 import { hashToken, linkToken, newEventCode, newId, newToken, normaliseCode } from "./tokens";
 import type { EventSetup, Guest, ListedGuest, PlannedEvent, Rsvp } from "./types";
 
@@ -103,7 +103,7 @@ function manageView(event: PlannedEvent, list: ListedGuest[], hash: string | nul
   return {
     list: list.map(r => ({
       id: r.id, name: r.name, answer: r.isHost ? "going" : r.answer, isHost: r.isHost, isDetective: r.isDetective,
-      character: cardOf(event, list, r)?.name.slice(r.name.length + 1) ?? "",
+      character: cardFor(event.setup.storyId ?? "", list.length, r.seat)?.surname ?? "",
       link: r.isHost ? null : linkToken(event.id, r.id, r.rev),
     })),
     card: hostRow ? cardOf(event, list, hostRow) : null,

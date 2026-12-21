@@ -201,15 +201,15 @@ export function HostList({ view, act }: { view: EventView; act: Act }) {
             {r.link && (swapping === r.id ? (
               <div className="flex flex-col gap-2">
                 <Field id={`swap-${r.id}`} label={`Give ${r.name.split(/\s+/)[0]}’s card to`} value={name} onChange={setName} maxLength={24} autoCapitalize="words" autoFocus />
-                <div className="party-answers">
+                <div className="grid grid-cols-2 gap-2">
                   <Button kind="primary" onClick={() => swap(r.id)}>Give them the card</Button>
                   <Button onClick={() => { setSwapping(null); setName(""); }}>Never mind</Button>
                 </div>
               </div>
             ) : (
-              <div className="party-answers">
+              <div className="grid grid-cols-2 gap-2">
                 <Button onClick={() => send(r.id, r.name.split(/\s+/)[0]!, r.link!)}>{copied === r.id ? "Copied" : "Send card"}</Button>
-                <Button onClick={() => { setSwapping(r.id); setName(""); setProblem(null); }}>Someone else</Button>
+                <Button onClick={() => { setSwapping(r.id); setName(""); setProblem(null); }}>Swap</Button>
               </div>
             ))}
           </li>

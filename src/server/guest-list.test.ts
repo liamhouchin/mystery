@@ -220,7 +220,7 @@ describe("host control that survives a cleared browser", () => {
     const fresh = must(await events.eventView(d, code, token));
     expect(fresh.you).toEqual({ role: "host" });
     expect(fresh.manage!.list).toEqual(view.manage!.list);
-    expect(fresh.manage!.card).toMatchObject({ name: expect.stringMatching(/^Liam Houchin /), detective: false });
+    expect(fresh.manage!.card).toMatchObject({ name: expect.stringMatching(/^Liam [A-Z]/), detective: false });
     expect(fresh.manage!.saved).toBeNull();
     // A guest's link never opens the host's controls.
     expect(must(await events.eventView(d, code, linkOf(view, "Ana"))).manage).toBeUndefined();

@@ -85,7 +85,7 @@ export function cardOf(event: PlannedEvent, list: ListedGuest[], row: ListedGues
   const card = event.setup.storyId ? cardFor(event.setup.storyId, list.length, row.seat) : undefined;
   if (!card) return null;
   return {
-    name: `${row.name} ${card.surname}`, tagline: card.tagline, knows: card.knows, wear: card.wear,
+    name: `${firstName(row.name)} ${card.surname}`, tagline: card.tagline, knows: card.knows, wear: card.wear,
     facts: [...card.facts], detective: row.isDetective,
   };
 }
