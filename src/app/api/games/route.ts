@@ -13,6 +13,6 @@ export async function POST(req: Request) {
     if (result.ok && user) {
       await linkSeat(result.value.code, result.value.token, user.id).catch(() => false);
     }
-    return respond(result);
+    return respond(result.ok ? { ok: true, value: { code: result.value.code, token: result.value.token } } : result);
   });
 }

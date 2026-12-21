@@ -43,7 +43,9 @@ export type ErrorCode =
   | "voting_closed"
   | "sealed"
   | "rate_limited"
-  | "unauthorised";
+  | "unauthorised"
+  | "cancelled"
+  | "rsvp_taken";
 
 /** What a phone shows for each error. In the voice of the house. */
 export const ERROR_COPY: Record<ErrorCode, string> = {
@@ -67,6 +69,8 @@ export const ERROR_COPY: Record<ErrorCode, string> = {
   sealed: "Your answer is already sealed.",
   rate_limited: "Too many gatherings today. Try again tomorrow.",
   unauthorised: "We do not know you at this table yet.",
+  cancelled: "The host called this party off.",
+  rsvp_taken: "Someone with that name already replied. Try a nickname.",
 };
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: ErrorCode };
@@ -145,12 +149,8 @@ export async function view(d: Deps, code: string, token: string | null): Promise
 // ---------------------------------------------------------------------------
 // Setting up
 
-export async function createGame(
-  d: Deps,
-  body: unknown,
-  creatorKey: string,
-  account?: string,
-): Promise<Result<{ code: string; token: string }>> {
+/** Checks a setup the way game creation does. Planned events reuse it. */
+export function parseSetup(body: unknown): Result<{ setup: z.infer<typeof CreateGameBody>; story?: ReturnType<typeof storyById> }> {
   const raw = z.object({ storyId: z.string().optional() }).passthrough().safeParse(body);
   if (!raw.success) return err("bad_request");
   const story = raw.data.storyId ? storyById(raw.data.storyId) : undefined;
@@ -160,8 +160,21 @@ export async function createGame(
     mood: story.mood, difficulty: story.difficulty, roomCount: 4,
   } : body);
   if (!parsed.success) return err("bad_request");
-  const b = parsed.data;
-  if (sharesVictimName(b.hostName, b.victimName)) return err("victim_name");
+  if (sharesVictimName(parsed.data.hostName, parsed.data.victimName)) return err("victim_name");
+  return ok({ setup: parsed.data, story });
+}
+
+/** `hostToken` lets a planned event give its host the same seat on every start. */
+export async function createGame(
+  d: Deps,
+  body: unknown,
+  creatorKey: string,
+  account?: string,
+  hostToken?: string,
+): Promise<Result<{ code: string; token: string; gameId: string }>> {
+  const checked = parseSetup(body);
+  if (!checked.ok) return checked;
+  const { setup: b, story } = checked.value;
   const now = nowOf(d);
   const limits = d.limits ?? DEFAULT_LIMITS;
 
@@ -171,7 +184,7 @@ export async function createGame(
   const rooms = presetRooms(p.id, b.roomCount);
   await d.store.deleteGamesBefore(new Date(now.getTime() - GAME_TTL_DAYS * 86_400_000).toISOString());
 
-  const token = newToken();
+  const token = hostToken ?? newToken();
   const hostId = newId();
   const game: Game = {
     id: newId(),
@@ -213,7 +226,7 @@ export async function createGame(
     id: hostId, gameId: game.id, name: b.hostName, tokenHash: hashToken(token),
     joinedAt: now.toISOString(), lastSeenAt: nowOf(d).toISOString(),
   });
-  return ok({ code: game.code, token });
+  return ok({ code: game.code, token, gameId: game.id });
 }
 
 export async function join(d: Deps, code: string, rawName: unknown, existing: string | null = null): Promise<Result<{ token: string }>> {

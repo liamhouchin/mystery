@@ -30,8 +30,9 @@ export default function FrontDoor() {
           <span>4–8 players</span><span>~60 min</span><span>One phone each</span>
         </div>
         <div className="start-actions">
-          <Link href="/new" className="host">Host a mystery <span aria-hidden="true">→</span></Link>
-          <button type="button" aria-haspopup="dialog" onClick={() => join.current?.showModal()}>Join a game</button>
+          <Link href="/new" className="host">Play now <span aria-hidden="true">→</span></Link>
+          <Link href="/new?plan=1">Plan a game</Link>
+          <button type="button" className="join" aria-haspopup="dialog" onClick={() => join.current?.showModal()}>Join a game</button>
         </div>
         <small>No downloads. No accounts.</small>
       </section>
