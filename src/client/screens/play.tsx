@@ -1,9 +1,9 @@
 "use client";
 
 import { Notebook } from "../notebook";
+import { aim, HowToPlay, PocketCard, TalkAndAsk, WhatWeKnow } from "../brief";
 
 import { useEffect, useState } from "react";
-import type { Character } from "@/server/view";
 import { Evidence, Spotlight } from "../cast";
 import { HousePlan } from "../plan";
 import { JoinCode } from "../qr";
@@ -16,41 +16,12 @@ import { Board, Button, Clue, Hint, Label, Marked, Numbered, Panel, Problem, She
  * the room. Only the detective's screen differs, and the detective is known.
  */
 
-function HowToPlay({ readAloud = false }: { readAloud?: boolean }) {
-  return (
-    <Panel label={readAloud ? "Read this to everyone" : "How to play"}>
-      <p>Keep your screen private. Tell the group what you remember in your own words, or keep it to yourself.</p>
-      <p>You can invent your past. Only the person who did it can lie about tonight.</p>
-    </Panel>
-  );
-}
-
 const fullName = (v: GuestView) => ("surname" in v.role ? `${v.you.name} ${v.role.surname}` : v.you.name);
 const guestNames = (v: GuestView) => v.guests.map((g) => g.name);
 export const moveFrom = (v: GuestView) => ({ from: { stage: v.stage, roomIndex: v.roomIndex } });
 
-function TalkAndAsk({ c, names }: { c: Character; names: string[] }) {
-  return (
-    <>
-      {c.talkAbout.length ? (
-        <section className="flex flex-col gap-2.5">
-          <Label>Talk about</Label>
-          <Numbered items={c.talkAbout} names={names} />
-        </section>
-      ) : null}
-      {c.ask ? (
-        <Panel label="Ask someone">
-          <p className="m-0 text-base leading-relaxed">
-            Ask <strong className="font-semibold">{c.ask.name}</strong>: <Marked text={c.ask.question} names={names} dark />
-          </p>
-        </Panel>
-      ) : null}
-    </>
-  );
-}
-
 /** The same two closed sections for every guest. The culprit's secret section also holds what they did. */
-function Private({ v, names }: { v: GuestView; names: string[] }) {
+function Private({ v, names, evening = true }: { v: GuestView; names: string[]; evening?: boolean }) {
   if (v.role.kind !== "guest" && v.role.kind !== "murderer") return null;
   return (
     <div className="flex flex-col gap-2">
@@ -60,15 +31,18 @@ function Private({ v, names }: { v: GuestView; names: string[] }) {
           <Clue names={names}>{v.role.secret}</Clue>
           <p className="border-t border-ink/20 pt-3 text-base">
             {v.role.kind === "murderer"
-              ? `You did it. ${v.role.whatYouDid} Keep this to yourself.`
-              : "You didn’t do it. Keep your secret to yourself until you decide who to trust."}
+              ? `You did it. ${v.role.whatYouDid} You may lie about tonight. Keep this to yourself.`
+              : "You didn’t do it. Tell the truth about tonight, and keep your secret until you decide who to trust."}
           </p>
+          <p className="m-0 text-base">{aim(v.role)}</p>
         </Sheet>
       </details>
-      <Toggle label="Your evening">
-        <p className="m-0"><Marked text={v.role.evening} names={names} dark /></p>
-        <p className="m-0 text-muted">This is your story. Stick to it.</p>
-      </Toggle>
+      {evening ? (
+        <Toggle label="Your evening">
+          <p className="m-0"><Marked text={v.role.evening} names={names} dark /></p>
+          <p className="m-0 text-muted">This is your story. Stick to it.</p>
+        </Toggle>
+      ) : null}
     </div>
   );
 }
@@ -137,6 +111,7 @@ export function BriefScreen(p: GuestScreenProps) {
             The timer is a guide. After {v.rooms.length} rooms, everyone votes and you reveal the answer.
           </p>
         </Sheet>
+        <WhatWeKnow v={v} readAloud />
         <HowToPlay readAloud />
         <Problem>{actionError}</Problem>
         <Button kind="primary" disabled={busy} onClick={() => act("/advance", moveFrom(v))}>
@@ -154,15 +129,17 @@ export function BriefScreen(p: GuestScreenProps) {
     >
       <TopBar name={fullName(v)} right="YOUR PART"><Notebook key={v.you.id} v={v} /></TopBar>
       <Spotlight v={v} guest={me} caption="Your character" />
-      <p className="text-center text-lg">{c.roleLine}</p>
       <Hint>Read your secret privately. The detective starts the first room.</Hint>
-      <Private key={`private-${v.roomIndex}`} v={v} names={names} />
-      <Panel label="Who you are">
-        <p className="m-0 text-base leading-relaxed">{c.personality}</p>
+      <WhatWeKnow v={v} />
+      <Panel label="1 · Who you are">
+        <p className="m-0 text-base leading-relaxed">{c.roleLine}</p>
+        <p className="m-0 text-base leading-relaxed text-muted">{c.personality}</p>
       </Panel>
-      <TalkAndAsk c={c} names={names} />
+      <Panel label="2 · What you know">
+        <TalkAndAsk c={c} names={names} />
+        <Private key={`private-${v.roomIndex}`} v={v} names={names} />
+      </Panel>
       <HowToPlay />
-
     </Board>
   );
 }
@@ -236,7 +213,7 @@ export function RoomScreen(p: GuestScreenProps) {
               <Numbered items={r.questions} names={names} />
             </section>
             {r.publicEvidence.map((e, j) => (
-              <Evidence key={`${i}-${j}`} index={j + i + 1} text={e} names={names}
+              <Evidence key={`${i}-${j}`} text={e} names={names}
                 label={`Exhibit ${j + 1} · Read when talk slows`} />
             ))}
           </>
@@ -264,10 +241,11 @@ export function RoomScreen(p: GuestScreenProps) {
     >
       <TopBar name={fullName(v)} right={left !== null ? `${where} · ${clock(left)}` : where}><Notebook key={v.you.id} v={v} /></TopBar>
       <Title>{room?.name ?? "A room"}</Title>
-      <Evidence key={i} index={i} text={text} names={names} label="Your private clue" />
+      <Evidence key={i} text={text} names={names} label="Your private clue" />
       <Hint>Read it, then put your phone down and talk.</Hint>
       <Problem>{actionError}</Problem>
-      <Private key={`private-${v.roomIndex}`} v={v} names={names} />
+      <PocketCard v={v} role={role} names={names} />
+      <Private key={`private-${v.roomIndex}`} v={v} names={names} evening={false} />
     </Board>
   );
 }
