@@ -1,0 +1,588 @@
+{
+  "id": "will-at-midnight",
+  "title": "A Will at Midnight",
+  "teaser": "The dowager rewrites her will every winter. This year she never made it to midnight.",
+  "settingId": "castle",
+  "mood": "light_comedy",
+  "difficulty": "classic",
+  "victim": {
+    "name": "Lady Euphemia",
+    "tie": "The dowager of Dunmorrow Castle, who rewrites her will every winter"
+  },
+  "mystery": {
+    "title": "A Will at Midnight",
+    "npcs": [
+      {
+        "name": "Mrs. MacRae",
+        "role": "Cook"
+      },
+      {
+        "name": "Angus",
+        "role": "Piper and handyman"
+      }
+    ],
+    "timeline": [
+      {
+        "id": 1,
+        "time": "8:30",
+        "roomId": "great-hall",
+        "event": "After dinner the dowager announces she will sign a new will in the tower at midnight. “Some of you won’t enjoy it,” she says, looking straight at Moncrieff, who drops a spoon into the custard.",
+        "present": [
+          "Lady Euphemia",
+          "{{p1}}",
+          "{{p2}}",
+          "{{p3}}",
+          "{{p4}}",
+          "Angus",
+          "Mrs. MacRae"
+        ]
+      },
+      {
+        "id": 3,
+        "time": "8:35",
+        "roomId": "great-hall",
+        "event": "{{p2}} presses a leaflet on {{p1}}: “The Nessie Experience, Inverness. My little venture!”",
+        "present": [
+          "{{p1}}",
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 7,
+        "time": "8:58",
+        "roomId": "great-hall",
+        "event": "Angus lights the dowager up the turnpike stair. She carries her little blue bottle of heart drops.",
+        "present": [
+          "Lady Euphemia",
+          "Angus"
+        ]
+      },
+      {
+        "id": 8,
+        "time": "9:00",
+        "roomId": "tower",
+        "event": "In the tower the dowager sets her heart drops by the inkstand, as always, and starts on her new will.",
+        "present": [
+          "Lady Euphemia",
+          "Angus"
+        ]
+      },
+      {
+        "id": 9,
+        "time": "9:05",
+        "roomId": "tower",
+        "event": "{{p2}} comes up to say goodnight. While the dowager is at her telescope, {{p2}} pockets the heart drops. Her half-written will lies on the desk.",
+        "present": [
+          "{{p2}}",
+          "Lady Euphemia"
+        ]
+      },
+      {
+        "id": 10,
+        "time": "9:10",
+        "roomId": "great-hall",
+        "event": "{{p2}} comes down and settles by the fire with the crossword.",
+        "present": [
+          "{{p2}}",
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 12,
+        "time": "9:15",
+        "roomId": "tower",
+        "event": "{{p4}} brings up the evening tonic. The heart drops are not by the inkstand.",
+        "present": [
+          "{{p4}}",
+          "Lady Euphemia"
+        ]
+      },
+      {
+        "id": 40,
+        "time": "9:20",
+        "roomId": "elsewhere",
+        "event": "Lennox goes to the billiard room and practises alone until the bell.",
+        "present": [
+          "{{p3}}"
+        ]
+      },
+      {
+        "id": 15,
+        "time": "9:20",
+        "roomId": "tower",
+        "event": "{{p1}} goes up to ask for a small loan. The dowager waves a letter: “Not now. I’m being robbed by my own household.”",
+        "present": [
+          "{{p1}}",
+          "Lady Euphemia"
+        ]
+      },
+      {
+        "id": 17,
+        "time": "9:29",
+        "roomId": "elsewhere",
+        "event": "In the screens passage, {{p1}} passes {{p2}}, who is standing about doing nothing in particular.",
+        "present": [
+          "{{p1}}",
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 18,
+        "time": "9:30",
+        "roomId": "kitchens",
+        "event": "Cook makes the toddy: hot water, whisky, cloves, one spoon of honey, always one. She leaves it by the fire to steep. {{p1}} goes down the cellar steps “for a bottle for the table”.",
+        "present": [
+          "Mrs. MacRae",
+          "{{p1}}"
+        ]
+      },
+      {
+        "id": 19,
+        "time": "9:32",
+        "roomId": "elsewhere",
+        "event": "Cook takes the only lantern out to the courtyard to shut in the hens. Urquhart helps.",
+        "present": [
+          "Mrs. MacRae"
+        ]
+      },
+      {
+        "id": 20,
+        "time": "9:35",
+        "roomId": "kitchens",
+        "event": "{{p2}} tips the whole bottle of heart drops into the toddy and stirs in two more spoons of heather honey to hide the bitterness.",
+        "present": [
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 21,
+        "time": "9:35",
+        "roomId": "dungeon",
+        "event": "Behind the casks, {{p1}} hears footsteps on the kitchen flagstones above.",
+        "present": [
+          "{{p1}}"
+        ]
+      },
+      {
+        "id": 23,
+        "time": "9:36",
+        "roomId": "great-hall",
+        "event": "{{p4}} glances across: {{p2}}’s chair by the fire is empty, the crossword dropped on the cushion.",
+        "present": [
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 25,
+        "time": "9:38",
+        "roomId": "dungeon",
+        "event": "{{p2}} comes down the cellar steps with a candle and pushes the empty bottle behind a loose stone by the door. {{p1}}, hidden behind the casks, sees only a candle and a hand.",
+        "present": [
+          "{{p1}}",
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 26,
+        "time": "9:41",
+        "roomId": "great-hall",
+        "event": "{{p2}} comes in from the screens passage and sits down by the fire with the crossword, licking a thumb.",
+        "present": [
+          "{{p2}}",
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 27,
+        "time": "9:42",
+        "roomId": "kitchens",
+        "event": "Cook comes back from the hens. The honey jar is open and a sticky spoon lies by the toddy cup. She had washed her own. Drummond arrives for hot water.",
+        "present": [
+          "Mrs. MacRae"
+        ]
+      },
+      {
+        "id": 28,
+        "time": "9:44",
+        "roomId": "kitchens",
+        "event": "{{p1}} comes up the cellar steps, dusty at the knees, smelling of whisky, carrying nothing.",
+        "present": [
+          "{{p1}}",
+          "Mrs. MacRae"
+        ]
+      },
+      {
+        "id": 29,
+        "time": "9:45",
+        "roomId": "kitchens",
+        "event": "Angus carries the toddy up to the tower.",
+        "present": [
+          "Angus",
+          "Mrs. MacRae"
+        ]
+      },
+      {
+        "id": 30,
+        "time": "9:50",
+        "roomId": "tower",
+        "event": "The dowager sips: “Too sweet! MacRae’s going soft.” She finishes it anyway.",
+        "present": [
+          "Lady Euphemia",
+          "Angus"
+        ]
+      },
+      {
+        "id": 31,
+        "time": "10:15",
+        "roomId": "tower",
+        "event": "Angus finds the dowager dead at her desk, the cup empty, and rings the bell.",
+        "present": [
+          "Angus",
+          "Lady Euphemia"
+        ]
+      },
+      {
+        "id": 32,
+        "time": "10:20",
+        "roomId": "tower",
+        "event": "Everyone crowds into the tower. On the desk: a letter from the Bank of Inverness, and her half-rewritten will.",
+        "present": [
+          "{{p1}}",
+          "{{p2}}",
+          "{{p3}}",
+          "{{p4}}",
+          "Angus"
+        ]
+      },
+      {
+        "id": 34,
+        "time": "10:25",
+        "roomId": "tower",
+        "event": "{{p4}} sniffs the cup: bitter foxglove under the honey. Her heart drops, the whole bottle.",
+        "present": [
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 35,
+        "time": "10:30",
+        "roomId": "dungeon",
+        "event": "Sent down for brandy, Angus pulls a loose stone by the door. Behind it is the dowager’s blue bottle of heart drops, empty and sticky with honey.",
+        "present": [
+          "Angus"
+        ]
+      },
+      {
+        "id": 38,
+        "time": "10:35",
+        "roomId": "great-hall",
+        "event": "{{p4}} picks up the crossword from {{p2}}’s chair. A sticky thumbprint on it smells of heather honey.",
+        "present": [
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 39,
+        "time": "10:40",
+        "roomId": "kitchens",
+        "event": "Cook tastes the dregs of the toddy and spits: three spoons of honey, and something bitter.",
+        "present": [
+          "Mrs. MacRae"
+        ]
+      }
+    ],
+    "solution": {
+      "murderer": "{{p2}}",
+      "motive": "To stop the dowager exposing a bank loan forged in her name",
+      "method": "Poured her heart drops into her nightly toddy",
+      "weapon": "A whole bottle of foxglove heart drops, hidden in heather honey",
+      "time": "9:35",
+      "roomId": "kitchens",
+      "readAloud": "{{p2}} did it. The secretary had forged the dowager’s name on a bank loan for the Nessie Experience, and at midnight the new will, and the police, would follow. At 9:05 {{p2}} pocketed her heart drops while she admired the loch. At 9:35, with Cook out chasing hens, the whole bottle went into her toddy with two extra spoons of honey. The bottle went behind a stone in the dungeon. The honey went on the crossword.",
+      "howItFits": [
+        {
+          "text": "The Nessie Experience is {{p2}}’s own venture.",
+          "roomId": "great-hall",
+          "guest": "{{p1}}",
+          "exhibit": 0
+        },
+        {
+          "text": "The loan for it was forged in the dowager’s name. Midnight would have exposed {{p2}}.",
+          "roomId": "tower",
+          "guest": "",
+          "exhibit": 1
+        },
+        {
+          "text": "Her heart drops were gone from the inkstand by 9:15, soon after {{p2}}’s goodnight visit.",
+          "roomId": "tower",
+          "guest": "{{p4}}",
+          "exhibit": 0
+        },
+        {
+          "text": "At 9:29 {{p2}} was lurking in the screens passage by the kitchens, not sitting by the fire.",
+          "roomId": "kitchens",
+          "guest": "{{p1}}",
+          "exhibit": 0
+        },
+        {
+          "text": "While Cook was out with the hens, someone stirred extra honey into the toddy to hide the bitter drops.",
+          "roomId": "kitchens",
+          "guest": "",
+          "exhibit": 2
+        },
+        {
+          "text": "{{p2}}’s crossword carries a thumbprint of that same heather honey.",
+          "roomId": "dungeon",
+          "guest": "{{p4}}",
+          "exhibit": 0
+        }
+      ]
+    },
+    "characters": [
+      {
+        "guest": "{{p1}}",
+        "surname": "Buchanan",
+        "kind": "guest",
+        "roleLine": "A distant Dunmorrow cousin who runs ghost tours in Edinburgh.",
+        "personality": "Says everything in a theatrical whisper; ends stories with “…and they were never seen again.”",
+        "secret": "For a year you’ve been drinking the dowager’s 1890 whisky cask and topping it up with cold tea. She opens it at every will signing. At half past nine you went down to the dungeon to top it up one last time.",
+        "evening": "At 9:20 you went up to the tower to ask the dowager for a small loan, and got short shrift. At half past nine you went down to the dungeon through the kitchens and came back up at a quarter to ten. When the bell rang you ran up the tower with everyone.",
+        "talkAbout": [
+          "Dunmorrow has three ghosts and you’ve met two. The Grey Lady is the chatty one.",
+          "The dowager once fired the castle cannon at a tax inspector. You were so proud."
+        ],
+        "ask": {
+          "guest": "{{p4}}",
+          "question": "Doctor, what exactly is in that tonic she pays ten guineas a bottle for?"
+        },
+        "clues": [
+          {
+            "roomId": "great-hall",
+            "text": "At 8:35 {{p2}} pressed a glossy leaflet into your hand: “The Nessie Experience, Inverness. My little venture!” It looked very expensive.",
+            "timelineRef": 3,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "tower",
+            "text": "At 9:20 you went up to ask the dowager for a small loan. She waved a letter at you: “Not now. I’m being robbed by my own household.”",
+            "timelineRef": 15,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "kitchens",
+            "text": "At 9:29, on your way to the kitchens, you passed {{p2}} standing in the screens passage, doing nothing in particular.",
+            "timelineRef": 17,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "dungeon",
+            "text": "At 9:38, hidden behind the casks, you saw a candle come down the cellar steps and a hand push something behind a loose stone by the door. Then it went back up.",
+            "timelineRef": 25,
+            "implicatesMurderer": true,
+            "physical": false
+          }
+        ],
+        "murderer": null
+      },
+      {
+        "guest": "{{p2}}",
+        "surname": "Kilbride",
+        "kind": "murderer",
+        "roleLine": "The dowager’s private secretary, who writes her letters and keeps her diary.",
+        "personality": "Relentlessly helpful; finishes other people’s sentences, usually wrongly.",
+        "secret": "You forged the dowager’s signature on a £5,000 bank loan to start the Nessie Experience in Inverness. It has had eleven visitors, one of them a dog. The bank wrote to her today.",
+        "evening": "",
+        "talkAbout": [
+          "Tourism is the future of the Highlands. Mark your words.",
+          "The dowager is sharper than all of you put together, and twice as rude."
+        ],
+        "ask": {
+          "guest": "{{p1}}",
+          "question": "What kept you down in the dungeon for a quarter of an hour?"
+        },
+        "clues": [],
+        "murderer": {
+          "whatYouDid": "The bank’s letter about your forged loan reached the dowager today, and at midnight she would change her will and call the police. At 9:05 you went up to say goodnight and pocketed her heart drops while she was at the telescope. At 9:29 you waited in the screens passage. When Cook went out to the hens you tipped the whole bottle into the toddy at 9:35, stirred in two more spoons of honey to hide the taste, and hid the bottle behind a loose stone in the dungeon. You were back by the fire at 9:41, sticky-fingered.",
+          "coverStory": "At 9:05 you went up to say goodnight. The dowager was at her telescope, cheerful as a lark, drops on the desk. You came straight down and sat by the great-hall fire with the crossword until Angus rang the bell. You never left the great hall.",
+          "tips": [
+            {
+              "roomId": "great-hall",
+              "text": "At 8:30, when the dowager mentioned her new will, you saw {{p4}} drop a spoon into the custard."
+            },
+            {
+              "roomId": "tower",
+              "text": "When you went up at 9:05, the dowager’s new will was half written. You glimpsed the words “my dear doctor”."
+            },
+            {
+              "roomId": "kitchens",
+              "text": "At half past nine you saw {{p1}} head through to the kitchens. {{p1}} was gone a long time."
+            },
+            {
+              "roomId": "dungeon",
+              "text": "The dowager has said for months that the 1890 cask tastes odd. Somebody has been at it."
+            }
+          ]
+        }
+      },
+      {
+        "guest": "{{p3}}",
+        "surname": "Lennox",
+        "kind": "detective",
+        "roleLine": "A retired procurator fiscal, the dowager’s bridge partner, stranded by the storm.",
+        "personality": "Polite as a cathedral; repeats the last thing anyone said, slowly.",
+        "secret": null,
+        "evening": "",
+        "talkAbout": [],
+        "ask": {
+          "guest": "",
+          "question": ""
+        },
+        "clues": [],
+        "murderer": null
+      },
+      {
+        "guest": "{{p4}}",
+        "surname": "Moncrieff",
+        "kind": "guest",
+        "roleLine": "The dowager’s doctor for thirty years, and her favourite person to shout at.",
+        "personality": "The bedside manner of a weather forecast; says “hmm” in three different tones.",
+        "secret": "Your “miracle tonic”, at ten guineas a bottle, is gin with a drop of food colouring. The dowager has bought forty bottles. You took her another at 9:15.",
+        "evening": "After dinner you sat by the great-hall fire. At 9:15 you took the dowager her evening tonic in the tower, then came back down. When the bell rang at a quarter past ten you ran up with everyone and examined her.",
+        "talkAbout": [
+          "The dowager has the heart of an ox and the temper of two.",
+          "Foxglove heart drops are marvellous things, in the right dose. You prescribed them yourself."
+        ],
+        "ask": {
+          "guest": "{{p1}}",
+          "question": "What takes a person down to the dungeon at half past nine on a night like this?"
+        },
+        "clues": [
+          {
+            "roomId": "great-hall",
+            "text": "At 8:30 the dowager said she’d sign a new will at midnight. “Some of you won’t enjoy it,” she said, looking straight at you.",
+            "timelineRef": 1,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "tower",
+            "text": "At 9:15 you took up the dowager’s tonic. Her little blue bottle of heart drops wasn’t by the inkstand, where it always stands.",
+            "timelineRef": 12,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "kitchens",
+            "text": "At 9:36 you glanced across the great hall. {{p2}}’s chair by the fire was empty, the crossword dropped on the cushion.",
+            "timelineRef": 23,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "dungeon",
+            "text": "At 10:35 you picked up the crossword from {{p2}}’s chair. There’s a sticky thumbprint on it that smells of heather honey.",
+            "timelineRef": 38,
+            "implicatesMurderer": true,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      }
+    ],
+    "detective": {
+      "rooms": [
+        {
+          "roomId": "great-hall",
+          "readAloud": "Lady Euphemia, ninety-one, dowager of Dunmorrow, is dead in her tower, her toddy cup empty beside her. The storm has cut the road and the telephone. At dinner she promised a new will at midnight and said some of you wouldn’t enjoy it. Nobody is going anywhere.",
+          "questions": [
+            "Who had the most to fear from a new will?",
+            "Who went up the turnpike stair after dinner, and why?",
+            "Where was everyone between half past nine and a quarter to ten?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "Angus says that at nine he lit the dowager up to the tower, and she set her little blue bottle of heart drops by the inkstand, as always.",
+              "timelineRef": 8,
+              "implicatesMurderer": false
+            },
+            {
+              "text": "Cook says {{p1}} came through the kitchens at half past nine and went down to the dungeon “for a bottle for the table”. No bottle came up.",
+              "timelineRef": 18,
+              "implicatesMurderer": false
+            }
+          ]
+        },
+        {
+          "roomId": "tower",
+          "readAloud": "The tower study. Papers everywhere, a telescope pointed at the loch, and the dowager slumped at her desk. Angus carried her toddy up at a quarter to ten, as he does every night. Everyone who climbed these stairs tonight, say so now.",
+          "questions": [
+            "Who visited the dowager up here after nine, and in what order?",
+            "What was she writing, and whose names were crossed out?",
+            "Where are her heart drops?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "On the tower desk, a letter from the Bank of Inverness: her £5,000 loan for the Nessie Experience is overdue. In the margin, in her hand: “I signed NOTHING.”",
+              "timelineRef": 32,
+              "implicatesMurderer": true
+            },
+            {
+              "text": "Her new will lies half written on the desk. Every heir is crossed out but one line: “To my dear doctor, everything else.”",
+              "timelineRef": 32,
+              "implicatesMurderer": false
+            }
+          ]
+        },
+        {
+          "roomId": "kitchens",
+          "readAloud": "The kitchens. Copper pans, a scrubbed table, a jar of heather honey, and the courtyard door banging in the wind. Every night at half past nine Mrs. MacRae makes the dowager’s toddy right here, and leaves it by the fire to steep.",
+          "questions": [
+            "Who came into the kitchens while Mrs. MacRae was out with the hens?",
+            "Who left the great hall between half past nine and a quarter to ten?",
+            "How would you hide something bitter in a toddy?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "Cook made the toddy at half past nine, as every night: hot water, whisky, cloves and one spoon of honey. “Always one.” Then she went out to the hens.",
+              "timelineRef": 18,
+              "implicatesMurderer": false
+            },
+            {
+              "text": "Cook came back from the hens at 9:42. The honey jar was open and a sticky spoon lay by the toddy cup. She had washed her own spoon.",
+              "timelineRef": 27,
+              "implicatesMurderer": true
+            }
+          ]
+        },
+        {
+          "roomId": "dungeon",
+          "readAloud": "The dungeon. Old stone, iron rings in the walls, the castle’s casks, and a draught from nowhere. The only way down is the cellar steps from the kitchens. Somebody came down here tonight to hide something.",
+          "questions": [
+            "Who went down the cellar steps tonight, and what were they after?",
+            "What was behind the loose stone, and who put it there?",
+            "Whose story about sitting by the fire doesn’t hold?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "At 10:30 Angus found the dowager’s blue bottle of heart drops behind a loose stone by the dungeon door. Empty, and sticky with honey.",
+              "timelineRef": 35,
+              "implicatesMurderer": false
+            },
+            {
+              "text": "Cook tasted the dregs of the toddy and spat. “That’s never one spoon of honey. That’s three, and something bitter under it.”",
+              "timelineRef": 39,
+              "implicatesMurderer": false
+            }
+          ]
+        }
+      ]
+    },
+    "redHerrings": [
+      "Buchanan’s trip to the dungeon: Buchanan was topping up the 1890 cask with cold tea, and came up empty-handed. The person with the candle came down from the kitchens later.",
+      "Moncrieff’s brown bottle and “my dear doctor” in the will: the tonic is only gin, and Moncrieff was by the fire the whole time Cook was out."
+    ]
+  }
+}
