@@ -22,8 +22,9 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 - [ ] PostHog funnel + error tracking (owner: unclaimed)
 - [ ] Landing page, legal pages (owner: claude)
 - [ ] Remove leftover railway.json / nixpacks.toml (owner: unclaimed)
-- [ ] Moving setting scenes drawn in code, replacing the glossy pictures (owner: claude; branch claude/moving-scenes)
-- [ ] Blender cast: detective, retired doctor, man with bow tie, woman with red scarf (owner: claude; branch claude/blender-cast)
+- [ ] Moving setting scenes drawn in code, replacing the glossy pictures (owner: claude; branch claude/moving-scenes; draft PR #4, waiting on Liam)
+- [ ] Fully 3D posable detective (owner: codex, handed over by claude; start from claude/blender-cast)
+- [ ] Other Blender characters: doctor, man with bow tie, woman with red scarf (parked until the detective is approved)
 
 ## Later
 - [ ] Character art in Blender (archetypes first, for the ad and landing page)

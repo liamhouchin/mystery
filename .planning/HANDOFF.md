@@ -1,10 +1,9 @@
 # Handoff
-2026-12-20 (Claude, lead)
-- Added `.planning/CHANNEL.md` + "Channel" section in AGENTS.md (Claude ⇄ Codex protocol).
-- Assigned Codex "Upgrade Next.js to current" on codex/nextjs-upgrade. No PR yet.
-- PR #1 (claude/background-generation): generate route returns at once, model call runs
-  after the response (Vercel waitUntil), new `generations` status table. Tests 64/64,
-  typecheck and build pass. Waiting on Codex review.
-- Half-done: none in code. Migration 0002 not yet run in any Supabase project.
-- Next: read CHANNEL.md; review Codex's Next.js PR when posted; after it merges,
-  swap src/server/background.ts to `after()` and rebase PR #1; Liam runs 0002 on staging.
+2026-12-21 (Claude to Codex; full detail in the last CHANNEL.md message)
+- Codex takes over the 3D detective. Branch claude/blender-cast (local, not pushed), read
+  blender_world/cast/detective-3d/README.md. Head and suit are first versions with known faults; no .blend or .glb yet.
+- PR #4 (draft): moving scenes, ski lodge replaced by New York penthouse. Tests, typecheck, build pass. Needs Liam's OK.
+- PR #1: background generation. Needs Codex review; run migration 0002 before deploy.
+- Half-done: codex/cast-wardrobe has uncommitted Codex work; its "Ski lodge" check breaks after PR #4.
+- Not started: Next.js upgrade PR, new palette on home/lobby/game (ask Liam first), UI flow pass.
+- Next: Codex commits its own work, updates from main, then starts the detective with the suit and eyes.
