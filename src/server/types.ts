@@ -75,7 +75,7 @@ export type Vote = { gameId: string; guestId: string; suspectGuestId: string; cr
 export type GamePatch = Partial<Omit<Game, "id" | "code" | "version" | "seatRevision" | "creatorKey" | "createdAt">>;
 /** Storage. The Supabase version runs in production; the memory version runs in tests. */
 export interface Store {
-  insertGame(game: Game): Promise<void>;
+  insertGame(game: Game, limits: { perCreatorPerDay: number; perDay: number }): Promise<boolean>;
   gameByCode(code: string): Promise<Game | null>;
   /**
    * Applies the patch only if the game is still at expectedVersion, and moves
@@ -94,6 +94,5 @@ export interface Store {
   changeSeat(game: Game, change: SeatChange, now: string): Promise<boolean>;
   insertVote(vote: Vote): Promise<"ok" | "duplicate" | "closed">;
   votes(gameId: string): Promise<Vote[]>;
-  countGamesSince(since: string, creatorKey?: string): Promise<number>;
   deleteGamesBefore(before: string): Promise<void>;
 }
