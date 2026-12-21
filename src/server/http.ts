@@ -94,7 +94,7 @@ export async function guard(fn: () => Promise<NextResponse>): Promise<NextRespon
         message: "Game storage isn’t configured on this server.",
       }, { status: 503 });
     }
-    console.error("Game request failed");
+    console.error("Game request failed", e instanceof Error ? e.name : typeof e, (e as { code?: unknown })?.code ?? "");
     return NextResponse.json({ error: "server", message: "Something went wrong in the house. Try again." }, { status: 500 });
   }
 }

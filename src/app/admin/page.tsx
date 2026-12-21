@@ -2,6 +2,8 @@ import { database } from "@/server/accounts";
 import { pause, requireAdmin } from "./actions";
 import Search from "./search";
 
+export const dynamic = "force-dynamic";
+
 export default async function Admin() {
   await requireAdmin();
   const db = database();
