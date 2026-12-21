@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ERROR_COPY, type Deps, type ErrorCode, type Result } from "./game";
 import { MemoryStore } from "./memory-store";
@@ -36,11 +36,13 @@ export function deps(): Deps {
 
 export const tokenFrom = (req: Request) => req.headers.get(TOKEN_HEADER);
 
-/** A daily-rotating stand-in for the caller's address, so the database holds no IPs. */
+const localKey = randomBytes(32);
 export function creatorKey(req: Request): string {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
-  const day = new Date().toISOString().slice(0, 10);
-  return createHash("sha256").update(`${ip}|${day}`).digest("hex").slice(0, 32);
+  // Keep the bucket stable across midnight for the rolling 24-hour quota.
+  const key = process.env.CREATOR_HMAC_SECRET || process.env.SUPABASE_SECRET_KEY;
+  if (!key && process.env.NODE_ENV === "production") throw new StorageNotConfigured("Missing creator secret");
+  return createHmac("sha256", key || localKey).update("creator:" + ip).digest("hex").slice(0, 32);
 }
 
 export async function body(req: Request): Promise<Record<string, unknown>> {
@@ -89,7 +91,7 @@ export async function guard(fn: () => Promise<NextResponse>): Promise<NextRespon
         message: "Game storage isn’t configured on this server.",
       }, { status: 503 });
     }
-    console.error(e);
+    console.error("Game request failed");
     return NextResponse.json({ error: "server", message: "Something went wrong in the house. Try again." }, { status: 500 });
   }
 }

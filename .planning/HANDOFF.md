@@ -12,3 +12,4 @@
 - codex/case-difficulty stacks on #8. Preview 3125 updated. Verified ZSDGBD casing and all difficulty selections on mobile Chrome emulation. Mocks in .planning/design/storybook-noir.
 - 110 tests pass, including 270 fixture combinations. Saved live story replayed under Classic. No new paid calls. Illustrated cast, manor trim and train silhouettes enabled on 3124 and 3125, checked in Chrome. Local changes only. Playtest family difficulty before shipping.
 - codex/selfie-portraits on case-difficulty. Local preview 3125 verified photo preview, save, joined access and removal. 112 tests, lint, types, build and disposable PostgreSQL passed. Apply 0005 before deployment. Test native camera on phones.
+- Safety stack includes #11 patch. Run supabase/daily-cleanup.sql once with pg_cron. Hosted scheduling unverified. Set CREATOR_HMAC_SECRET or use server-key fallback.

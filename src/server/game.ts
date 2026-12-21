@@ -357,8 +357,8 @@ export async function generate(d: Deps, code: string, token: string | null): Pro
   let result: AttemptResult | null = null;
   try {
     result = await (d.attempt ?? ((i, p) => attemptMystery(i, p)))(input, claimed.gen.previous);
-  } catch (e) {
-    d.log?.(`[${claimed.code}] attempt ${claimed.gen.attempt} threw: ${e instanceof Error ? e.message : String(e)}`);
+  } catch {
+    d.log?.(`Story attempt ${claimed.gen.attempt} failed during provider request`);
   }
 
   const gen = {
@@ -368,11 +368,14 @@ export async function generate(d: Deps, code: string, token: string | null): Pro
     log: [
       ...claimed.gen.log,
       `run ${claimed.gen.run} attempt ${claimed.gen.attempt}: ${
-        result ? (result.mystery ? "passed" : result.failures.join(" | ")) : "error"
+        result ? (result.mystery ? "passed" : "validation failed") : "error"
       }`,
     ].slice(-30),
   };
-  if (result && !result.mystery) d.log?.(`[${claimed.code}] attempt ${claimed.gen.attempt} failed: ${result.failures.join(" | ")}`);
+  if (result && !result.mystery) {
+    const check = result.next ? "validation" : result.stopReason === "max_tokens" ? "length" : "schema";
+    d.log?.(`Story attempt ${claimed.gen.attempt} failed ${check}`);
+  }
 
   if (result?.mystery) {
     // A stale request finishing late fails this version check and is ignored.

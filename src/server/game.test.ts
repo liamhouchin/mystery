@@ -738,3 +738,15 @@ describe("selfies", () => {
     expect(await game.setAppearance(d, code, null, { ...look, selfie: "/9j/AAAA" })).toMatchObject({ error: "unauthorised" });
   });
 });
+
+it("keeps player text out of validation and provider logs", async () => {
+  for (const attempt of [failing, async () => { throw new Error("Laura"); }]) {
+    const { d } = setup({ attempt });
+    const logs: string[] = [];
+    d.log = msg => logs.push(msg);
+    const l = await lobby(d);
+    must(await game.generate(d, l.code, l.tokens.Liam!));
+    expect(logs.join("")).toMatch(/attempt/);
+    expect(logs.join("")).not.toContain("Laura");
+  }
+});
