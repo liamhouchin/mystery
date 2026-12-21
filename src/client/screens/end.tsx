@@ -102,7 +102,9 @@ export function RevealScreen({ v }: GuestScreenProps) {
   const names = v.guests.map((g) => g.name);
   const guestName = (id: string | null) => full(v.guests.find((g) => g.id === id));
   const culprit = <Spotlight v={v} guest={r.murderer} caption="The murderer" />;
-  const playAgain = <Link className="rounded-md border border-line-strong px-4 py-3 text-center font-semibold" href="/new">Host another game</Link>;
+  const playAgain = <>
+    <Link className="text-center underline" href={"/account?room=" + v.code}>Save this game or view past games</Link>
+    <Link className="rounded-md border border-line-strong px-4 py-3 text-center font-semibold" href="/new">Host another game</Link></>;
   const explanation = (
     <>
       <Sheet label="What happened"><Clue names={names}>{r.readAloud}</Clue></Sheet>

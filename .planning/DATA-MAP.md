@@ -76,3 +76,8 @@ erDiagram
 1. **Guest:** scans, types a name, plays. Leaves nothing behind after 7 days.
 2. **Signed-in player:** the same, plus a list of past games.
 3. **Host with a pass:** starts games. Liam's admin role and free passes skip payment.
+
+## Accounts branch
+0006 adds one signed-in profile per seat, at most once per game. The account ID never grants a seat. Auth holds email. The server sets HttpOnly cookies for the Auth access token (session lifetime), email code destination, OAuth verifier and return game (ten minutes). Browser storage also holds seat and pending tokens, separately from account sign-in. Local storage can outlast the seven-day cookie but an expired game cannot be recovered.
+
+Reveal or a later authenticated seat link records the title, setting, story ID, time, role, culprit first name, first names and verdict only. Account deletion removes personal history and unlinks game rows. Other players' summaries can retain a first name. The game story ID is derived from config.

@@ -29,3 +29,4 @@
 - 2026-12-21: A full security review and its fixes come before the paywall and before real users. Plan in NEXT-PLAN.md.
 - 2026-12-21: Keep a stable keyed creator bucket for the rolling window. Schedule daily deletion with pg_cron and serve licensed Latin fonts locally.
 - 2026-12-21: Preview the fixture-derived Empty Vintage only locally or with PREVIEW_STORIES=true until reviewed. Paid content remains separate.
+- 2026-12-21: Server-only Supabase sign-in and seat-token-authorized links. First linked profile wins. History survives lobby cleanup.
