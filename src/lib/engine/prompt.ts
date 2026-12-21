@@ -1,6 +1,6 @@
 import { publicEvidenceCount } from "./evidence";
 import { ordinaryGuests, type GenerationInput, type Mood } from "./input";
-import { earlyCap, LIMITS } from "./validate";
+import { earlyCap, evidenceRequirements, LIMITS } from "./validate";
 
 /**
  * The fixed part of the prompt. It does not depend on the game, so it is sent
@@ -33,13 +33,13 @@ THE PUZZLE
 - Honest guests never contradict each other or the timeline.
 - Use the house. The route of the crime must be possible through the given connections, and at least one clue turns on a connection: a door, a stair, a key, a passage.
 - At least one clue is physical evidence the guest found or noticed (physical: true).
-- Two or three red herrings: other guests' secrets and odd moments that look suspicious but have an innocent explanation in the timeline. List them in redHerrings.
+- Use the requested number of red herrings: other guests' secrets and odd moments that look suspicious but have an innocent explanation in the timeline. List them in redHerrings.
 - Pace it. Early rooms set the scene and cast suspicion on several people. The decisive contradictions land in the last two rooms.
 - implicatesMurderer is true only when the fact, put together with others, points at the one responsible.
 
 THE CHARACTERS
 
-- Guests keep their real first names. Give each a fictional surname that suits the setting, all different.
+- Guests keep their real first names. Give each a fictional surname that suits the setting, all different. For a player with an all-lowercase first name, lowercase their fictional surname everywhere too.
 - roleLine: one sentence on who they are to the victim.
 - personality: one sentence on how they carry themselves, with one habit or turn of phrase to play: "Talks over people, then apologises; calls everyone 'darling'."
 - Ordinary guests get evening: two or three sentences, in the second person, on what they did tonight as they would tell it. It is true and fits the timeline, and leaves out their secret. The one responsible and the detective have evening "" (empty); the one responsible's version is coverStory.
@@ -91,7 +91,13 @@ export function buildUserPrompt(input: GenerationInput): string {
     .map((r, i) => `${r.id} ${publicEvidenceCount(input.guests.length, i)}`)
     .join(", ");
 
-  const spread = Math.min(2, ordinary.length);
+  const difficulty = input.difficulty ?? "classic";
+  const { guests: spread, rooms: minimumRooms } = evidenceRequirements(ordinary.length, difficulty);
+  const guidance = {
+    rookie: "Rookie. Use one false lead. Make the key contradiction easy to hear by repeating a distinctive object or time across two accounts. The detective’s last question should invite a direct comparison.",
+    classic: "Classic. Give a family two plausible false leads. Split a broken alibi across different players and rooms. One person remembers a time, another a route or object. Let the group debate at least two suspects until a final detail settles it. Ask who can corroborate each story without giving away the connection.",
+    expert: "Expert. Weave three plausible false leads into the alibis. Make players reconstruct the route, timing and means from different rooms. Ask open questions. Reward deduction, never obscure trivia or remembering exact wording.",
+  }[difficulty];
   const smallGroup =
     input.guests.length === 4
       ? "\n- Only two guests hold clues, so at least one publicEvidence piece must have implicatesMurderer: true."
@@ -120,6 +126,11 @@ Each room lasts about ${input.minutesPerRoom} minutes.
 MOOD
 ${MOOD_VOICE[input.mood]}
 
+CASE DIFFICULTY
+${guidance}
+Resolve every false lead with evidence the group can discover. Keep the clues short enough to retell without notes.
+Cite delivered evidence from at least ${minimumRooms} different room(s) across solution.howItFits.
+
 EXACT SHAPE
 - characters: one entry per guest, ${input.guests.length} in all.
 - ${ordinary.join(", ")}: kind "guest", a personality, a secret, an evening, 2 or 3 talkAbout, an ask, murderer null, and clues for these rooms in this order: ${roomOrder}.
@@ -128,7 +139,7 @@ EXACT SHAPE
 - detective.rooms in the order ${roomOrder}, with exactly this many publicEvidence pieces: ${evidence}.
 - 2 or 3 questions per room.
 - At least ${spread} different ordinary guests hold a clue with implicatesMurderer: true.${smallGroup}
-- Pieces of evidence, clues and public together, with implicatesMurderer: true: at most ${earlyCap(ordinary.length, 0)} in ${input.rooms[0]!.id}${input.rooms.length > 3 ? `, and at most ${earlyCap(ordinary.length, 1)} in each of ${input.rooms.slice(1, -2).map((r) => r.id).join(", ")}` : ""}. The rest go in the last two rooms.
+- Pieces of evidence, clues and public together, with implicatesMurderer: true: at most ${earlyCap(ordinary.length, 0, difficulty)} in ${input.rooms[0]!.id}${input.rooms.length > 3 ? `, and at most ${earlyCap(ordinary.length, 1, difficulty)} in each of ${input.rooms.slice(1, -2).map((r) => r.id).join(", ")}` : ""}. The rest go in the last two rooms.
 - solution.murderer is ${input.murderer}. solution.roomId is one of: ${roomOrder}.
 
 Write the mystery.`;

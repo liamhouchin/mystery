@@ -1,6 +1,9 @@
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 
+export const DIFFICULTIES = ["rookie", "classic", "expert"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
 export const MOODS = ["dry_serious", "light_comedy", "unsettling"] as const;
 export type Mood = (typeof MOODS)[number];
 
@@ -26,6 +29,7 @@ export const GenerationInputSchema = z
       tie: z.string().trim().min(3).max(200),
     }),
     mood: z.enum(MOODS),
+    difficulty: z.enum(DIFFICULTIES).optional(),
     /** Where it happens: a ready-made setting, or one the host described. */
     setting: z.object({
       name: z.string().trim().min(1).max(60),

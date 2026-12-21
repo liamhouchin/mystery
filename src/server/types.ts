@@ -1,5 +1,5 @@
 import type { Appearance } from "@/lib/appearance";
-import type { Mood, Room } from "@/lib/engine/input";
+import type { Difficulty, Mood, Room } from "@/lib/engine/input";
 import type { PreviousAttempt, Usage } from "@/lib/engine/generate";
 import type { Mystery } from "@/lib/engine/schema";
 
@@ -10,6 +10,7 @@ export type GameConfig = {
   appearances?: Record<string, Appearance>;
   victim: { name: string; tie: string };
   mood: Mood;
+  difficulty?: Difficulty;
   /** A ready-made setting by id, or "custom" with the host's own words. */
   setting: { id: string; name: string; description: string };
   rooms: Room[];

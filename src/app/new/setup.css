@@ -97,6 +97,7 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
 .case-details {
   width: min(100%, 524px);
   align-items: stretch;
+  gap: clamp(10px, 1.4svh, 16px);
   padding: clamp(18px, 3vw, 32px);
   margin: max(18px, 3svh) auto auto;
   text-align: left;

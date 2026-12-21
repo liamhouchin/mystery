@@ -8,7 +8,7 @@ const first = input.rooms[0]!.id;
 const lines = [
   `[${first}|guest:Laura] A clue.`,
   `[${first}|exhibit:1] The first exhibit.`,
-  `[${first}|exhibit:2] The next exhibit.`,
+  `[${input.rooms[1]!.id}|exhibit:2] The next exhibit.`,
 ];
 
 function mockProvider(howItFits: string[]) {

@@ -1,7 +1,7 @@
 import { accessories, portraitCount } from "@/lib/appearance";
 import { z } from "zod";
 import { attemptMystery, addUsage, zeroUsage, type AttemptResult, type PreviousAttempt } from "@/lib/engine/generate";
-import { MOODS, sharesVictimName, pickMurderer, type GenerationInput } from "@/lib/engine/input";
+import { DIFFICULTIES, MOODS, sharesVictimName, pickMurderer, type GenerationInput } from "@/lib/engine/input";
 import { roomsForSetting } from "@/lib/engine/rooms";
 import { PRESETS, presetById, presetRooms } from "@/lib/engine/settings";
 import type { Room } from "@/lib/engine/input";
@@ -82,6 +82,7 @@ export const CreateGameBody = z.object({
   victimName: z.string().trim().min(1).max(60),
   victimTie: z.string().trim().min(3).max(200),
   mood: z.enum(MOODS),
+  difficulty: z.enum(DIFFICULTIES).default("classic"),
   roomCount: z.number().int().min(3).max(5),
   minutesPerRoom: z.union([z.literal(8), z.literal(10), z.literal(15)]),
   settingId: z.string().default("manor"),
@@ -184,6 +185,7 @@ export async function createGame(
     config: {
       victim: { name: b.victimName, tie: b.victimTie },
       mood: b.mood,
+      difficulty: b.difficulty,
       setting,
       rooms,
       minutesPerRoom: b.minutesPerRoom,
@@ -375,6 +377,7 @@ function generationInput(game: Game, guests: Guest[]): GenerationInput {
   return {
     victim: game.config.victim,
     mood: game.config.mood,
+    difficulty: game.config.difficulty ?? "classic",
     // Games made before settings existed hold the string "manor".
     setting: typeof game.config.setting === "string"
       ? { name: PRESETS[0]!.name, description: PRESETS[0]!.description }
