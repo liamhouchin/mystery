@@ -43,13 +43,21 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
 
   const clock = /^(?:[01]?\d|2[0-3]):[0-5]\d$/;
   const sightings = new Map<string, string>();
-  const checkTime = (text: string, ref: number, label: string) => {
+  const checkTime = (text: string, ref: number, label: string, witness?: string) => {
     const event = timeline.get(ref);
     if (!event) return;
-    for (const time of text.match(/\b\d{1,2}:\d{2}\b/g) ?? []) {
-      if (time.padStart(5, "0") !== event.time.padStart(5, "0")) {
-        f.push(`${label} time ${time} disagrees with timeline entry ${ref} (${event.time}).`);
-      }
+    const times = [...text.matchAll(/\b(\d{1,2}:\d{2})\b(?:,?\s+you (?:were not|weren['’]t) (?:present|there)\b)?/gi)];
+    const atEvent = (time: string) => time.padStart(5, "0") === event.time.padStart(5, "0");
+    for (const [phrase, time] of times) {
+      if (!time) continue;
+      if (witness && phrase !== time) {
+        // An explicit absence isn't a second sighting. Require a matching event
+        // in the same room and a separate time for the witnessed fact.
+        const others = m.timeline.filter(t => t.roomId === event.roomId && t.time.padStart(5, "0") === time.padStart(5, "0"));
+        if (others.length && others.every(t => !t.present.some(p => resolveGuest(p) === witness)) &&
+            times.some(([value]) => atEvent(value))) continue;
+      } else if (atEvent(time)) continue;
+      f.push(`${label} time ${time} disagrees with timeline entry ${ref} (${event.time}).`);
     }
   };
   if (!m.timeline.some(t => t.roomId === m.solution.roomId && t.time === m.solution.time &&
@@ -160,7 +168,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     c.clues.forEach((clue, i) => {
       const where = `${g}'s clue ${i + 1}`;
       // 4. Clues come from the timeline, and the guest was there
-      checkTime(clue.text, clue.timelineRef, where);
+      checkTime(clue.text, clue.timelineRef, where, g);
       const t = timeline.get(clue.timelineRef);
       if (!t) f.push(`${where} points to timeline entry ${clue.timelineRef}, which does not exist.`);
       else if (!t.present.some((p) => resolveGuest(p) === g)) {

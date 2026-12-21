@@ -1,3 +1,4 @@
+import { z } from "zod";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { GenerationInputSchema, type GenerationInput } from "./input";
@@ -34,7 +35,19 @@ export type GenerationResult =
   | { ok: true; mystery: Mystery; model: string; attempts: Attempt[]; usage: Usage }
   | { ok: false; model: string; attempts: Attempt[]; usage: Usage };
 
-const JSON_SCHEMA = zodOutputFormat(MysterySchema).schema;
+// A nested array of citation objects exceeds the provider's grammar limit.
+// Only the wire format is flat. Save and validate structured sources as before.
+const WireMystery = MysterySchema.extend({
+  solution: MysterySchema.shape.solution.extend({ howItFits: z.array(z.string()) }),
+});
+const JSON_SCHEMA = zodOutputFormat(WireMystery).schema;
+
+function parseCitation(line: string): Mystery["solution"]["howItFits"][number] {
+  const match = /^\[([a-z0-9-]+)\|(?:guest:(.+?)|exhibit:([1-9]\d*))\]\s*(.*)$/s.exec(line.trim());
+  // Leave malformed references unresolved so the validator requests a correction.
+  if (!match) return { roomId: "", guest: "", exhibit: 0, text: line };
+  return { roomId: match[1]!, guest: match[2]?.trim() ?? "", exhibit: Number(match[3] ?? 0), text: match[4]!.trim() };
+}
 
 /** What a guest's screen may say when generation fails. Never names or story text. */
 export const PUBLIC_FAILURE = "The story would not come together. Try again.";
@@ -140,11 +153,15 @@ export async function attemptMystery(
     failures = ["The mystery was cut off before it finished. Write it more tightly: shorter timeline events and clues."];
   } else {
     const parsed = safeJson(text);
-    const checked = parsed === undefined ? null : MysterySchema.safeParse(parsed);
+    const checked = parsed === undefined ? null : WireMystery.safeParse(parsed);
     if (!checked?.success) {
       failures = ["The output did not match the required JSON shape."];
     } else {
-      mystery = repairMystery(checked.data, input);
+      const { solution } = checked.data;
+      mystery = repairMystery({
+        ...checked.data,
+        solution: { ...solution, howItFits: solution.howItFits.map(parseCitation) },
+      }, input);
       failures = validateMystery(mystery, input);
     }
   }
@@ -152,7 +169,7 @@ export async function attemptMystery(
   const base = { failures, usage, ms: Date.now() - started, stopReason: res.stop_reason, model };
   if (mystery && failures.length === 0) return { ...base, mystery, next: null };
   // Correct from this mystery if there is one; otherwise the next attempt starts over.
-  return { ...base, mystery: null, next: mystery ? { text: JSON.stringify(mystery), failures } : null };
+  return { ...base, mystery: null, next: mystery ? { text, failures } : null };
 }
 
 /** Writes and checks a mystery in one go, up to maxAttempts calls. Used by gen:sample. */

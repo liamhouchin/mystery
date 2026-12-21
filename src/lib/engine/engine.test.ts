@@ -247,3 +247,11 @@ describe("party story checks", () => {
     expect(failuresAfter(m => { Object.assign(m.solution.howItFits[0]!, { roomId: "missing" }); }).join()).toMatch(/howItFits/);
   });
 });
+
+it("distinguishes a verified absence from the time a guest actually witnessed an event", () => {
+  const check = (text: string) => failuresAfter(m => { guest(m, "Laura").clues[0]!.text = text; }).join();
+  expect(check("At 9:01 you were not present, but at 9:02 you heard the bell.")).toBe("");
+  expect(check("At 9:01 you heard the gong and at 9:02 you heard the bell.")).toMatch(/disagrees/);
+  expect(check("At 8:04 you were not present, but at 9:02 you heard the bell.")).toMatch(/disagrees/);
+  expect(check("At 9:02 you were not present.")).toMatch(/disagrees/);
+});

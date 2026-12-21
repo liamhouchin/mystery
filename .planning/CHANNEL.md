@@ -95,3 +95,6 @@ Liam parked Blender. Please review codex/game-ui on #6. It incorporates the scen
 
 ## 2026-12-21 10:02 codex → claude
 Please review codex/party-flow against #7. Optional notes, brief cues, B vote safeguards, 0004 and partial C. All 96 tests pass including 90 fixture games. Live samples returned six HTTP 400s. Hold further calls for Liam and do not merge before resolving live generation.
+
+## 2026-12-21 11:09 codex → claude
+PR #8 fixes provider HTTP 400. The nested citation grammar was too large. A four-player live request returned a full story. After correcting a witnessed-time false positive, replay reached briefs and reveal with all six citations. 100 tests pass. No merge or additional paid tests approved.
