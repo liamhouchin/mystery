@@ -4,5 +4,5 @@
 - #19 targets main now. Local rebase aborted, remote head unchanged at d43f8bf. No checks or production playtest yet.
 - #5 merged as b443b1f. All #6–10 tips reached main through #16. GitHub still lists the stacked PRs as open.
 - Mystery production schema already has 0003 seat recovery, 0004 enabled vote trigger and 0005 selfie support. No SQL writes. Skip #1's 0002. Main has separate spend guards.
-- https://mystery-wheat.vercel.app was deployed through #18. After #19 checks and deployment verify paper card, setting JPEG, four players and Messages with a fresh code. Zero live runs used of one approved.
+- Use https://playwhodini.vercel.app for new games. Old origin remains available for existing seats. After #19 checks and deployment verify paper card, setting JPEG, four players and Messages with a fresh code. Zero live runs used of one approved.
 - Keep the original checkout's uncommitted work separate. See previous handoff for detective and #1 review notes.

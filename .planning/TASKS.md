@@ -2,6 +2,7 @@
 Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 
 ## Now (see NEXT-PLAN.md)
+- [x] Set the production address to playwhodini.vercel.app (owner: codex)
 - [x] Verify production schema 0003–0005 and #6–10 commits on main via #16 (owner: codex)
 - [ ] Ship #19 and verify on mobile and Messages (owner: codex, blocked by shared UI conflicts)
 - [x] Full audit: see AUDIT-2026-12-21.md and DATA-MAP.md (owner: claude)
