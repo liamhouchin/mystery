@@ -94,7 +94,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <span className="field-label">Email address</span>
           <input id="email" type="email" className="field" autoComplete="email" name="email" placeholder="you@example.com" required />
         </label>
-        <Button type="submit" kind="primary" name="intent" value="email">Send a eight-digit code</Button>
+        <Button type="submit" kind="primary" name="intent" value="email">Send an eight-digit code</Button>
         <div className="divider" aria-hidden="true">or</div>
         <Button type="submit" formNoValidate name="intent" value="google">Continue with Google</Button>
       </>}
