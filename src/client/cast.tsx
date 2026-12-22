@@ -51,7 +51,7 @@ function SavedPhoto({ code, id }: { code: string; id: string }) {
   return data ? <Photo data={data} /> : null;
 }
 
-function Portrait({ look, code, preview }: { look: Appearance; code?: string; preview?: string }) {
+export function Portrait({ look, code, preview }: { look: Appearance; code?: string; preview?: string }) {
   return (
     <span className="portrait" aria-hidden="true" style={{
       backgroundPosition: `${(look.portrait % 4) * 100 / 3}% ${Math.floor(look.portrait / 4) * 100}%`,

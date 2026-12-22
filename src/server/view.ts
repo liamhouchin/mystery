@@ -1,4 +1,4 @@
-import type { Appearance } from "@/lib/appearance";
+import { portraitCount, type Appearance } from "@/lib/appearance";
 import type { Room } from "@/lib/engine/input";
 import type { Character as MysteryCharacter } from "@/lib/engine/schema";
 import { faqFor, storyById, type FaqItem } from "./stories";
@@ -375,3 +375,33 @@ export function buildView(
     reveal,
   };
 }
+
+/** A TV has no seat. Only the detective receives exhibits, so use reached read-alouds. */
+export function tvView(game: Game & { guests: Guest[]; votes: Vote[] }, now: Date) {
+  const through = revealedThrough(game);
+  const firstName = (name: string) => name.trim().split(/\s+/)[0]!;
+  const culprit = isAnswerShown(game) && game.guests.find(g => g.id === game.murdererGuestId);
+  return {
+    title: game.mystery?.title ?? null,
+    settingName: typeof game.config.setting === "string" ? "Country manor" : game.config.setting.name,
+    stage: game.stage,
+    serverNow: now.toISOString(),
+    minutesPerRoom: game.config.minutesPerRoom,
+    roomStartedAt: game.stage === "room" ? game.roomStartedAt : null,
+    roomIndex: game.stage === "room" ? game.roomIndex : null,
+    rooms: game.config.rooms.map((room, i) => ({
+      name: room.name,
+      readAloud: i <= through ? game.mystery?.detective.rooms[i]?.readAloud ?? null : null,
+    })),
+    guests: game.guests.map((g, i) => ({
+      name: firstName(g.name),
+      portrait: game.config.appearances?.[g.id]?.portrait ?? i % portraitCount,
+    })),
+    reveal: culprit ? {
+      culprit: firstName(culprit.name),
+      caught: verdict(game, game.guests, game.votes).caught,
+    } : null,
+  };
+}
+
+export type TVView = ReturnType<typeof tvView>;

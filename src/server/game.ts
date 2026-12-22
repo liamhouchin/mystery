@@ -7,7 +7,7 @@ import { DIFFICULTIES, MOODS, sharesVictimName, pickMurderer, type GenerationInp
 import { PRESETS, presetById, presetRooms } from "@/lib/engine/settings";
 import { hashToken, newCode, newId, newToken, normaliseCode } from "./tokens";
 import type { Game, Guest, Rejoin, Store } from "./types";
-import { isAnswerShown, approversFor, buildView, generationRunning, MAX_ATTEMPTS_PER_RUN, MAX_RUNS, type View } from "./view";
+import { tvView, isAnswerShown, approversFor, buildView, generationRunning, MAX_ATTEMPTS_PER_RUN, MAX_RUNS, type View } from "./view";
 
 /**
  * The rules of an evening. Every function here is called by one API route,
@@ -601,4 +601,12 @@ export async function answerRejoin(
     }
   }
   return err("busy");
+}
+
+export async function television(d: Deps, code: string) {
+  const result = await load(d, code, null);
+  if (!result.ok) return result;
+  const { game, guests } = result.value;
+  const votes = isAnswerShown(game) ? await d.store.votes(game.id) : [];
+  return ok(tvView({ ...game, guests, votes }, nowOf(d)));
 }
