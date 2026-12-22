@@ -1,7 +1,8 @@
 import { currentUser, database } from "@/server/accounts";
 import { listAdmins } from "@/server/entitlements";
 import { enforcing } from "@/server/tiers";
-import { pause, requireAdmin } from "./actions";
+import { requireAdmin } from "@/server/admin";
+import { pause } from "./actions";
 import People from "./people";
 import Search from "./search";
 

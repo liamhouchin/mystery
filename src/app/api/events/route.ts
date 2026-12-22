@@ -7,5 +7,5 @@ export const fetchCache = "force-no-store";
 
 /** The host plans a party. Returns its code and the host's token. A signed-in host's party is saved to their account. */
 export async function POST(req: Request) {
-  return guard(async () => respond(await createEvent(deps(), await body(req), creatorKey(req), await accountId())));
+  return guard(async () => respond(await createEvent(deps(), await body(req), creatorKey(req), await accountId(req))));
 }

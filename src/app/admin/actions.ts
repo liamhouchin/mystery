@@ -1,19 +1,11 @@
 "use server";
 
-import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { currentUser, database } from "@/server/accounts";
+import { database } from "@/server/accounts";
+import { requireAdmin } from "@/server/admin";
 import { adminRpc, type AdminResult } from "@/server/entitlements";
 import { adminEmails } from "@/server/tiers";
-
-export async function requireAdmin() {
-  const user = await currentUser();
-  if (!user) notFound();
-  const { data } = await database().from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (data?.role !== "admin") notFound();
-  return user.id;
-}
 
 export async function pause(form: FormData) {
   await requireAdmin();

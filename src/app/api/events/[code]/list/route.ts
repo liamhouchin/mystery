@@ -7,5 +7,5 @@ export const fetchCache = "force-no-store";
 
 /** The host makes or remakes a ready-made party's guest list. */
 export async function POST(req: Request, { params }: { params: Promise<{ code: string }> }) {
-  return guard(async () => respond(await makeList(deps(), (await params).code, tokenFrom(req), await body(req), await accountId())));
+  return guard(async () => respond(await makeList(deps(), (await params).code, tokenFrom(req), await body(req), await accountId(req))));
 }

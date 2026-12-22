@@ -7,5 +7,5 @@ export const fetchCache = "force-no-store";
 
 /** The host gives one guest's card to someone else. */
 export async function POST(req: Request, { params }: { params: Promise<{ code: string }> }) {
-  return guard(async () => respond(await swapGuest(deps(), (await params).code, tokenFrom(req), await body(req), await accountId())));
+  return guard(async () => respond(await swapGuest(deps(), (await params).code, tokenFrom(req), await body(req), await accountId(req))));
 }

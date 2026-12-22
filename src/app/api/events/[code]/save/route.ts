@@ -7,5 +7,5 @@ export const fetchCache = "force-no-store";
 
 /** Saves the party to the signed-in host's account. */
 export async function POST(req: Request, { params }: { params: Promise<{ code: string }> }) {
-  return guard(async () => respond(await saveToAccount(deps(), (await params).code, tokenFrom(req), await accountId())));
+  return guard(async () => respond(await saveToAccount(deps(), (await params).code, tokenFrom(req), await accountId(req))));
 }

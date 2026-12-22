@@ -275,3 +275,14 @@ grant execute on function public.host_access(uuid,text,boolean,int,text,int),
   public.grant_admin(uuid,text), public.revoke_admin(uuid,text), public.grant_comp_pass(uuid,text,int),
   public.list_admins(), public.grant_checkout(uuid,text,text,int), public.account_status(uuid,int)
   to service_role;
+
+-- Supabase exposes everything in public to anon and authenticated over its REST API. Only the server
+-- (service_role) uses this schema, so close it: row security stays on, and no function or table, old or
+-- future, is reachable by the public keys.
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+revoke execute on all functions in schema public from public, anon, authenticated;
+grant execute on all functions in schema public to service_role;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke execute on functions from public, anon, authenticated;

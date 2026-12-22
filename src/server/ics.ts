@@ -3,7 +3,9 @@ import type { EventView } from "./event-view";
 /** A calendar file for one planned party. Built from the public view, so it can't hold more than the page. */
 
 const stamp = (iso: string) => iso.replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-const text = (s: string) => s.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/[,;]/g, m => "\\" + m);
+// Any line break (CR, NEL, LS, PS) would start a new calendar line, so each becomes an escaped newline; other control characters go.
+const text = (s: string) => s.replace(/\\/g, "\\\\").replace(/\r\n|[\r\n\u0085\u2028\u2029]/g, "\\n")
+  .replace(/[\u0000-\u001f\u007f-\u009f]/g, "").replace(/[,;]/g, m => "\\" + m);
 
 /** Lines longer than 75 octets continue on the next line after a space (RFC 5545). */
 function fold(line: string) {

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { createClient, type Session } from "@supabase/supabase-js";
+import { crossSite } from "./origin";
 import { hashToken } from "./tokens";
 import { isBootstrapAdmin } from "./tiers";
 
@@ -58,7 +59,9 @@ export async function currentUser() {
 }
 
 /** The signed-in user's id, or null. Never fails a request because Auth is down. */
-export async function accountId(): Promise<string | null> {
+export async function accountId(req?: Request): Promise<string | null> {
+  // A write from another site is treated as signed out, whatever cookies the browser attached.
+  if (req && crossSite(req)) return null;
   try {
     return (await currentUser())?.id ?? null;
   } catch {
