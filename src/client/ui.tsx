@@ -65,7 +65,7 @@ export function Title({ children, sub }: { children: ReactNode; sub?: ReactNode 
       <h1 className="m-0 font-display text-[38px] font-bold leading-[1.05] tracking-[-0.01em] [text-wrap:balance] lg:text-[48px]">
         {children}
       </h1>
-      {sub ? <p className="m-0 text-[15px] leading-relaxed text-muted lg:text-[17px]">{sub}</p> : null}
+      {sub ? <p className="m-0 text-base leading-relaxed text-muted lg:text-[17px]">{sub}</p> : null}
     </div>
   );
 }
@@ -176,7 +176,7 @@ export function Numbered({ items, names = [] }: { items: string[]; names?: strin
 }
 
 export const Hint = ({ children }: { children: ReactNode }) => (
-  <p className="m-0 text-[15px] leading-relaxed text-muted">{children}</p>
+  <p className="m-0 text-base leading-relaxed text-muted">{children}</p>
 );
 
 export function Button({
@@ -203,7 +203,7 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`min-h-[52px] w-full rounded-md px-4 font-sans text-base font-semibold transition-opacity disabled:cursor-not-allowed disabled:border-0 disabled:bg-raised disabled:text-faint ${look}`}
+      className={`min-h-[52px] w-full rounded-md px-4 font-sans text-base font-semibold transition-opacity disabled:cursor-not-allowed disabled:border disabled:border-dashed disabled:border-line-strong disabled:bg-transparent disabled:text-faint ${look}`}
     >
       {children}
     </button>
@@ -224,7 +224,7 @@ export function Toggle({ label, children, open }: { label: string; children: Rea
 
 export const Problem = ({ children }: { children: ReactNode }) =>
   children ? (
-    <p role="alert" className="m-0 rounded-md border border-red bg-red-wash px-3.5 py-2.5 text-[15px]">
+    <p role="alert" className="m-0 rounded-md border border-red bg-red-wash px-3.5 py-2.5 text-[15px] text-text">
       {children}
     </p>
   ) : null;
@@ -239,6 +239,7 @@ export function Field({
   autoFocus,
   autoCapitalize,
   dashed = false,
+  paper = false,
 }: {
   id: string;
   label?: string;
@@ -249,7 +250,12 @@ export function Field({
   autoFocus?: boolean;
   autoCapitalize?: string;
   dashed?: boolean;
+  /** On a paper card: dark ink on light. */
+  paper?: boolean;
 }) {
+  let look = "border border-line bg-surface text-text placeholder:text-faint focus:border-text";
+  if (dashed) look = "border border-dashed border-line-strong bg-transparent text-text placeholder:text-faint focus:border-text";
+  if (paper) look = "border border-ink-soft bg-[#fffaf0] text-ink placeholder:text-ink-soft focus:border-ink [color-scheme:light]";
   const input = (
     <input
       id={id}
@@ -261,15 +267,13 @@ export function Field({
       autoCapitalize={autoCapitalize}
       autoComplete="off"
       aria-label={label ? undefined : placeholder}
-      className={`min-h-[50px] w-full rounded-md px-3.5 font-sans text-base text-text placeholder:text-faint focus:border-text focus:outline-none ${
-        dashed ? "border border-dashed border-line-strong bg-transparent" : "border border-line bg-surface"
-      }`}
+      className={`min-h-[50px] w-full rounded-md px-3.5 font-sans text-base focus:outline-none ${look}`}
     />
   );
   if (!label) return input;
   return (
     <label htmlFor={id} className="flex flex-col gap-2">
-      <span className="text-[13px] font-semibold">{label}</span>
+      <span className={`text-[13px] font-semibold ${paper ? "text-ink" : ""}`}>{label}</span>
       {input}
     </label>
   );
