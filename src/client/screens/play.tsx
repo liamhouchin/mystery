@@ -1,7 +1,10 @@
 "use client";
 
+import { the } from "../room-name";
+import { Notebook } from "../notebook";
+import { aim, HowToPlay, PocketCard, Questions, TalkAndAsk, WhatWeKnow } from "../brief";
+
 import { useEffect, useState } from "react";
-import type { Character } from "@/server/view";
 import { Evidence, Spotlight } from "../cast";
 import { HousePlan } from "../plan";
 import { JoinCode } from "../qr";
@@ -14,86 +17,67 @@ import { Board, Button, Clue, Hint, Label, Marked, Numbered, Panel, Problem, She
  * the room. Only the detective's screen differs, and the detective is known.
  */
 
-const DO = [
-  "Talk. Make up anything you like about yourself: your past, your grudges, your feelings.",
-  "Share what you remember when it helps you, or keep it back.",
-];
-const DONT = [
-  "Don't read your screen out loud, show it, or describe what it tells you.",
-  "Never contradict what you remember about tonight.",
-];
-
-function HowToPlay({ readAloud = false }: { readAloud?: boolean }) {
-  return (
-    <Panel label={readAloud ? "Read this to everyone" : "How to play"}>
-      <div className="flex flex-col gap-2 text-[15px] leading-relaxed">
-        {DO.map((t) => (
-          <p key={t} className="m-0 flex gap-2.5"><span className="font-semibold text-text">Do</span><span>{t}</span></p>
-        ))}
-        {DONT.map((t) => (
-          <p key={t} className="m-0 flex gap-2.5"><span className="font-semibold text-red">Don&apos;t</span><span>{t}</span></p>
-        ))}
-        <p className="m-0 text-muted">One player may lie about tonight. That&apos;s their advantage.</p>
-      </div>
-    </Panel>
-  );
-}
-
 const fullName = (v: GuestView) => ("surname" in v.role ? `${v.you.name} ${v.role.surname}` : v.you.name);
 const guestNames = (v: GuestView) => v.guests.map((g) => g.name);
-const moveFrom = (v: GuestView) => ({ from: { stage: v.stage, roomIndex: v.roomIndex } });
-
-function TalkAndAsk({ c, names }: { c: Character; names: string[] }) {
-  return (
-    <>
-      {c.talkAbout.length ? (
-        <section className="flex flex-col gap-2.5">
-          <Label>Talk about</Label>
-          <Numbered items={c.talkAbout} names={names} />
-        </section>
-      ) : null}
-      {c.ask ? (
-        <Panel label="Ask someone">
-          <p className="m-0 text-base leading-relaxed">
-            Ask <strong className="font-semibold">{c.ask.name}</strong>: <Marked text={c.ask.question} names={names} dark />
-          </p>
-        </Panel>
-      ) : null}
-    </>
-  );
-}
+export const moveFrom = (v: GuestView) => ({ from: { stage: v.stage, roomIndex: v.roomIndex } });
 
 /** The same two closed sections for every guest. The culprit's secret section also holds what they did. */
-function Private({ v, names }: { v: GuestView; names: string[] }) {
+function Private({ v, names, evening = true }: { v: GuestView; names: string[]; evening?: boolean }) {
   if (v.role.kind !== "guest" && v.role.kind !== "murderer") return null;
   return (
     <div className="flex flex-col gap-2">
-      <Toggle label="Your secret">
-        <p className="m-0"><Marked text={v.role.secret} names={names} dark /></p>
-        {v.role.kind === "murderer" ? (
-          <p className="m-0">
-            <span className="font-semibold text-red">You did it. </span>
-            <Marked text={v.role.whatYouDid} names={names} dark />
+      <details className="evidence private-note">
+        <summary>Your secret <small className="open-note">Tap to read</small><small className="close-note">Tap to hide</small></summary>
+        <Sheet label={`Your secret · ${v.you.name}`}>
+          <Clue names={names}>{v.role.secret}</Clue>
+          <p className="border-t border-ink/20 pt-3 text-base">
+            {v.role.kind === "murderer"
+              ? `You did it. ${v.role.whatYouDid} You may lie about tonight. Keep this to yourself.`
+              : "You didn’t do it. Tell the truth about tonight, and keep your secret until you decide who to trust."}
           </p>
-        ) : (
-          <p className="m-0 text-muted">You didn&apos;t do it.</p>
-        )}
-      </Toggle>
-      <Toggle label="Your evening">
-        <p className="m-0"><Marked text={v.role.evening} names={names} dark /></p>
-        {v.role.kind === "murderer" ? <p className="m-0 text-muted">This is your story. Stick to it.</p> : null}
-      </Toggle>
+          <p className="m-0 text-base">{aim(v.role)}</p>
+        </Sheet>
+      </details>
+      {evening ? (
+        <Toggle label="Your evening">
+          <p className="m-0"><Marked text={v.role.evening} names={names} dark /></p>
+          <p className="m-0 text-muted">This is your story. Stick to it.</p>
+        </Toggle>
+      ) : null}
     </div>
   );
 }
 
+/** Only notes already released to this phone. */
+export function ReviewNotes({ v }: { v: GuestView }) {
+  const role = v.role;
+  const notes = role.kind === "guest" ? role.clues : role.kind === "murderer" ? role.tips
+    : role.kind === "detective" ? role.previousExhibits : [];
+  if (!notes.length) return null;
+  return (
+    <Toggle label={role.kind === "detective" ? "Review earlier exhibits" : "Review your clues"}>
+      {notes.map(({ roomId, text }, i) => (
+        <Sheet key={i} label={v.rooms.find(r => r.id === roomId)?.name ?? "Evidence"}>
+          <Clue names={guestNames(v)}>{text}</Clue>
+        </Sheet>
+      ))}
+    </Toggle>
+  );
+}
+
+export function advanceWithCheck(v: GuestView, act: GuestScreenProps["act"]) {
+  const waiting = v.voting?.waiting ?? [];
+  if (waiting.length && !window.confirm(`${waiting.join(", ")} still need to vote. Close the vote without them?`)) return;
+  return act("/advance", { from: { ...moveFrom(v).from, confirmMissing: waiting.length > 0 } });
+}
+
 /** The host's quiet way to move on if the detective's phone has died. */
-export function HostFallback({ v, act, label }: GuestScreenProps & { label: string }) {
+export function HostFallback({ v, act, label, busy }: GuestScreenProps & { label: string }) {
   if (!v.you.isHost || v.you.isDetective) return null;
   return (
     <Toggle label="If the detective's phone dies">
       <Hint>Only use this if the detective can&apos;t. It moves everyone on.</Hint>
-      <Button onClick={() => act("/advance", moveFrom(v))}>{label}</Button>
+      <Button disabled={busy} onClick={() => advanceWithCheck(v, act)}>{label}</Button>
     </Toggle>
   );
 }
@@ -113,26 +97,27 @@ export function LetBackIn({ v }: { v: GuestView }) {
 export function BriefScreen(p: GuestScreenProps) {
   const { v, act, busy, actionError } = p;
   const me = v.guests.find(g => g.id === v.you.id)!;
-  const first = v.rooms[0]?.name.toLowerCase() ?? "first room";
+  const first = v.rooms[0]?.name ?? "first room";
   const names = guestNames(v);
 
   if (v.role.kind === "detective") {
     return (
-      <Board settingName={v.settingName} aside={<><HousePlan rooms={v.rooms} current={-1} notes={{}} names={names} /><LetBackIn v={v} /></>}>
-        <TopBar name={`${fullName(v)} · detective`} right="YOUR PART" />
+      <Board settingName={v.settingName} aside={<><HousePlan key={v.roomIndex} rooms={v.rooms} current={-1} notes={{}} names={names} /><LetBackIn v={v} /></>}>
+        <TopBar name={`${fullName(v)} · detective`} right="YOUR PART"><Notebook key={v.you.id} v={v} /></TopBar>
         <Spotlight v={v} guest={me} caption="The detective" />
         <Hint>You didn’t do it, and you don’t know who did.</Hint>
         <Sheet label="Your job">
           <p className="m-0 text-[17px] leading-relaxed">
-            Lead everyone through {v.rooms.length} rooms. In each, read your lines, ask your questions, and let them talk.
-            Move on when the talk runs dry; the timer is only a guide. At the end everyone names a suspect, you too, and you
-            read out the answer.
+            Read each room’s introduction and ask a question. Move on when the conversation slows.
+            The timer is a guide. After {v.rooms.length} rooms, everyone votes and you reveal the answer.
           </p>
         </Sheet>
+        <WhatWeKnow v={v} readAloud />
         <HowToPlay readAloud />
+        <Questions v={v} />
         <Problem>{actionError}</Problem>
         <Button kind="primary" disabled={busy} onClick={() => act("/advance", moveFrom(v))}>
-          Start in the {first}
+          Start in {the(first)}
         </Button>
       </Board>
     );
@@ -142,19 +127,22 @@ export function BriefScreen(p: GuestScreenProps) {
   const c = v.role;
   return (
     <Board settingName={v.settingName}
-      aside={<><HousePlan rooms={v.rooms} current={-1} notes={{}} names={names} /><HostFallback {...p} label={`Start in the ${first}`} /></>}
+      aside={<><HousePlan key={v.roomIndex} rooms={v.rooms} current={-1} notes={{}} names={names} /><HostFallback {...p} label={`Start in ${the(first)}`} /></>}
     >
-      <TopBar name={fullName(v)} right="YOUR PART" />
+      <TopBar name={fullName(v)} right="YOUR PART"><Notebook key={v.you.id} v={v} /></TopBar>
       <Spotlight v={v} guest={me} caption="Your character" />
-      <p className="text-center text-lg">{c.roleLine}</p>
-      <Hint>Open your secret privately before you begin.</Hint>
-      <Private v={v} names={names} />
-      <Panel label="Who you are">
-        <p className="m-0 text-base leading-relaxed">{c.personality}</p>
+      <Hint>Read your secret privately. The detective starts the first room.</Hint>
+      <WhatWeKnow v={v} />
+      <Panel label="1 · Who you are">
+        <p className="m-0 text-base leading-relaxed">{c.roleLine}</p>
+        <p className="m-0 text-base leading-relaxed text-muted">{c.personality}</p>
       </Panel>
-      <TalkAndAsk c={c} names={names} />
+      <Panel label="2 · What you know">
+        <TalkAndAsk c={c} names={names} />
+        <Private key={`private-${v.roomIndex}`} v={v} names={names} />
+      </Panel>
       <HowToPlay />
-      <Hint>{v.you.isHost ? "You set up the game, but you know no more than anyone. " : ""}Your first clue arrives in the {first}.</Hint>
+      <Questions v={v} />
     </Board>
   );
 }
@@ -207,13 +195,13 @@ export function RoomScreen(p: GuestScreenProps) {
   const names = guestNames(v);
   useWakeLock(v.role.kind === "detective");
   const where = `ROOM ${i + 1}/${v.rooms.length}`;
-  const moveLabel = next ? `Move everyone to the ${next.name.toLowerCase()}` : "Time to accuse";
+  const moveLabel = next ? `Move everyone to ${the(next.name)}` : "Time to accuse";
 
   if (v.role.kind === "detective") {
     const r = v.role.room;
     return (
-      <Board settingName={v.settingName} aside={<><HousePlan rooms={v.rooms} current={i} notes={{}} names={names} /><LetBackIn v={v} /></>}>
-        <TopBar name={`${fullName(v)} · detective`} right={where} />
+      <Board settingName={v.settingName} aside={<><HousePlan key={v.roomIndex} rooms={v.rooms} current={i} notes={{}} names={names} /><LetBackIn v={v} /></>}>
+        <TopBar name={`${fullName(v)} · detective`} right={where}><Notebook key={v.you.id} v={v} /></TopBar>
         <div className="flex items-end justify-between gap-3">
           <Title>{room?.name ?? "A room"}</Title>
           {left !== null ? <span className={`pb-1 font-mono text-[28px] leading-none tabular-nums ${left === 0 ? "text-red" : ""}`}>{clock(left)}</span> : null}
@@ -228,15 +216,17 @@ export function RoomScreen(p: GuestScreenProps) {
               <Numbered items={r.questions} names={names} />
             </section>
             {r.publicEvidence.map((e, j) => (
-              <Evidence key={`${i}-${j}`} index={j + i + 1} text={e} names={names}
+              <Evidence key={`${i}-${j}`} text={e} names={names}
                 label={`Exhibit ${j + 1} · Read when talk slows`} />
             ))}
           </>
         ) : null}
+        <ReviewNotes key={`history-${i}`} v={v} />
+        <Questions v={v} />
         <Problem>{actionError}</Problem>
         <div className="flex flex-col gap-2">
           <div className="flex justify-between gap-3 text-[13px] text-muted">
-            <span>{next ? `Next: the ${next.name.toLowerCase()}` : "Last room"}</span>
+            <span>{next ? `Next: ${the(next.name)}` : "Last room"}</span>
             <span>Move when the talk dries up</span>
           </div>
           <Button kind="primary" disabled={busy} onClick={() => act("/advance", moveFrom(v))}>{moveLabel}</Button>
@@ -251,14 +241,15 @@ export function RoomScreen(p: GuestScreenProps) {
   const text = notes[room?.id ?? ""] ?? "";
   return (
     <Board settingName={v.settingName}
-      aside={<><HousePlan rooms={v.rooms} current={i} notes={notes} names={names} /><HostFallback {...p} label={moveLabel} /><LetBackIn v={v} /></>}
+      aside={<><HousePlan key={v.roomIndex} rooms={v.rooms} current={i} notes={notes} names={names} /><HostFallback {...p} label={moveLabel} /><LetBackIn v={v} /></>}
     >
-      <TopBar name={fullName(v)} right={left !== null ? `${where} · ${clock(left)}` : where} />
+      <TopBar name={fullName(v)} right={left !== null ? `${where} · ${clock(left)}` : where}><Notebook key={v.you.id} v={v} /></TopBar>
       <Title>{room?.name ?? "A room"}</Title>
-      <Evidence key={i} index={i} text={text} names={names} label="Your private clue" />
+      <Evidence key={i} text={text} names={names} label="Your private clue" />
       <Hint>Read it, then put your phone down and talk.</Hint>
-      <TalkAndAsk c={role} names={names} />
-      <Private v={v} names={names} />
+      <Problem>{actionError}</Problem>
+      <PocketCard v={v} role={role} names={names} />
+      <Private key={`private-${v.roomIndex}`} v={v} names={names} evening={false} />
     </Board>
   );
 }

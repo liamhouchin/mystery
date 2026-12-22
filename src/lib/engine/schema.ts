@@ -31,7 +31,12 @@ export const MysterySchema = z.object({
     time: z.string(),
     roomId: z.string(),
     readAloud: z.string(),
-    howItFits: z.array(z.string()),
+    howItFits: z.array(z.object({
+      text: z.string(),
+      roomId: z.string(),
+      guest: z.string(), // exact clue holder, or empty for a numbered public exhibit
+      exhibit: z.number().int(),
+    })),
   }),
   characters: z.array(
     z.object({

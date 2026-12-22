@@ -6,11 +6,13 @@
  * Options: --guests (one count or a comma list), --rooms 3-5, --count per guest
  * count, --mood dry_serious|light_comedy|unsettling (default: rotate),
  * --concurrency (default 2), --model (default MYSTERY_MODEL or the engine default),
+ * --first-only true to disable correction attempts and SDK retries,
  * --effort off|low|medium|high (default MYSTERY_EFFORT or low).
  *
  * Reads ANTHROPIC_API_KEY and MYSTERY_MODEL from the environment or .env.local.
  * Set PRICE_INPUT_PER_MTOK and PRICE_OUTPUT_PER_MTOK (US dollars) to see cost.
  */
+import Anthropic from "@anthropic-ai/sdk";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -40,7 +42,14 @@ const model = String(args.model ?? modelName());
 const fixedMood = args.mood as Mood | undefined;
 const effort = (args.effort as Effort | undefined) ?? effortLevel();
 
-const NAMES = ["Laura", "Tim", "Erin", "Liam", "Emily", "Mike", "Priya", "Sam"];
+// --story <slug> --setting <preset> --guests 4,5,6,7,8 --teaser "..."
+ // Keep candidates in samples until reviewed. Never overwrite published content.
+const story = args.story;
+if (story && (!/^[a-z0-9-]+$/.test(story) || !args.setting || !args.teaser ||
+  roomCount !== 4 || count !== 1 || guestCounts.some(n => !Number.isInteger(n) || n < 4 || n > 8))) {
+  throw new Error("Provide one story slug, setting and teaser with four rooms and 4–8 seats.");
+}
+const NAMES = story ? ["Arlen", "Bexley", "Corin", "Darcy", "Ellery", "Finley", "Greer", "Hadley"] : ["Laura", "Tim", "Erin", "Liam", "Emily", "Mike", "Priya", "Sam"];
 const VICTIMS = [
   { name: "Alistair Crane", tie: "A wine merchant who has hosted us every winter for years" },
   { name: "Dorothy Wexley", tie: "Our wealthy great-aunt, who changes her will every Christmas" },
@@ -66,8 +75,8 @@ for (const g of guestCounts) {
       n: k + 1,
       guests: g,
       input: {
-        victim: VICTIMS[k % VICTIMS.length]!,
-        mood: fixedMood ?? MOODS[k % MOODS.length]!,
+        victim: VICTIMS[story ? 0 : k % VICTIMS.length]!,
+        mood: fixedMood ?? MOODS[story ? 0 : k % MOODS.length]!,
         setting: { name: preset.name, description: preset.description },
         rooms: presetRooms(preset.id, roomCount),
         minutesPerRoom: 10,
@@ -86,18 +95,41 @@ mkdirSync(dir, { recursive: true });
 type Done = Job & { result?: GenerationResult; error?: string; file: string };
 const done: Done[] = [];
 
+// Only report known categories. Provider messages can echo credentials or player text.
+function failureLabel(e: unknown) {
+  if (!(e instanceof Anthropic.APIError)) return "Generation failed";
+  const reason = /credit|billing|balance/i.test(e.message) ? "billing"
+    : /schema|grammar|complexity/i.test(e.message) ? "structured output"
+    : /thinking|effort/i.test(e.message) ? "thinking configuration"
+    : /model/i.test(e.message) ? "model"
+    : "request";
+  return `Provider failure (${e.status ?? "network"}, ${reason})`;
+}
+
 async function main() {
   console.log(`Writing ${jobs.length} mysteries with ${model} at ${effort} effort into ${dir}/`);
+  const single = args["first-only"] === "true" ? { maxAttempts: 1, client: new Anthropic({ maxRetries: 0 }) } : {};
   await runPool(jobs, concurrency, async (job) => {
     const file = join(dir, `${String(job.n).padStart(2, "0")}-g${job.guests}-r${roomCount}.md`);
     try {
-      const result = await generateMystery(job.input, { model, effort });
+      const result = await generateMystery(job.input, { model, effort, ...single });
       writeFileSync(file, render(job, result));
+      if (story && result.ok) {
+        const { victim, guests, mood } = job.input;
+        const tokens = new RegExp("\\b(" + guests.join("|") + ")\\b", "gi");
+        const mystery = JSON.parse(JSON.stringify(result.mystery), (_, value) =>
+          typeof value === "string" ? value.replace(tokens, name =>
+            `{{p${1 + guests.findIndex(n => n.toLowerCase() === name.toLowerCase())}}}`) : value);
+        writeFileSync(join(dir, `${story}-${guests.length}.json`), JSON.stringify({
+          id: story, title: mystery.title, teaser: args.teaser, settingId: args.setting,
+          mood, difficulty: "classic", victim, mystery,
+        }, null, 2) + "\n");
+      }
       done.push({ ...job, result, file });
       const tag = result.ok ? "ok" : "FAILED";
       console.log(`#${job.n} ${job.guests} guests: ${tag} after ${result.attempts.length} attempt(s), ${fmtTokens(result.usage)}${costText(result.usage)}`);
     } catch (e) {
-      const error = e instanceof Error ? e.message : String(e);
+      const error = failureLabel(e);
       writeFileSync(file, `# Error\n\n${error}\n`);
       done.push({ ...job, error, file });
       console.log(`#${job.n} ${job.guests} guests: ERROR ${error}`);
@@ -168,7 +200,7 @@ function render(job: Job, r: GenerationResult): string {
   lines.push(`**${full(m.solution.murderer)}**, in the ${input.rooms.find((x) => x.id === m.solution.roomId)?.name.toLowerCase()}, at ${m.solution.time}, with ${m.solution.weapon}.`, "");
   lines.push(`Motive: ${m.solution.motive}`, "", `Method: ${m.solution.method}`, "");
   lines.push(`**Detective reads:** ${m.solution.readAloud}`, "");
-  lines.push("How it fits:", ...m.solution.howItFits.map((x) => `- ${x}`), "");
+  lines.push("How it fits:", ...m.solution.howItFits.map((x) => `- ${x.text} (${x.roomId}, ${x.guest || "exhibit " + x.exhibit})`), "");
   if (mur?.murderer) {
     lines.push("### The one responsible's brief", "");
     lines.push(`What you did: ${mur.murderer.whatYouDid}`, "", `Cover story: ${mur.murderer.coverStory}`, "");
@@ -200,6 +232,8 @@ function summarise(rows: Done[]): string {
       `| ${g} | ${ok.length} of ${rs.length} | ${avg((r) => r.attempts.length).toFixed(1)} | ${Math.round(avg((r) => r.usage.inputTokens + r.usage.cacheReadTokens + r.usage.cacheWriteTokens))} | ${Math.round(avg((r) => r.usage.outputTokens))} | ${avg((r) => r.attempts.reduce((a, x) => a + x.ms, 0) / 1000).toFixed(0)}s | ${cost} |`,
     );
   }
+  const passedFirst = rows.filter(r => r.result?.ok && r.result.attempts.length === 1).length;
+  out.push("", `First attempt passed for ${passedFirst} of ${rows.length} games.`);
   const errors = rows.filter((r) => r.error);
   if (errors.length) out.push("", "Errors:", ...errors.map((e) => `- #${e.n}: ${e.error}`));
   const failures = rows.flatMap((r) => r.result?.attempts.flatMap((a) => a.failures) ?? []);

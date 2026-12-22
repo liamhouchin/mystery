@@ -1,7 +1,8 @@
 import type { Appearance } from "@/lib/appearance";
 import type { Room } from "@/lib/engine/input";
 import type { Character as MysteryCharacter } from "@/lib/engine/schema";
-import type { Game, Guest, Vote } from "./types";
+import { faqFor, storyById, type FaqItem } from "./stories";
+import type { Game, Guest, Vote, Rejoin, ExitReason } from "./types";
 
 /**
  * What one phone may see. This is the line that keeps the game honest: the
@@ -23,6 +24,9 @@ export type Character = {
   ask: { name: string; question: string } | null;
 };
 
+/** The viewer's own handbook for the current stage. Same shape for every role. */
+export type Faq = { character: FaqItem[]; rules: FaqItem[] };
+
 export type GuestRole =
   | { kind: "unassigned" }
   | ({ kind: "guest"; clues: { roomId: string; text: string }[] } & Character)
@@ -36,6 +40,7 @@ export type GuestRole =
       kind: "detective";
       surname: string;
       roleLine: string;
+      previousExhibits: { roomId: string; text: string }[];
       room: { roomId: string; readAloud: string; questions: string[]; publicEvidence: string[] } | null;
     };
 
@@ -48,6 +53,10 @@ export type BaseView = {
   hostId: string | null;
   detectiveId: string | null;
   victimName: string;
+  /** How the victim is known to the group. Public: the host typed it in the lobby. */
+  victimTie: string;
+  /** The household staff named in the story. Public: they appear in the clues. */
+  staff: { name: string; role: string }[];
   settingName: string;
   minutesPerRoom: number;
   rooms: Room[]; // the plan of the house; not secret
@@ -55,6 +64,8 @@ export type BaseView = {
   roomStartedAt: string | null;
   title: string | null;
   generation: { running: boolean; attempt: number; failed: boolean; canRetry: boolean };
+  /** Whether sign-in is switched on for this server, so links to it can show. */
+  accounts: boolean;
 };
 
 export type VotingView = {
@@ -66,7 +77,13 @@ export type VotingView = {
   waiting: string[];
 };
 
+export type AwardKind = "fooled_everyone" | "first_right" | "wrongly_accused";
+
 export type RevealView = {
+  /** False while only the detective has the answer, to read aloud. */
+  shown: boolean;
+  awards: { kind: AwardKind; guestIds: string[] }[];
+  secrets: { guestId: string; text: string }[];
   murderer: PublicGuest;
   motive: string;
   method: string;
@@ -81,13 +98,15 @@ export type RevealView = {
 };
 
 export type View =
-  | (BaseView & { auth: "none" })
-  | (BaseView & { auth: "pending"; requestedAs: PublicGuest })
+  | (BaseView & { auth: "none"; reason: ExitReason | null })
+  | (BaseView & { auth: "pending"; requestedAs: PublicGuest; shortCode: string; instructions: string })
   | (BaseView & {
       auth: "guest";
       you: { id: string; name: string; isHost: boolean; isDetective: boolean };
       role: GuestRole;
-      rejoinRequests: PublicGuest[];
+      /** Only the viewer's own questions, only for this stage. Empty for a story with no handbook. */
+      faq: Faq;
+      rejoinRequests: { requestId: string; shortCode: string; name: string; own: boolean; waiting: boolean }[];
       voting: VotingView | null;
       reveal: RevealView | null;
     });
@@ -97,13 +116,20 @@ export const MAX_ATTEMPTS_PER_RUN = 3;
 /** An attempt that has not reported back after this long is treated as lost. */
 export const ATTEMPT_STALE_MS = 330_000;
 
-const characterOf = (game: Game, name: string): MysteryCharacter | undefined =>
-  game.mystery?.characters.find((c) => c.guest === name);
+// Apply at read time so existing games use the same casing on every phone.
+function characterOf(game: Game, name: string): MysteryCharacter | undefined {
+  const c = game.mystery?.characters.find(character => character.guest === name);
+  if (!c) return undefined;
+  const first = name.trim().split(/\s+/)[0]!;
+  return first === first.toLowerCase() && first !== first.toUpperCase()
+    ? { ...c, surname: c.surname.toLowerCase() }
+    : c;
+}
 
-const publicGuest = (game: Game, g: Guest): PublicGuest => ({
+const publicGuest = (game: Game, g: Guest, joined = true): PublicGuest => ({
   id: g.id,
   name: g.name,
-  appearance: game.config.appearances?.[g.id],
+  appearance: joined ? game.config.appearances?.[g.id] : undefined,
   surname: characterOf(game, g.name)?.surname ?? null,
 });
 
@@ -114,6 +140,9 @@ function revealedThrough(game: Game): number {
   return -1;
 }
 
+/** The detective reads the answer first. Moving one step past the last room shows it to everyone. */
+export const isAnswerShown = (game: Game) => game.stage === "reveal" && game.roomIndex >= game.config.rooms.length;
+
 export function generationRunning(game: Game, now: Date): boolean {
   return (
     game.stage === "generating" &&
@@ -122,12 +151,15 @@ export function generationRunning(game: Game, now: Date): boolean {
   );
 }
 
-/** Who can let a guest back in: the host and the detective, other than the guest asking. */
-export function approversFor(game: Game, guests: Guest[], requesterId: string): string[] {
-  const named = [game.hostGuestId, game.detectiveGuestId].filter((x): x is string => !!x && x !== requesterId);
-  if (named.length) return [...new Set(named)];
-  // The host is also the detective and is the one locked out: anyone else may approve.
-  return guests.filter((g) => g.id !== requesterId).map((g) => g.id);
+export function approversFor(game: Game, guests: Guest[], target: string, now: Date) {
+  const recent = (g: Guest) => now.getTime() - Date.parse(g.lastSeenAt) < 30_000;
+  const others = guests.filter(g => g.id !== target);
+  const leaders = others.filter(g => recent(g) && (g.id === game.hostGuestId || g.id === game.detectiveGuestId));
+  return {
+    ids: (leaders.length ? leaders : others).map(g => g.id),
+    required: leaders.length || (game.stage === "lobby" && others.length < 2) ? 1 : 2,
+    active: guests.some(g => g.id === target && recent(g)),
+  };
 }
 
 function characterFields(c: MysteryCharacter, evening: string): Character {
@@ -144,6 +176,23 @@ function characterFields(c: MysteryCharacter, evening: string): Character {
   };
 }
 
+/** The viewer's own handbook. Seat tokens in answers become the names of the players in those seats. */
+function faqOf(game: Game, name: string): Faq {
+  const none: Faq = { character: [], rules: [] };
+  const storyId = game.config.storyId;
+  const characters = game.mystery?.characters;
+  const file = storyId && characters ? storyById(storyId, characters.length) : undefined;
+  const index = characters?.findIndex(c => c.guest === name) ?? -1;
+  const seat = file?.mystery.characters[index]?.guest;
+  if (!storyId || !characters || !file || !seat) return none;
+  const names = new Map(file.mystery.characters.map((c, i) => [c.guest, characters[i]!.guest]));
+  const fill = (items: FaqItem[]) => items.map(i => ({
+    q: i.q, a: i.a.replace(/\{\{p[1-8]\}\}/g, token => names.get(token) ?? ""),
+  }));
+  const faq = faqFor(storyId, characters.length, seat, game.stage);
+  return { character: fill(faq.character), rules: fill(faq.rules) };
+}
+
 export function verdict(game: Game, guests: Guest[], votes: Vote[]) {
   const murdererId = game.murdererGuestId;
   const jury = guests.filter((g) => g.id !== murdererId);
@@ -156,13 +205,31 @@ export function verdict(game: Game, guests: Guest[], votes: Vote[]) {
   return { tally, rightCount, juryCount: jury.length, caught: rightCount * 2 > jury.length };
 }
 
+/** Small prizes, worked out from the ballots alone. */
+function awardsFor(game: Game, guests: Guest[], votes: Vote[]): RevealView["awards"] {
+  const culprit = game.murdererGuestId!;
+  const ballots = votes.filter(v => v.guestId !== culprit).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  if (!ballots.length) return [];
+  const right = ballots.find(v => v.suspectGuestId === culprit);
+  const awards: RevealView["awards"] = [
+    right ? { kind: "first_right", guestIds: [right.guestId] } : { kind: "fooled_everyone", guestIds: [culprit] },
+  ];
+  const blamed = guests.filter(g => g.id !== culprit)
+    .map(g => ({ id: g.id, count: ballots.filter(v => v.suspectGuestId === g.id).length }));
+  const most = Math.max(...blamed.map(b => b.count));
+  if (most) awards.push({ kind: "wrongly_accused", guestIds: blamed.filter(b => b.count === most).map(b => b.id) });
+  return awards;
+}
+
 export function buildView(
   game: Game,
   guests: Guest[],
   votes: Vote[],
   viewer: Guest | null,
-  pending: Guest | null,
+  pending: Rejoin | undefined,
   now: Date,
+  requests: Rejoin[],
+  reason: ExitReason | null,
 ): View {
   const running = generationRunning(game, now);
   const base: BaseView = {
@@ -170,16 +237,20 @@ export function buildView(
     stage: game.stage,
     version: game.version,
     serverNow: now.toISOString(),
-    guests: guests.map((g) => publicGuest(game, g)),
+    guests: guests.map((g) => publicGuest(game, g, !!viewer)),
     hostId: game.hostGuestId,
     detectiveId: game.detectiveGuestId,
     victimName: game.config.victim.name,
+    victimTie: game.config.victim.tie,
+    staff: (game.mystery?.npcs ?? []).map(n => ({ name: n.name, role: n.role })),
     settingName: typeof game.config.setting === "string" ? "Country manor" : game.config.setting.name,
     minutesPerRoom: game.config.minutesPerRoom,
     rooms: game.config.rooms,
     roomIndex: game.roomIndex,
     roomStartedAt: game.roomStartedAt,
     title: game.mystery?.title ?? null,
+    // Mirrors accountsEnabled() in accounts.ts, which can't be imported here (next/headers).
+    accounts: !!(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY && process.env.SUPABASE_PUBLISHABLE_KEY),
     generation: {
       running,
       attempt: game.gen.attempt,
@@ -189,8 +260,18 @@ export function buildView(
   };
 
   if (!viewer) {
-    if (pending) return { ...base, auth: "pending", requestedAs: publicGuest(game, pending) };
-    return { ...base, auth: "none" };
+    const target = guests.find(g => g.id === pending?.guestId);
+    if (pending && target) {
+      const rule = approversFor(game, guests, target.id, now);
+      const who = rule.required === 2 ? "two other players" :
+        guests.filter(g => rule.ids.includes(g.id)).map(g => g.name).join(" or ") || "another player";
+      const consent = rule.active && !pending.approvals.includes(target.id);
+      return {
+        ...base, auth: "pending", requestedAs: publicGuest(game, target, false), shortCode: pending.shortCode,
+        instructions: `Show this code to ${who}.${consent ? " Confirm on your old phone if it’s still active." : ""}`,
+      };
+    }
+    return { ...base, auth: "none", reason };
   }
 
   const isDetective = viewer.id === game.detectiveGuestId;
@@ -205,6 +286,9 @@ export function buildView(
         kind: "detective",
         surname: c.surname,
         roleLine: c.roleLine,
+        previousExhibits: game.mystery.detective.rooms
+          .slice(0, r ? through : through + 1)
+          .flatMap(room => room.publicEvidence.map(e => ({ roomId: room.roomId, text: e.text }))),
         room: r
           ? { roomId: r.roomId, readAloud: r.readAloud, questions: r.questions, publicEvidence: r.publicEvidence.map((p) => p.text) }
           : null,
@@ -226,10 +310,16 @@ export function buildView(
     }
   }
 
-  const canApprove = (requester: Guest) => approversFor(game, guests, requester.id).includes(viewer.id);
-  const rejoinRequests = guests
-    .filter((g) => g.rejoinTokenHash && g.id !== viewer.id && canApprove(g))
-    .map((g) => publicGuest(game, g));
+  const rejoinRequests = requests.flatMap(r => {
+    const target = guests.find(g => g.id === r.guestId);
+    if (!target) return [];
+    const rule = approversFor(game, guests, target.id, now);
+    const own = target.id === viewer.id;
+    if (!own && !rule.ids.includes(viewer.id)) return [];
+    const waiting = r.approvals.includes(viewer.id) &&
+      (own || (rule.active && !r.approvals.includes(target.id)) || rule.required === 2);
+    return [{ requestId: r.id, shortCode: r.shortCode, name: target.name, own, waiting }];
+  });
 
   let voting: VotingView | null = null;
   if (game.stage === "voting") {
@@ -244,18 +334,31 @@ export function buildView(
   }
 
   let reveal: RevealView | null = null;
-  if (game.stage === "reveal" && game.mystery) {
+  const shown = isAnswerShown(game);
+  if (game.stage === "reveal" && game.mystery && (shown || isDetective)) {
     const s = game.mystery.solution;
     const v = verdict(game, guests, votes);
     const murderer = guests.find((g) => g.id === game.murdererGuestId);
     const mine = v.tally.find((t) => t.guestId === viewer.id);
     reveal = {
+      shown,
+      awards: awardsFor(game, guests, votes),
+      secrets: guests.flatMap(g => {
+        const text = characterOf(game, g.name)?.secret;
+        return text ? [{ guestId: g.id, text }] : [];
+      }),
       murderer: murderer ? publicGuest(game, murderer) : { id: "", name: s.murderer, surname: null },
       motive: s.motive,
       method: s.method,
       weapon: s.weapon,
       readAloud: s.readAloud,
-      howItFits: s.howItFits,
+      // Games saved before evidence citations contain plain strings.
+      howItFits: s.howItFits.map(line => {
+        if (typeof line === "string") return line;
+        const room = game.config.rooms.find(r => r.id === line.roomId);
+        const source = line.guest || `Exhibit ${line.exhibit}`;
+        return `${line.text} (${source} · ${room?.name ?? line.roomId})`;
+      }),
       ...v,
       youWereRight: mine ? mine.right : null,
     };
@@ -266,6 +369,7 @@ export function buildView(
     auth: "guest",
     you: { id: viewer.id, name: viewer.name, isHost: viewer.id === game.hostGuestId, isDetective },
     role,
+    faq: faqOf(game, viewer.name),
     rejoinRequests,
     voting,
     reveal,

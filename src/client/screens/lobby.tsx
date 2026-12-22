@@ -1,6 +1,7 @@
 "use client";
 
-import { JoinCode } from "../qr";
+import { JoinCode, ShareLink } from "../qr";
+import { HowToPlay } from "../brief";
 import type { GuestScreenProps } from "../types";
 import { Board, Button, Hint, Label, Panel, Problem, Title, TopBar, Turning } from "../ui";
 import { Gathering } from "../cast";
@@ -24,7 +25,9 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
           Welcome, {v.you.name}
         </Title>
         {gathering}
-        {v.generation.failed ? <Problem>The story didn&apos;t come together. The host will try again.</Problem> : null}
+        {v.generation.failed ? (
+          <Problem>{v.generation.canRetry ? "The host can try writing the story again." : "Ask the host for a new game code."}</Problem>
+        ) : <Hint>{!enough ? "Waiting for at least four players." : !detective ? "Waiting for the host to choose a detective." : "The host can start now. Your role will appear here."}</Hint>}
       </Board>
     );
   }
@@ -32,35 +35,8 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
   return (
     <Board settingName={v.settingName} aside={<div className="hidden lg:block"><JoinCode code={v.code} /></div>}>
       <TopBar name={v.you.name} right={v.settingName.toUpperCase()} />
-      <Title sub="Everyone scans the code on their own phone and types their first name.">Guests are arriving</Title>
+      <Title sub="Everyone scans the code or opens your link, then types their first name.">Guests are arriving</Title>
       {gathering}
-      <div className="lg:hidden">
-        <JoinCode code={v.code} />
-      </div>
-
-      <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
-        <legend className="mb-1 p-0">
-          <Label>Who&apos;s the detective?</Label>
-        </legend>
-        <Hint>Pick together. The detective is innocent, runs the game, and reads the answer at the end.</Hint>
-        <div className="mt-1 grid grid-cols-2 gap-2">
-          {v.guests.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              aria-pressed={g.id === v.detectiveId}
-              disabled={busy}
-              onClick={() => act("/detective", { guestId: g.id })}
-              className={`min-h-[48px] rounded-md px-2 font-sans text-[15px] ${
-                g.id === v.detectiveId ? "border-0 bg-text font-semibold text-desk" : "border border-line-strong bg-desk text-text"
-              }`}
-            >
-              {g.name}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
       {v.generation.failed ? (
         <Problem>
           {v.generation.canRetry ? "The story didn't come together. Try again for a new one." : "The story didn't come together tonight. Start a new game and try once more."}
@@ -76,16 +52,19 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
         Start the game
       </Button>
       <Hint>Once the story is written, nobody else can join.</Hint>
+      <div className="flex flex-col items-center gap-2 lg:hidden">
+        <JoinCode code={v.code} />
+        <ShareLink code={v.code} />
+      </div>
+      <div className="hidden justify-center lg:flex"><ShareLink code={v.code} /></div>
     </Board>
   );
 }
 
 const WRITING = [
   "Writing your mystery...",
-  "Choosing who did it...",
   "Hiding the clues...",
   "Setting the scene...",
-  "Almost there...",
 ];
 
 export function GeneratingScreen({ v }: GuestScreenProps) {
@@ -93,14 +72,9 @@ export function GeneratingScreen({ v }: GuestScreenProps) {
     <Board settingName={v.settingName}>
       <TopBar name={v.you.name} right={v.settingName.toUpperCase()} />
       <div className="flex flex-1 flex-col items-center justify-center gap-6 py-10">
-        <div className="cast-art" aria-hidden="true" />
         <Turning lines={WRITING} />
-        <Panel>
-          <p className="m-0 text-[15px] leading-relaxed text-muted">
-            A mystery written for these {v.guests.length} players. It takes about a minute.
-            {v.you.isHost ? " You won't see any of the story here; you play like everyone else." : ""}
-          </p>
-        </Panel>
+        <Hint>Your role will appear here. Keep your screen private when it arrives.</Hint>
+        <HowToPlay label="While you wait · how to play" />
       </div>
     </Board>
   );

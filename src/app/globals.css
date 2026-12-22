@@ -2,6 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces-latin-standard-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+
 :root {
   color-scheme: dark;
 }
@@ -13,7 +45,7 @@ body {
 
 body {
   margin: 0;
-  background: radial-gradient(ellipse at top left, #183638, transparent 65%) fixed, #091719;
+  background: radial-gradient(ellipse at top left, #35261d, transparent 65%) fixed, #191513;
   color: #fbf0d9;
   font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   -webkit-text-size-adjust: 100%;
@@ -31,7 +63,7 @@ body {
   to { opacity: 0; }
 }
 .cue {
-  animation: cue-fade 2.4s ease forwards;
+  animation: cue-fade 1.6s ease forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -40,7 +72,7 @@ body {
     transition: none !important;
   }
   .cue {
-    animation: cue-fade 2.4s steps(1, end) forwards !important;
+    animation: cue-fade 1.6s steps(1, end) forwards !important;
   }
 }
 
@@ -59,24 +91,19 @@ body {
   font-weight: 700;
   letter-spacing: -.035em;
 }
-.cast-art {
-  width: 100%;
-  aspect-ratio: 1.5;
-  background: url(/art/cast.webp) center / cover;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px #f1c47f55;
-}
 label:has(input[type=radio]:focus-visible) {
   outline: 2px solid white;
   outline-offset: 3px;
 }
 .primary-action:enabled {
-  background-image: linear-gradient(#ffdb9c, #dfa75c);
+  background: #812f34;
+  color: #fff1db;
   box-shadow: inset 0 1px #fff6, 0 4px 14px #0003;
 }
 .primary-action:enabled:hover { filter: brightness(1.08); }
+/* Paper is nearly square and flat, unlike the rounded panels around it. */
 .case-paper {
-  background-image: linear-gradient(120deg, #fff4, transparent 60%, #b486471f);
+  border-radius: 4px;
   box-shadow: 0 8px 24px #0003;
 }
 .text-red { color: #ff918a; }
@@ -87,9 +114,9 @@ label:has(input[type=radio]:focus-visible) {
   height: 1.6em;
   background: url(/icon.svg) center / contain no-repeat;
 }
-:root { --control-radius: 16px; --panel-radius: 24px; }
+:root { --control-radius: 16px; --panel-radius: 24px; --card-radius: 14px; }
 @supports (corner-shape: squircle) {
-  :root { --control-radius: 25px; --panel-radius: 42px; }
+  :root { --control-radius: 25px; --panel-radius: 42px; --card-radius: 22px; }
   :is(button, input, select, dialog, .rounded-md, .host, .choice, .case-details, .scene-thumb) {
     corner-shape: squircle;
   }
@@ -100,17 +127,77 @@ button.rounded-md, input.rounded-md, select, .opening input {
 section.rounded-md, details.rounded-md, .opening dialog[open] {
   border-radius: var(--panel-radius);
 }
+
+/* The horizon sits between the player bar and the case file. */
+.case-board {
+  --sky: clamp(220px, 34svh, 340px);
+  background: #191513;
+}
 .lobby-scene {
-  position: fixed;
-  inset: 0;
-  background: center / cover;
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--sky);
   pointer-events: none;
+  background: center / cover;
 }
 .lobby-scene::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(#031114cc, #031517ed);
-  backdrop-filter: blur(3px);
+  background: linear-gradient(#130e0bc9, #130e0b44 30%, transparent 49%, #191513 98%);
 }
-.lobby-scene + main .cast-art { border-radius: var(--panel-radius); }
+.case-board .player-bar {
+  margin-bottom: calc(var(--sky) * .72 - 66px);
+  text-shadow: 0 1px 5px black, 0 1px 12px black;
+}
+.player-bar > :last-child { max-width: 56%; text-align: right; color: #ffedcf; }
+@media (min-width: 1024px) {
+  .case-board aside { margin-top: calc(var(--sky) * .72 - 16px); }
+}
+.private-note summary {
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 12px 16px;
+  font-weight: 500;
+}
+.private-note small { font-size: 13px; }
+.suspect:focus-within { outline: 2px solid #ffe0ad; outline-offset: 3px; }
+
+.notes-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 14px;
+  color: #ffdb9c;
+  text-shadow: 0 1px 4px #000;
+}
+.player-bar:has(.notes-button) { gap: 6px; }
+.notebook {
+  width: min(92vw, 440px);
+  max-height: 90dvh;
+  margin: auto;
+  border-radius: var(--panel-radius);
+  border-top: 4px solid #b43539;
+  padding: 10px 20px 18px;
+  background: #f5e6c9;
+  color: #302017;
+  text-shadow: none;
+  text-align: left;
+  color-scheme: light;
+}
+.notebook::backdrop { background: #130d09c9; }
+.notebook textarea {
+  display: block;
+  width: 100%;
+  height: min(42dvh, 320px);
+  margin: 12px 0;
+  resize: none;
+  background: repeating-linear-gradient(transparent 0 31px, #69554242 31px 32px);
+  font-size: 17px;
+  line-height: 32px;
+}
+.notebook textarea::placeholder { color: #695542; }
+.notebook :focus-visible { outline-color: #92262b; }

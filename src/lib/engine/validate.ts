@@ -1,6 +1,6 @@
 import { guestNameMatcher } from "./guest-name";
 import { publicEvidenceCount } from "./evidence";
-import { ordinaryGuests, type GenerationInput } from "./input";
+import { ordinaryGuests, type Difficulty, type GenerationInput } from "./input";
 import type { Mystery } from "./schema";
 
 /**
@@ -29,8 +29,17 @@ const over = (text: string, limit: number) => wordCount(text) > Math.ceil(limit 
 const BANNED = /\b(murderers?|killers?)\b/i;
 
 /** How many pieces may point at the culprit in an early room. Scales with the number of clue holders. */
-export const earlyCap = (holders: number, roomIndex: number) =>
-  roomIndex === 0 ? Math.max(1, Math.floor(holders / 3)) : Math.max(2, Math.floor(holders / 2));
+export function earlyCap(holders: number, roomIndex: number, difficulty: Difficulty = "classic") {
+  const classic = roomIndex === 0 ? Math.max(1, Math.floor(holders / 3)) : Math.max(2, Math.floor(holders / 2));
+  return difficulty === "rookie" ? classic + 1 : difficulty === "expert" ? 1 : classic;
+}
+
+export function evidenceRequirements(holders: number, difficulty: Difficulty = "classic") {
+  return {
+    guests: Math.min(holders, difficulty === "expert" ? 3 : 2),
+    rooms: difficulty === "expert" ? 3 : difficulty === "classic" ? 2 : 1,
+  };
+}
 
 export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
@@ -41,9 +50,41 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
   const ordinary = ordinaryGuests(input);
   const timeline = new Map(m.timeline.map((t) => [t.id, t]));
 
+  const clock = /^(?:[01]?\d|2[0-3]):[0-5]\d$/;
+  const sightings = new Map<string, string>();
+  const checkTime = (text: string, ref: number, label: string, witness?: string) => {
+    const event = timeline.get(ref);
+    if (!event) return;
+    const times = [...text.matchAll(/\b(\d{1,2}:\d{2})\b(?:,?\s+you (?:were not|weren['’]t) (?:present|there)\b)?/gi)];
+    const atEvent = (time: string) => time.padStart(5, "0") === event.time.padStart(5, "0");
+    for (const [phrase, time] of times) {
+      if (!time) continue;
+      if (witness && phrase !== time) {
+        // An explicit absence isn't a second sighting. Require a matching event
+        // in the same room and a separate time for the witnessed fact.
+        const others = m.timeline.filter(t => t.roomId === event.roomId && t.time.padStart(5, "0") === time.padStart(5, "0"));
+        if (others.length && others.every(t => !t.present.some(p => resolveGuest(p) === witness)) &&
+            times.some(([value]) => atEvent(value))) continue;
+      } else if (atEvent(time)) continue;
+      f.push(`${label} time ${time} disagrees with timeline entry ${ref} (${event.time}).`);
+    }
+  };
+  if (!m.timeline.some(t => t.roomId === m.solution.roomId && t.time === m.solution.time &&
+      t.present.some(name => resolveGuest(name) === input.murderer))) {
+    f.push("Include the responsible guest in the timeline at solution.time and solution.roomId.");
+  }
+
   // Timeline basics
   if (timeline.size !== m.timeline.length) f.push("Timeline entry ids must be unique.");
   m.timeline.forEach((t) => {
+    if (!clock.test(t.time)) f.push(`Timeline entry ${t.id} needs a clock time like 9:20.`);
+    for (const person of t.present) {
+      const who = resolveGuest(person) ?? person.trim().toLowerCase();
+      const key = `${t.time.padStart(5, "0")}:${who}`;
+      const other = sightings.get(key);
+      if (other && other !== t.roomId) f.push(`${person} is in two rooms at ${t.time}: ${other} and ${t.roomId}.`);
+      sightings.set(key, t.roomId);
+    }
     if (t.roomId !== "elsewhere" && !roomIds.includes(t.roomId)) {
       f.push(`Timeline entry ${t.id} uses unknown roomId "${t.roomId}". Use one of: ${roomIds.join(", ")}, or "elsewhere".`);
     }
@@ -83,6 +124,16 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
   if (m.solution.howItFits.length < 3 || m.solution.howItFits.length > 6) {
     f.push(`solution.howItFits must have 3 to 6 lines, not ${m.solution.howItFits.length}.`);
   }
+
+  m.solution.howItFits.forEach((line, i) => {
+    const { roomId, guest, exhibit } = line;
+    const source = guest
+      ? ordinary.includes(guest) && exhibit === 0 && byName.get(guest)?.clues.find(c => c.roomId === roomId)
+      : m.detective.rooms.find(r => r.roomId === roomId)?.publicEvidence[exhibit - 1];
+    if (!source || !source.text.trim() || !line.text.trim()) {
+      f.push(`howItFits line ${i + 1} must explain a delivered clue or exhibit. Check ${roomId}, guest "${guest}", exhibit ${exhibit}.`);
+    }
+  });
 
   const det = byName.get(input.detective);
   if (det) {
@@ -126,6 +177,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     c.clues.forEach((clue, i) => {
       const where = `${g}'s clue ${i + 1}`;
       // 4. Clues come from the timeline, and the guest was there
+      checkTime(clue.text, clue.timelineRef, where, g);
       const t = timeline.get(clue.timelineRef);
       if (!t) f.push(`${where} points to timeline entry ${clue.timelineRef}, which does not exist.`);
       else if (!t.present.some((p) => resolveGuest(p) === g)) {
@@ -189,6 +241,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     }
     r.publicEvidence.forEach((p, j) => {
       const at = `${where} publicEvidence ${j + 1}`;
+      checkTime(p.text, p.timelineRef, at);
       if (!timeline.has(p.timelineRef)) f.push(`${at} points to timeline entry ${p.timelineRef}, which does not exist.`);
       if (over(p.text, LIMITS.publicEvidenceWords)) {
         f.push(`${at} is ${wordCount(p.text)} words; the limit is ${LIMITS.publicEvidenceWords}.`);
@@ -199,7 +252,10 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
   });
 
   // 5. Spread of evidence against the murderer
-  const need = Math.min(2, ordinary.length);
+  const { guests: need, rooms: minimumRooms } = evidenceRequirements(ordinary.length, input.difficulty);
+  if (new Set(m.solution.howItFits.map(line => line.roomId)).size < minimumRooms) {
+    f.push(`Cite delivered evidence from at least ${minimumRooms} different rooms in solution.howItFits.`);
+  }
   if (holders.size < need) {
     f.push(`At least ${need} different guests must hold a clue with implicatesMurderer: true (now ${holders.size}).`);
   }
@@ -213,7 +269,7 @@ export function validateMystery(m: Mystery, input: GenerationInput): string[] {
     const pointers =
       allClues.filter((x) => x.roomId === roomId && x.implicatesMurderer).length +
       (m.detective.rooms[i]?.publicEvidence.filter((p) => p.implicatesMurderer).length ?? 0);
-    const cap = earlyCap(ordinary.length, i);
+    const cap = earlyCap(ordinary.length, i, input.difficulty);
     if (pointers > cap) {
       f.push(`In room ${i + 1} (${roomId}) ${pointers} pieces of evidence point at the one responsible; at most ${cap} may this early. Move the rest to the last two rooms or point them at someone else.`);
     }

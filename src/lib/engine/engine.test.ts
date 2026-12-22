@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { publicEvidenceCount } from "./evidence";
 import { sampleInput, validMystery } from "./fixture";
-import { GenerationInputSchema, pickMurderer } from "./input";
+import { DIFFICULTIES, GenerationInputSchema, pickMurderer } from "./input";
 import { manorRooms, presetRooms, PRESETS } from "./settings";
 import { repairMystery } from "./repair";
 import { fallbackRooms, roomsProblem } from "./rooms";
@@ -234,4 +234,61 @@ describe("settings", () => {
   it("has a plain fallback house for described settings", () => {
     for (const n of [3, 4, 5]) expect(roomsProblem(fallbackRooms(n), n)).toBeNull();
   });
+});
+
+describe("party story checks", () => {
+  it("rejects impossible simultaneous sightings", () => {
+    expect(failuresAfter(m => { m.timeline[2]!.time = m.timeline[1]!.time; }).join()).toMatch(/two rooms/);
+  });
+  it("rejects a clock time that disagrees with the witnessed event", () => {
+    expect(failuresAfter(m => { guest(m, "Laura").clues[0]!.text = "I saw Tim at 11:58."; }).join()).toMatch(/time.*timeline/i);
+  });
+  it("requires an actual exhibit or delivered clue per explanation", () => {
+    expect(failuresAfter(m => { Object.assign(m.solution.howItFits[0]!, { roomId: "missing" }); }).join()).toMatch(/howItFits/);
+  });
+});
+
+it("distinguishes a verified absence from the time a guest actually witnessed an event", () => {
+  const check = (text: string) => failuresAfter(m => { guest(m, "Laura").clues[0]!.text = text; }).join();
+  expect(check("At 9:01 you were not present, but at 9:02 you heard the bell.")).toBe("");
+  expect(check("At 9:01 you heard the gong and at 9:02 you heard the bell.")).toMatch(/disagrees/);
+  expect(check("At 8:04 you were not present, but at 9:02 you heard the bell.")).toMatch(/disagrees/);
+  expect(check("At 9:02 you were not present.")).toMatch(/disagrees/);
+});
+
+describe("case difficulty", () => {
+  it("makes the same trail more demanding as the host raises the level", () => {
+    const input = sampleInput(6, 4);
+    const m = validMystery(input);
+    m.characters.filter(c => c.kind === "guest").slice(0, 2).forEach(c => { c.clues[0]!.implicatesMurderer = true; });
+    expect(validateMystery(m, { ...input, difficulty: "rookie" })).toEqual([]);
+    expect(validateMystery(m, { ...input, difficulty: "classic" }).join()).toMatch(/room 1/);
+    m.characters.forEach(c => c.clues.forEach(x => { x.implicatesMurderer = false; }));
+    for (const name of ["Laura", "Liam"]) guest(m, name).clues[3]!.implicatesMurderer = true;
+    expect(validateMystery(m, { ...input, difficulty: "classic" })).toEqual([]);
+    expect(validateMystery(m, { ...input, difficulty: "expert" }).join()).toMatch(/At least 3 different guests/);
+  });
+
+  it("requires evidence from multiple rooms in classic and expert and scales to four players", () => {
+    const input = sampleInput(4, 3);
+    const story = validMystery(input);
+    expect(validateMystery(story, { ...input, difficulty: "expert" })).toEqual([]);
+    story.solution.howItFits[2]!.roomId = story.solution.howItFits[0]!.roomId;
+    expect(validateMystery(story, { ...input, difficulty: "expert" }).join()).toMatch(/3 different rooms/);
+    expect(validateMystery(story, input)).toEqual([]);
+    story.solution.howItFits[1]!.roomId = story.solution.howItFits[0]!.roomId;
+    expect(validateMystery(story, input).join()).toMatch(/2 different rooms/);
+  });
+});
+
+it.each(DIFFICULTIES)("supports %s cases across all maps, group sizes and room counts", difficulty => {
+  for (const setting of PRESETS) {
+    for (const n of [4, 5, 6, 7, 8]) {
+      for (const count of [3, 4, 5]) {
+        const input = { ...sampleInput(n, count), setting, rooms: presetRooms(setting.id, count), difficulty };
+        expect(validateMystery(validMystery(input), input)).toEqual([]);
+        expect(buildUserPrompt(input)).toContain({ rookie: "Rookie.", classic: "Classic.", expert: "Expert." }[difficulty]);
+      }
+    }
+  }
 });

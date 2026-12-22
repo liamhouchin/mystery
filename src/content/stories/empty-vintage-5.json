@@ -1,0 +1,1050 @@
+{
+  "id": "empty-vintage",
+  "title": "The Empty Vintage",
+  "teaser": "A famous cellar, a final toast, and a house that changes hands tomorrow.",
+  "settingId": "manor",
+  "mood": "dry_serious",
+  "difficulty": "classic",
+  "victim": {
+    "name": "Sir Oswin",
+    "tie": "The owner of Fairley Hall, selling up tomorrow"
+  },
+  "cards": [
+    {
+      "guest": "{{p1}}",
+      "surname": "Vane",
+      "tagline": "A wine critic who sniffs everything, including the tea, and says “how very interesting” when it plainly isn’t.",
+      "knows": "You’ve written about Sir Oswin’s cellar for years. He sends you a case every Christmas. Pure coincidence.",
+      "wear": "Be seen: a loud waistcoat, a cravat, glasses on a chain and a nose raised just high enough to look down on everyone.",
+      "facts": [
+        "You once called a claret “a tax return in a glass”. It was a compliment.",
+        "You can name any vintage blindfolded. Your rivals say the blindfold does all the work."
+      ]
+    },
+    {
+      "guest": "{{p2}}",
+      "surname": "Ashby",
+      "tagline": "The calmest person in any room, and quietly smug about it. Says “quite so” the way others say “shut up”.",
+      "knows": "You’ve run Fairley Hall for Sir Oswin for twenty years. He calls you indispensable when he wants something.",
+      "wear": "Country-house crisp: a tweed waistcoat, a tie you could set a clock by, and a pencil.",
+      "facts": [
+        "You haven’t taken a day off in twenty years. The staff believe you recharge in a cupboard overnight.",
+        "You think selling Fairley is a dreadful shame, and will say so, politely, to anyone who asks."
+      ]
+    },
+    {
+      "guest": "{{p3}}",
+      "surname": "Holt",
+      "tagline": "A retired Scotland Yard inspector who lets silence stretch until somebody panics and blurts something out.",
+      "knows": "Sir Oswin’s oldest friend. You’ve spent thirty years losing to him at billiards and pretending you let him win.",
+      "wear": "Old-school sleuth: a tweed overcoat, a trilby tilted just so, and a little black notebook you scribble in pointedly.",
+      "facts": [
+        "You once cracked a case because a man ate his peas with a knife. You still won’t explain.",
+        "You came for a last weekend at the old house before it’s sold, and you brought your very best brooding."
+      ]
+    },
+    {
+      "guest": "{{p4}}",
+      "surname": "Thorne",
+      "tagline": "The family solicitor, who corrects every exaggeration and twirls a fountain pen when nervous. Allegedly.",
+      "knows": "You’ve handled the Fairley family’s affairs for fifteen years. Tomorrow you’re here to see the sale signed.",
+      "wear": "Pinstripes, a sober tie, half-moon glasses and a fountain pen you point at people like a very small gavel.",
+      "facts": [
+        "You bill in six-minute units, including small talk. Especially small talk.",
+        "Nobody has ever seen you without your briefcase. Some say you sleep with it. Some say worse."
+      ]
+    },
+    {
+      "guest": "{{p5}}",
+      "surname": "Marsh",
+      "tagline": "Brisk, cheerful and relentlessly upbeat. Everything is “a marvellous opportunity”, including funerals.",
+      "knows": "You’re the buyer’s agent, up from London to close the sale of Fairley Hall. Sir Oswin haggled you to the bone.",
+      "wear": "City smart in the country: a sharp suit, shiny shoes that hate mud and a smile that never switches off.",
+      "facts": [
+        "You’ve sold three castles, a lighthouse and a haunted vicarage. The ghost drove a hard bargain.",
+        "You call everyone “darling” within four minutes of meeting them. Bishops included."
+      ]
+    }
+  ],
+  "faq": {
+    "rules": [
+      {
+        "q": "How do votes work?",
+        "stages": [
+          "room",
+          "voting"
+        ],
+        "a": "After the last room everyone names, in secret, who they think did it. You can’t vote for yourself or for the detective. More than half of the innocent players must name the right person for the group to catch them."
+      },
+      {
+        "q": "When can I share my clue?",
+        "stages": [
+          "briefs",
+          "room"
+        ],
+        "a": "Your private clue opens with each room. Share it in that room, in your own words, once people start talking. Share it every round, and never change its details."
+      },
+      {
+        "q": "What does the detective do?",
+        "stages": [
+          "briefs",
+          "room"
+        ],
+        "a": "The detective reads each room aloud, asks the group questions and moves everyone on when the talk dries up. They don’t know who did it. At the end they read out the answer."
+      },
+      {
+        "q": "Can I show someone my phone?",
+        "stages": [
+          "briefs",
+          "room"
+        ],
+        "a": "No. Every phone is private. Tell people what you know, out loud, and keep the screen to yourself."
+      },
+      {
+        "q": "What if I can’t decide who did it?",
+        "stages": [
+          "voting"
+        ],
+        "a": "Go with your best guess. Nobody sees your vote until the reveal, and a wrong guess costs you nothing."
+      },
+      {
+        "q": "Can I tell everyone my secret now?",
+        "stages": [
+          "reveal"
+        ],
+        "a": "Yes. Once the detective has read the answer, secrets are fair game. Own up, and enjoy the groans."
+      }
+    ],
+    "seats": [
+      {
+        "guest": "{{p1}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Dodge, don’t dive. If anyone sniffs near that Croydon grocer, give them a withering look and a long lecture on tannins. Being evasive is in character. Inventing a whole new story is not, so keep your clues and your times exactly as written."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Say it like you’re bored by it: you drank the toast at half past eight, played patience in the drawing room, took a little wander toward the kitchen at twenty to ten, thought better of it and came back. Then Mrs. Pell screamed and you went down with everyone."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You’ve praised Sir Oswin’s cellar in print for years, and a case turned up every Christmas. Pure coincidence, obviously. Say so fondly, and mourn him properly. He’s dead, and so is your free Christmas case. Quietly, that is the real tragedy."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Hand on chest, wounded look. Then change the subject: the Fairley ’96 was the finest port in England, and you said so in print, twice. Being accused isn’t being caught, so stay snooty, and ask why anyone would trust a nose less educated than yours."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Invent away: a sniffer’s pension, a feud with a rival critic, a ridiculous favourite tea. You once called a claret “a tax return in a glass”, and you can name any vintage blindfolded. Just don’t let any of it change a clue or a time."
+          }
+        ]
+      },
+      {
+        "guest": "{{p2}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Yes, about one thing only: what you did tonight. Keep those Thursday deliveries to London buried, and lie small, in your calmest, driest steward voice. Say “quite so” when pressed. Your clues and your times never change, whatever anyone says."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Say it dull, and the same every time: just before half past nine you went to the library to work on the sale inventory. It was cold, so around twenty to ten you fetched a glass of water from the kitchen, splashed your cuff and met Vane at the door. You never went near the cellar."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You’ve run Fairley Hall for Sir Oswin for twenty years, and he calls you indispensable when he wants something. Say so warmly, with a little regret. A steward who mourns is a steward nobody suspects, so sigh about the sale and keep a pencil in your hand."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Go quiet and precise, like a man correcting a bill. Repeat your story word for word and never confess. Being accused isn’t being caught. Then change the subject: Vane’s palate is overrated, and the column is worse. Say it politely, add “quite so”, and look at your pencil."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes, invent freely: tidy habits, a dull allotment, a lifelong love of ledgers. You haven’t taken a day off since you arrived, and you think selling Fairley is a dreadful shame. Nothing you make up may touch your clues or your times."
+          }
+        ]
+      },
+      {
+        "guest": "{{p3}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "You’ve no secret, so you don’t lie. Your weapon is silence: let it stretch until somebody panics and fills it. Ask, listen, and read each room aloud exactly as written. The only thing you may bluff about is how clever you look while doing it."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Easy: you were with the group all evening, and you’re the one asking the questions. You came down for the weekend to say goodbye to the old house, so say that, hold a drink and watch everyone else squirm. Read each room’s introduction as it’s written."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Sir Oswin was your oldest friend: thirty years of losing to him at billiards and pretending you let him win. Grieve your own way, dry and gruff, a bit damp round the eyes. It’s fine to be a mess about it. Then get back to asking questions."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Nobody can vote for the detective, so you’re safe. Sit back, let the argument run and let the silence do the heavy lifting. If anyone tries it on, remind them you once solved a case because a man ate his peas with a knife. Don’t explain how."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes. Invent a hobby, a nickname, a ruinous love of snooker. Your past before tonight is yours to dress up, so long as no clue or time moves. You once cracked a case over how a man ate his peas. Lean into that, and never say more."
+          }
+        ]
+      },
+      {
+        "guest": "{{p4}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Dodge, with paperwork. If anyone asks what you were up to alone, say “private business” and bill them for the question. Be vague, stay on brand and never invent a fresh story. The horse stays out of it. Your clues and your times must stay true."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Keep it dull and exact: you had the toast, sat with Vane, then went off to the library at 9:34 on business of your own and came back at 9:46. When Mrs. Pell screamed you went down with everyone and helped search the cellar and the kitchen. Say “private” twice, then change the subject."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Fifteen years of Fairley family affairs, and tomorrow you’re here to see the sale signed. So say you knew him as a client, fairly well and always on the clock. Be sad in six-minute units. Nobody needs to know your deposit ever met a horse."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Straighten your tie and correct them: “Allegedly.” Then change the subject: tomorrow ends three hundred years of Fairleys at Fairley Hall, and somebody should say so. Being accused isn’t being caught, so stay stiff and polite, and keep that briefcase firmly on your lap."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes. Make up a dull weekend passion, a rude joke about conveyancing, a fountain-pen collection. You bill in six-minute units, even for small talk, and nobody has ever seen you without the briefcase. Just don’t let any of it change a clue or a time."
+          }
+        ]
+      },
+      {
+        "guest": "{{p5}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Spin it. If anyone asks about the buyer’s plans, call it “a marvellous opportunity” and pour on the charm. Nobody needs to hear the word “golf”. Gloss, grin and deflect, but never invent a new story, and keep your clues and your times exactly as written."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Pour on the cheer: you had the toast, talked business with Sir Oswin, then at half past nine slipped out to the yard for a smoke with Cook, and stayed out there until Mrs. Pell screamed. Call the yard “bracing”, call the weather “marvellous”, and let nobody call you early."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You’re the buyer’s agent, and Sir Oswin haggled you to the bone. Say so with a rueful grin: he bargained like a fishwife and you admired him for it. Then call his death a marvellous loss. Funerals are only opportunities in black, after all."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Laugh it off with a big white smile: “Darling, honestly!” Then change the subject: Fairley Hall needs new money, and your buyer has plenty of it. Being accused isn’t being caught, so stay cheerful, stay friendly, and never, ever stop selling."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Absolutely. Make up a pushy hobby, a feud with a rival agent, a boat nobody has ever seen. You’ve sold three castles, a lighthouse and a haunted vicarage, and the ghost drove a hard bargain. Dress it up, but no clue or time may change."
+          }
+        ]
+      }
+    ]
+  },
+  "mystery": {
+    "title": "The Empty Vintage",
+    "npcs": [
+      {
+        "name": "Mrs. Pell",
+        "role": "Housekeeper"
+      },
+      {
+        "name": "Mrs. Gage",
+        "role": "Cook"
+      }
+    ],
+    "timeline": [
+      {
+        "id": 1,
+        "time": "8:30",
+        "roomId": "drawing-room",
+        "event": "Sir Oswin pours the toast to tomorrow’s sale from a bottle of ’96 sealed in green wax.",
+        "present": [
+          "Sir Oswin",
+          "{{p1}}",
+          "{{p2}}",
+          "{{p3}}",
+          "{{p4}}",
+          "{{p5}}",
+          "Mrs. Pell"
+        ]
+      },
+      {
+        "id": 2,
+        "time": "8:32",
+        "roomId": "drawing-room",
+        "event": "{{p1}} tastes the toast, knows it is young ruby port and not the ’96, and says nothing.",
+        "present": [
+          "Sir Oswin",
+          "{{p1}}",
+          "{{p2}}",
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 6,
+        "time": "9:00",
+        "roomId": "kitchen",
+        "event": "{{p2}} melts green sealing wax on the stove, as every Thursday, for the ’96. Nobody else uses it.",
+        "present": [
+          "{{p2}}",
+          "Mrs. Gage"
+        ]
+      },
+      {
+        "id": 8,
+        "time": "9:15",
+        "roomId": "library",
+        "event": "Sir Oswin writes his list for the count: rack 3, the ’96, every bottle; rack 7, Vane’s Lafite, taste one.",
+        "present": [
+          "Sir Oswin",
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 9,
+        "time": "9:20",
+        "roomId": "library",
+        "event": "Sir Oswin asks Marsh about the buyer’s deposit. Marsh says it was paid to Thorne a week ago. Sir Oswin says Thorne never mentioned it.",
+        "present": [
+          "Sir Oswin",
+          "{{p5}}"
+        ]
+      },
+      {
+        "id": 10,
+        "time": "9:20",
+        "roomId": "elsewhere",
+        "event": "Holt goes upstairs to telephone London and stays there until the scream.",
+        "present": [
+          "{{p3}}"
+        ]
+      },
+      {
+        "id": 11,
+        "time": "9:25",
+        "roomId": "drawing-room",
+        "event": "Sir Oswin says: “Someone has been at my ’96. I’ll count every bottle myself, tonight.”",
+        "present": [
+          "Sir Oswin",
+          "{{p1}}",
+          "{{p2}}",
+          "{{p4}}",
+          "{{p5}}"
+        ]
+      },
+      {
+        "id": 13,
+        "time": "9:28",
+        "roomId": "drawing-room",
+        "event": "{{p2}} says “I’ll be in the library with the inventory,” but leaves by the back passage, not the front hall.",
+        "present": [
+          "{{p1}}",
+          "{{p2}}",
+          "{{p4}}",
+          "{{p5}}"
+        ]
+      },
+      {
+        "id": 14,
+        "time": "9:29",
+        "roomId": "elsewhere",
+        "event": "{{p2}} waits in the boot room off the back passage until the kitchen is empty.",
+        "present": [
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 15,
+        "time": "9:30",
+        "roomId": "kitchen",
+        "event": "Sir Oswin takes the cellar key off its hook and a lamp, tells Mrs. Pell not to disturb him, and goes down the servants’ stair.",
+        "present": [
+          "Sir Oswin",
+          "Mrs. Pell"
+        ]
+      },
+      {
+        "id": 16,
+        "time": "9:30",
+        "roomId": "elsewhere",
+        "event": "Cook goes out of the garden door to smoke her pipe in the yard. Marsh joins her.",
+        "present": [
+          "Mrs. Gage",
+          "{{p5}}"
+        ]
+      },
+      {
+        "id": 17,
+        "time": "9:31",
+        "roomId": "elsewhere",
+        "event": "Mrs. Pell goes to the still room, beside the servants’ stair. Reed joins her for a sherry.",
+        "present": [
+          "Mrs. Pell"
+        ]
+      },
+      {
+        "id": 18,
+        "time": "9:32",
+        "roomId": "kitchen",
+        "event": "{{p2}} lifts the two-pound weight off the kitchen balance.",
+        "present": [
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 19,
+        "time": "9:34",
+        "roomId": "drawing-room",
+        "event": "{{p4}} goes off toward the library by the front hall. {{p1}} stays alone at patience, and nobody else comes through from the front hall until {{p1}} gets up at 9:40.",
+        "present": [
+          "{{p1}}",
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 20,
+        "time": "9:35",
+        "roomId": "library",
+        "event": "{{p4}} finds the library dark, the lamp unlit, the fire cold, and nobody there.",
+        "present": [
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 21,
+        "time": "9:36",
+        "roomId": "cellar",
+        "event": "{{p2}} strikes Sir Oswin once with the brass weight. The bottle he was tasting smashes.",
+        "present": [
+          "{{p2}}",
+          "Sir Oswin"
+        ]
+      },
+      {
+        "id": 22,
+        "time": "9:36",
+        "roomId": "library",
+        "event": "{{p4}} burns the page of the estate book that records the deposit.",
+        "present": [
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 23,
+        "time": "9:36",
+        "roomId": "drawing-room",
+        "event": "{{p1}} sits alone at the card table, laying out patience.",
+        "present": [
+          "{{p1}}"
+        ]
+      },
+      {
+        "id": 24,
+        "time": "9:36",
+        "roomId": "elsewhere",
+        "event": "From the yard, Cook and Marsh can see {{p1}} at the card table through the drawing-room window.",
+        "present": [
+          "Mrs. Gage",
+          "{{p5}}"
+        ]
+      },
+      {
+        "id": 25,
+        "time": "9:37",
+        "roomId": "elsewhere",
+        "event": "In the still room, Mrs. Pell and Reed hear a bottle smash somewhere below, then silence.",
+        "present": [
+          "Mrs. Pell"
+        ]
+      },
+      {
+        "id": 27,
+        "time": "9:38",
+        "roomId": "elsewhere",
+        "event": "Cook goes to the coal shed. Marsh stays by the garden door.",
+        "present": [
+          "Mrs. Gage"
+        ]
+      },
+      {
+        "id": 28,
+        "time": "9:39",
+        "roomId": "kitchen",
+        "event": "{{p2}} comes up, locks the cellar door, hangs the key back on its hook, and scrubs port from a cuff at the sink.",
+        "present": [
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 29,
+        "time": "9:39",
+        "roomId": "elsewhere",
+        "event": "From the yard, through the steamed kitchen window, Marsh sees someone in a dark jacket at the sink scrubbing a cuff.",
+        "present": [
+          "{{p5}}"
+        ]
+      },
+      {
+        "id": 31,
+        "time": "9:41",
+        "roomId": "kitchen",
+        "event": "At the kitchen door {{p1}} meets {{p2}} coming out, one cuff soaking wet. {{p2}} says “Went for a glass of water,” but carries no glass.",
+        "present": [
+          "{{p1}}",
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 32,
+        "time": "9:42",
+        "roomId": "kitchen",
+        "event": "{{p1}} sees the cellar key back on its hook, loses their nerve, and goes back.",
+        "present": [
+          "{{p1}}"
+        ]
+      },
+      {
+        "id": 33,
+        "time": "9:44",
+        "roomId": "drawing-room",
+        "event": "{{p2}} comes in from the back passage, tugging a sleeve down over a wet cuff.",
+        "present": [
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 34,
+        "time": "9:45",
+        "roomId": "kitchen",
+        "event": "Cook comes in from the yard. The cellar key is on its hook and a wet tea towel by the sink smells of port.",
+        "present": [
+          "Mrs. Gage"
+        ]
+      },
+      {
+        "id": 35,
+        "time": "9:46",
+        "roomId": "drawing-room",
+        "event": "{{p4}} comes back from the library.",
+        "present": [
+          "{{p4}}",
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 36,
+        "time": "9:48",
+        "roomId": "elsewhere",
+        "event": "Mrs. Pell leaves the still room with Sir Oswin’s cocoa.",
+        "present": [
+          "Mrs. Pell"
+        ]
+      },
+      {
+        "id": 37,
+        "time": "9:50",
+        "roomId": "cellar",
+        "event": "Mrs. Pell finds the cellar door locked, fetches the key from its hook, goes down and finds Sir Oswin dead. She screams.",
+        "present": [
+          "Mrs. Pell"
+        ]
+      },
+      {
+        "id": 38,
+        "time": "9:52",
+        "roomId": "cellar",
+        "event": "Everyone hurries down the servants’ stair. The cellar door can only be locked with the key, from outside.",
+        "present": [
+          "{{p1}}",
+          "{{p2}}",
+          "{{p3}}",
+          "{{p4}}",
+          "{{p5}}",
+          "Mrs. Pell",
+          "Mrs. Gage"
+        ]
+      },
+      {
+        "id": 40,
+        "time": "10:00",
+        "roomId": "cellar",
+        "event": "{{p1}} tastes the port spilled by Sir Oswin’s hand: the same young ruby as the toast, from a bottle sealed with fresh green wax.",
+        "present": [
+          "{{p1}}"
+        ]
+      },
+      {
+        "id": 41,
+        "time": "10:02",
+        "roomId": "cellar",
+        "event": "{{p4}} finds the two-pound brass weight behind rack 3, blood on one edge.",
+        "present": [
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 42,
+        "time": "10:03",
+        "roomId": "cellar",
+        "event": "Marsh finds the back rows of rack 3 are empty bottles, thick with dust.",
+        "present": [
+          "{{p5}}"
+        ]
+      },
+      {
+        "id": 44,
+        "time": "10:05",
+        "roomId": "kitchen",
+        "event": "Thorne and Holt see the kitchen balance is missing its two-pound weight.",
+        "present": [
+          "{{p4}}",
+          "{{p3}}"
+        ]
+      },
+      {
+        "id": 45,
+        "time": "10:10",
+        "roomId": "library",
+        "event": "Holt finds a half-burnt page in the library grate: “…deposit of £2,000 received… Thorne.”",
+        "present": [
+          "{{p3}}"
+        ]
+      }
+    ],
+    "solution": {
+      "murderer": "{{p2}}",
+      "motive": "To stop Sir Oswin’s count exposing two years of selling the ’96 and refilling the bottles",
+      "method": "Followed Sir Oswin down the servants’ stair and struck him once",
+      "weapon": "The two-pound brass weight from the kitchen balance",
+      "time": "9:36",
+      "roomId": "cellar",
+      "readAloud": "{{p2}} did it. For two years the steward sold Sir Oswin’s ’96 to a London hotel and refilled the bottles with cheap ruby under green wax. At the toast Sir Oswin tasted the fraud and swore to count. {{p2}} said “library”, slipped down the back passage, took the weight from the kitchen balance, and followed him down. One blow at 9:36. Then the door locked, the key hung back, and the port scrubbed off a cuff.",
+      "howItFits": [
+        {
+          "text": "{{p2}} said “library” at 9:28 but left by the back passage, the way to the kitchen and the cellar.",
+          "roomId": "drawing-room",
+          "guest": "{{p4}}",
+          "exhibit": 0
+        },
+        {
+          "text": "The library was dark and empty at 9:35, when {{p2}} claims to have been working there.",
+          "roomId": "library",
+          "guest": "{{p4}}",
+          "exhibit": 0
+        },
+        {
+          "text": "At 9:39 someone was scrubbing a cuff at the kitchen sink while Cook was at the coal shed.",
+          "roomId": "kitchen",
+          "guest": "{{p5}}",
+          "exhibit": 0
+        },
+        {
+          "text": "Two minutes later {{p2}} came out of that kitchen with a wet cuff and no glass of water.",
+          "roomId": "kitchen",
+          "guest": "{{p1}}",
+          "exhibit": 0
+        },
+        {
+          "text": "Only {{p2}} seals the ’96 in green wax, so only {{p2}} could hide the refilled bottles from the count.",
+          "roomId": "cellar",
+          "guest": "",
+          "exhibit": 1
+        },
+        {
+          "text": "The weapon came off the kitchen balance, on the only way down to the cellar.",
+          "roomId": "cellar",
+          "guest": "{{p4}}",
+          "exhibit": 0
+        }
+      ]
+    },
+    "characters": [
+      {
+        "guest": "{{p1}}",
+        "surname": "Vane",
+        "kind": "guest",
+        "roleLine": "A wine critic whose column can make or ruin a vintage.",
+        "personality": "Sniffs everything, even the tea; says “how very interesting” when something isn’t.",
+        "secret": "Last year you sold Sir Oswin six bottles of “Lafite 1870” that came from a grocer in Croydon. Tonight’s count would find them. At twenty to ten you set off to take them back out of the cellar, then lost your nerve.",
+        "evening": "You drank the toast at 8:30 and kept your opinion to yourself. You played patience in the drawing room. At twenty to ten you wandered toward the kitchen, thought better of it, and came back. You went down with everyone when Mrs. Pell screamed.",
+        "talkAbout": [
+          "The Fairley ’96 was the finest port in England. You said so in print, twice.",
+          "Sir Oswin couldn’t tell claret from cough syrup, bless him."
+        ],
+        "ask": {
+          "guest": "{{p4}}",
+          "question": "What took you to the library at 9:34, and why did it take you twelve minutes?"
+        },
+        "clues": [
+          {
+            "roomId": "drawing-room",
+            "text": "At 8:32 you tasted Sir Oswin’s toast. That was never the ’96. Young ruby port, two years old at most. You said nothing.",
+            "timelineRef": 2,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "library",
+            "text": "At 9:34 {{p4}} went off toward the library and left you alone at patience. Nobody else came through from the front hall until you got up at twenty to ten.",
+            "timelineRef": 19,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "kitchen",
+            "text": "At 9:41, at the kitchen door, you met {{p2}} coming out with one cuff soaking wet. “Went for a glass of water,” {{p2}} said. There was no glass.",
+            "timelineRef": 31,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "cellar",
+            "text": "At 10:00 you tasted the port spilled by Sir Oswin’s hand. The same cheap ruby as the toast, from a ’96 bottle sealed with fresh, soft green wax.",
+            "timelineRef": 40,
+            "implicatesMurderer": true,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      },
+      {
+        "guest": "{{p2}}",
+        "surname": "Ashby",
+        "kind": "murderer",
+        "roleLine": "The estate steward, who has kept Fairley Hall’s books for twenty years.",
+        "personality": "Calm, precise, never without a pencil; says “quite so” when cornered.",
+        "secret": "For two years you have sold the ’96 to a London hotel, a few cases every Thursday, and refilled the bottles with cheap ruby under fresh green wax.",
+        "evening": "",
+        "talkAbout": [
+          "Without you the estate would have gone under years ago, and Sir Oswin knew it.",
+          "Vane’s palate is overrated, and the column is worse."
+        ],
+        "ask": {
+          "guest": "{{p1}}",
+          "question": "Sir Oswin’s list for the count named your Lafite. What exactly did you sell him?"
+        },
+        "clues": [],
+        "murderer": {
+          "whatYouDid": "At the toast Sir Oswin tasted your cheap ruby and swore to count the cellar. At 9:28 you said “library” but left by the back passage and waited in the boot room. When Sir Oswin went down at 9:30 and the kitchen emptied, you took the two-pound weight off the balance and followed him. At 9:36 you struck him once; his bottle smashed. At 9:39 you locked the cellar, hung the key back and scrubbed the port off your cuff. Vane met you at the kitchen door at 9:41.",
+          "coverStory": "At 9:28 you went to the library to work on the sale inventory. It was cold, so at about twenty to ten you went to the kitchen for a glass of water, splashed your cuff at the tap, and met Vane at the door on your way back. You never went near the cellar.",
+          "tips": [
+            {
+              "roomId": "drawing-room",
+              "text": "At 8:30 you watched {{p1}} taste the toast and say nothing at all. A wine critic, silent about the ’96."
+            },
+            {
+              "roomId": "library",
+              "text": "At 9:15 you saw Sir Oswin’s list for the count. It named {{p1}}’s Lafite as well as the ’96."
+            },
+            {
+              "roomId": "kitchen",
+              "text": "Cook really was out in the yard from half past nine. You saw the glow of her pipe through the window."
+            },
+            {
+              "roomId": "cellar",
+              "text": "The six bottles of “Lafite 1870” in rack 7 came from {{p1}}. Their labels are very crisp for their age."
+            }
+          ]
+        }
+      },
+      {
+        "guest": "{{p3}}",
+        "surname": "Holt",
+        "kind": "detective",
+        "roleLine": "A retired Scotland Yard inspector and Sir Oswin’s oldest friend, down for the weekend.",
+        "personality": "Lets silences stretch; writes everything in a small black notebook.",
+        "secret": null,
+        "evening": "",
+        "talkAbout": [],
+        "ask": {
+          "guest": "",
+          "question": ""
+        },
+        "clues": [],
+        "murderer": null
+      },
+      {
+        "guest": "{{p4}}",
+        "surname": "Thorne",
+        "kind": "guest",
+        "roleLine": "The family solicitor, here to see the sale signed tomorrow.",
+        "personality": "Corrects every exaggeration; twirls a fountain pen when nervous.",
+        "secret": "You “borrowed” the buyer’s £2,000 deposit and put it on a racehorse called Pocket Thunder. It came fourth. At 9:36 you burned the page of the estate book that shows the deposit arriving.",
+        "evening": "You drank the toast and sat with Vane in the drawing room. At 9:34 you went to the library on business of your own and came back at 9:46. When Mrs. Pell screamed you went down with everyone, then helped search the cellar and the kitchen.",
+        "talkAbout": [
+          "Tomorrow ends three hundred years of Fairleys at Fairley Hall. Somebody should say so.",
+          "Ashby runs this house like a bank, and you mean that kindly."
+        ],
+        "ask": {
+          "guest": "{{p1}}",
+          "question": "You tasted the toast and didn’t say a word. What did you know?"
+        },
+        "clues": [
+          {
+            "roomId": "drawing-room",
+            "text": "At 9:28 {{p2}} said “I’ll be in the library with the inventory,” then left by the back passage, not the front hall.",
+            "timelineRef": 13,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "library",
+            "text": "At 9:35 you slipped into the library. It was dark, the lamp unlit, the fire cold. Nobody was there.",
+            "timelineRef": 20,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "kitchen",
+            "text": "At 10:05 you looked at the brass balance by the stove. Every weight was in its slot except the largest, the two-pound.",
+            "timelineRef": 44,
+            "implicatesMurderer": false,
+            "physical": true
+          },
+          {
+            "roomId": "cellar",
+            "text": "At 10:02 you found a brass weight lying behind rack 3. Two pounds. One edge is dark with blood.",
+            "timelineRef": 41,
+            "implicatesMurderer": false,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      },
+      {
+        "guest": "{{p5}}",
+        "surname": "Marsh",
+        "kind": "guest",
+        "roleLine": "The buyer’s agent, up from London to close the sale.",
+        "personality": "Brisk and cheerful; calls everything “a marvellous opportunity”.",
+        "secret": "Your buyer plans to turn Fairley Hall into a golf hotel. You swore to Sir Oswin it would stay a family home. If he found out, the sale and your commission were finished.",
+        "evening": "You drank the toast and talked business with Sir Oswin in the library. At half past nine you went out to the yard to smoke with Cook, and stayed out until Mrs. Pell screamed.",
+        "talkAbout": [
+          "Fairley Hall needs new money, and your buyer has plenty of it.",
+          "Sir Oswin haggled like a fishwife. You admired him for it."
+        ],
+        "ask": {
+          "guest": "{{p2}}",
+          "question": "You keep the cellar book. When did you last actually count rack 3?"
+        },
+        "clues": [
+          {
+            "roomId": "drawing-room",
+            "text": "At 9:36, smoking in the yard with Cook, you could see {{p1}} through the drawing-room window, alone at the card table, laying out patience.",
+            "timelineRef": 24,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "library",
+            "text": "At 9:20 Sir Oswin asked whether the buyer had paid the deposit. You said yes, to Thorne, a week ago. He frowned: Thorne had never mentioned it.",
+            "timelineRef": 9,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "kitchen",
+            "text": "At 9:39, with Cook off at the coal shed, you saw through the steamed kitchen window someone in a dark jacket at the sink, scrubbing a cuff. No face.",
+            "timelineRef": 29,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "cellar",
+            "text": "At 10:03 you pulled a bottle from the back of rack 3. Empty, and thick with dust. So was the one behind it, and the one behind that.",
+            "timelineRef": 42,
+            "implicatesMurderer": false,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      }
+    ],
+    "detective": {
+      "rooms": [
+        {
+          "roomId": "drawing-room",
+          "readAloud": "Sir Oswin is dead. Mrs. Pell found him in the cellar at ten to ten, struck on the head. At tonight’s toast he tasted his famous ’96 and swore to count every bottle himself. At half past nine he went down alone. We start where he made that promise.",
+          "questions": [
+            "Who left this room after Sir Oswin’s promise, and by which door?",
+            "Who tasted the toast, and what did they make of it?",
+            "Where was everyone at twenty to ten?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "Mrs. Pell says at 9:30 Sir Oswin took the cellar key off its hook in the kitchen and went down with a lamp. “Don’t disturb me,” he said.",
+              "timelineRef": 15,
+              "implicatesMurderer": false
+            }
+          ]
+        },
+        {
+          "roomId": "library",
+          "readAloud": "The library. Sir Oswin’s desk, the estate books, and a grate where somebody has burned something, though the room is cold. One of you says you spent the worst part of the evening in here.",
+          "questions": [
+            "Who says they were in here after half past nine? Who can back them up?",
+            "What was burned in the grate, and why tonight?",
+            "Could anyone get from here to the kitchen without crossing the drawing room?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "On the library desk, Sir Oswin’s list for tonight’s count, in his hand: “Rack 3, the ’96: every bottle. Rack 7, Vane’s Lafite: taste one.”",
+              "timelineRef": 8,
+              "implicatesMurderer": false
+            }
+          ]
+        },
+        {
+          "roomId": "kitchen",
+          "readAloud": "The kitchen. The garden door to the yard, the brass balance by the stove, and at the head of the servants’ stair, the hook where the cellar key hangs. Anyone going down to the cellar had to come through here.",
+          "questions": [
+            "Who came through this kitchen between half past nine and a quarter to ten?",
+            "What’s missing from the balance?",
+            "Who hung the cellar key back on its hook?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "Cook came in from the yard at 9:45. The cellar key was back on its hook, and a wet tea towel by the sink smelled of port.",
+              "timelineRef": 34,
+              "implicatesMurderer": true
+            }
+          ]
+        },
+        {
+          "roomId": "cellar",
+          "readAloud": "The cellar. One bare bulb, racks of port, and no way out but the stair. Sir Oswin lies by rack 3 in a pool of spilled wine. Look at the bottles, then look at each other.",
+          "questions": [
+            "What was really in the ’96 bottles, and who could have refilled them?",
+            "Who could get down here, strike, and come back up unseen?",
+            "Whose account of twenty to ten doesn’t hold?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "Cook says {{p2}} melts green sealing wax on her stove every Thursday, “for the ’96.” Nobody else touches it.",
+              "timelineRef": 6,
+              "implicatesMurderer": true
+            }
+          ]
+        }
+      ]
+    },
+    "redHerrings": [
+      "Vane’s silence at the toast, and the trip toward the kitchen at twenty to ten: Vane was going to fetch the fake Lafite from rack 7, and lost their nerve. Cook saw Vane at the card table when the bottle smashed.",
+      "Thorne’s burned page and missing deposit: Thorne lost the buyer’s money on a horse and was burning the evidence in the library at 9:36. Embarrassing, and an alibi.",
+      "Marsh’s golf-hotel buyer, and Marsh’s spot right outside the garden door: Marsh was smoking with Cook the whole time."
+    ]
+  }
+}

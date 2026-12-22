@@ -60,10 +60,12 @@ export function validMystery(input: GenerationInput): Mystery {
       motive: "A debt",
       method: "A blow",
       weapon: "A decanter",
-      time: "9:25",
+      time: timeline[timeline.length - 1]!.time,
       roomId: input.rooms[input.rooms.length - 1]!.id,
       readAloud: "It was Tim.",
-      howItFits: ["One", "Two", "Three"],
+      howItFits: input.rooms.slice(0, 3).map((room, i) => ({
+        text: "A clue explains the crime.", roomId: room.id, guest: ordinary[i % ordinary.length]!, exhibit: 0,
+      })),
     },
     characters: input.guests.map((g, i) => {
       const kind = g === input.murderer ? "murderer" : g === input.detective ? "detective" : "guest";

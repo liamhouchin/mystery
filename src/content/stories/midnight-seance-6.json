@@ -1,0 +1,1064 @@
+{
+  "id": "midnight-seance",
+  "title": "The Midnight Séance",
+  "teaser": "A famous medium promises the spirits will speak at midnight. At ten past ten, the train stops in the snow.",
+  "settingId": "night-train",
+  "mood": "unsettling",
+  "difficulty": "classic",
+  "victim": {
+    "name": "Madame Varga",
+    "tie": "A celebrated medium, travelling to Venice to hold a séance for a duchess"
+  },
+  "cards": [
+    {
+      "guest": "{{p1}}",
+      "surname": "Halloran",
+      "tagline": "Sceptical of everything. Says “says who?” and writes the answer down, with visible relish.",
+      "knows": "A newspaper reporter writing an exposé of Madame Varga. She knows, and she’s been charming to you. Unnervingly.",
+      "wear": "Old Fleet Street: a trench coat, a press card tucked in your hatband and a pencil chewed down to the lead.",
+      "facts": [
+        "You’ve exposed two fake mediums, a fake prince and a very real dog that could count.",
+        "You don’t believe in ghosts, luck or second-class tickets."
+      ]
+    },
+    {
+      "guest": "{{p2}}",
+      "surname": "Lorne",
+      "tagline": "Soft-spoken and tidy. Straightens anything crooked, including other people’s ties.",
+      "knows": "Madame Varga’s secretary and stage manager. You book her trains, answer her post and keep her diary.",
+      "wear": "Backstage elegance: a neat grey suit or dress, white gloves, hair scraped back and a stopwatch on a ribbon.",
+      "facts": [
+        "You’ve travelled with Madame to fourteen countries and never once been seasick.",
+        "You can pack a trunk so neatly that customs officers have wept."
+      ]
+    },
+    {
+      "guest": "{{p3}}",
+      "surname": "Marchetti",
+      "tagline": "A retired Milan police inspector who peels an orange very slowly while people talk, and never interrupts.",
+      "knows": "You’d never met Madame Varga until tonight. You’re only on this train for the opera in Venice.",
+      "wear": "Continental detective: a good overcoat, a fedora and an orange in your pocket at all times.",
+      "facts": [
+        "You once closed a case because a man’s shoes were drier than his umbrella.",
+        "You think séances are nonsense, but you would never say so to a medium’s face."
+      ]
+    },
+    {
+      "guest": "{{p4}}",
+      "surname": "Pemberton",
+      "tagline": "Grand, gushing and always ready to tell you exactly what the parrot would have said, at length.",
+      "knows": "Madame Varga’s most devoted client. You’ve paid for forty séances to speak to your dear late parrot.",
+      "wear": "Old money in mourning: a feathered hat, pearls the size of gobstoppers, a lorgnette and a parrot brooch.",
+      "facts": [
+        "Your parrot spoke four languages and swore fluently in all of them.",
+        "You travel with nine trunks. Seven of them are hats."
+      ]
+    },
+    {
+      "guest": "{{p5}}",
+      "surname": "Duchamp",
+      "tagline": "A rival medium who speaks for the spirits at awkward moments and rolls the eyes back when thinking.",
+      "knows": "Madame Varga’s great rival. The duchess has summoned you both to Venice, which is going about as well as you’d think.",
+      "wear": "Full mystic: a turban or headscarf, layers of shawls, kohl round the eyes and as many bangles as you can carry.",
+      "facts": [
+        "The spirits tell you things. Mostly gossip, occasionally racing results.",
+        "You and Madame haven’t spoken directly since an incident with a tambourine in Budapest."
+      ]
+    },
+    {
+      "guest": "{{p6}}",
+      "surname": "Kowalski",
+      "tagline": "A stage magician who can’t stop doing coin tricks and will find a coin behind your ear, like it or not.",
+      "knows": "You build Madame Varga’s séance effects: the floating trumpet, the ghostly hand, the works. She’s a demanding client.",
+      "wear": "Music-hall magician: a top hat, a cape, a wand and a deck of cards you shuffle while other people talk.",
+      "facts": [
+        "You can escape from a locked trunk in under a minute. Getting in is the hard part.",
+        "You never reveal how a trick works. Not even to your mother. Especially not to your mother."
+      ]
+    }
+  ],
+  "faq": {
+    "rules": [
+      {
+        "q": "How do votes work?",
+        "stages": [
+          "room",
+          "voting"
+        ],
+        "a": "After the last room everyone names, in secret, who they think did it. You can’t vote for yourself or for the detective. More than half of the innocent players must name the right person for the group to catch them."
+      },
+      {
+        "q": "When can I share my clue?",
+        "stages": [
+          "briefs",
+          "room"
+        ],
+        "a": "Your private clue opens with each room. Share it in that room, in your own words, once people start talking. Share it every round, and never change its details."
+      },
+      {
+        "q": "What does the detective do?",
+        "stages": [
+          "briefs",
+          "room"
+        ],
+        "a": "The detective reads each room aloud, asks the group questions and moves everyone on when the talk dries up. They don’t know who did it. At the end they read out the answer."
+      },
+      {
+        "q": "Can I show someone my phone?",
+        "stages": [
+          "briefs",
+          "room"
+        ],
+        "a": "No. Every phone is private. Tell people what you know, out loud, and keep the screen to yourself."
+      },
+      {
+        "q": "What if I can’t decide who did it?",
+        "stages": [
+          "voting"
+        ],
+        "a": "Go with your best guess. Nobody sees your vote until the reveal, and a wrong guess costs you nothing."
+      },
+      {
+        "q": "Can I tell everyone my secret now?",
+        "stages": [
+          "reveal"
+        ],
+        "a": "Yes. Once the detective has read the answer, secrets are fair game. Own up, and enjoy the groans."
+      }
+    ],
+    "seats": [
+      {
+        "guest": "{{p1}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Deflect like a reporter: answer every question with a question. “Says who?” is your best friend. If anyone brings up Brighton, scoff and change the subject. But don’t invent a new story. Your clues and your times stay exactly as written."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Say it like a clean headline: at ten you looked into the lounge, then played cards in the dining car with Pemberton. When the lights failed you went forward to the lounge for matches and came back. When Mr. Brandt shouted you ran to Compartment 7."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You’re writing an exposé of Madame Varga, and she knows. She’s been charming to you, unnervingly. Say you knew her professionally, which is to say suspiciously. She was the biggest fraud in Europe, and you’re oddly sorry she won’t read the headline."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Narrow your eyes and say “says who?”, then write the answer down. Change the subject: you’ve sat through forty séances and the dead are very interested in jewellery. Being accused isn’t being caught, so stay sharp, stay sarcastic and keep that pencil moving."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes: exposing fake mediums, a nose for fraud, a grudge against second-class tickets. You’ve exposed two fake mediums, a fake prince and a very real dog that could count. Make up whatever fits, as long as no clue or time changes."
+          }
+        ]
+      },
+      {
+        "guest": "{{p2}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Yes, about one thing only: what you did tonight. Keep that old business with the pawn ticket buried, and lie small, softly and tidily. Straighten something while you do it. Your clues and your times never change, whatever anyone says."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Say it softly, and the same every time: from ten you set up the séance in the lounge, alone. When the lights failed you sat tight by the séance candle until they came back. You never left the lounge. The missing button? It came off on a luggage rack this afternoon."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You’re Madame Varga’s secretary and stage manager. You book her trains, answer her post and keep her diary. Say you knew her better than anyone, and that her gift was real. Look quietly devastated and straighten something nearby. Everyone trusts a tidy mourner."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Go very quiet and straighten the nearest crooked thing. Repeat your story word for word and never confess. Being accused isn’t being caught. Then change the subject: Madame’s gift is real, and you’ve heard things at her table you can’t explain. Say it gently, then fix their tie."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes: a love of timetables, a stopwatch on a ribbon, a hobby of folding napkins into swans. You’ve travelled with Madame to fourteen countries and never once been seasick. Make up what you like, so long as no clue or time changes."
+          }
+        ]
+      },
+      {
+        "guest": "{{p3}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "You’ve no secret, so you don’t lie. Peel the orange slowly, never interrupt, and let the silence work. You think séances are nonsense, but never say so to a medium’s face. Read each room aloud exactly as written, and watch who fidgets."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "You were with the group all evening, only on this train for the opera in Venice. Say that, peel your orange and smile politely. You’re the one asking the questions. Read each room’s introduction as it’s written, and don’t rush the orange, or anybody else."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You’d never met Madame Varga until tonight, and you’re only on this train for the opera. Say so frankly, and be kind about it. You may think séances are nonsense, but a lady is dead, and the polite thing is to find out who did it."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Nobody can vote for the detective, so you’re safe. If anyone tries it on, peel another strip of orange and let them hear themselves. You once closed a case because a man’s shoes were drier than his umbrella. Keep the room talking, and the orange coming."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes. Invent a hobby: opera gossip, a feud with a tenor, a shocking weakness for marzipan. Your past before tonight is yours to dress up, as long as no clue or time moves. You think séances are nonsense. Keep that between you and the orange."
+          }
+        ]
+      },
+      {
+        "guest": "{{p4}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Gush and deflect. If anyone asks what you said to Mr. Brandt, say it was only a mourner’s grief for a parrot, and sniff. Drama is a fine dodge. But don’t invent a new story. Your clues and your times stay exactly as written."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Say it grandly: after dinner you played cards in the dining car with Halloran. When the lights failed you stayed in your seat. Just after they came back you looked into the lounge, then went back. When Mr. Brandt shouted you ran to Compartment 7. Gasp at the shouting."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Madame Varga is your favourite medium: forty séances, all to speak to your dear late parrot. Say so with a quiver. Captain Bligh knew forty words, eleven of them rude. She had a true gift. Had. Pause before the “had”, and dab an eye."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Clutch your pearls and your lorgnette. Say “How dare you!” in a voice that carries to the next carriage. Change the subject: Captain Bligh was a remarkable parrot, and he knew eleven rude words. Being accused isn’t being caught, so stay grand and keep your hat on."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes: hats, trunks, a feud with a taxidermist, a complicated opinion about parrots. Your parrot spoke four languages and swore fluently in all of them. Make up what you like, so long as no clue or time changes. The parrot would have approved."
+          }
+        ]
+      },
+      {
+        "guest": "{{p5}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Be mystical and annoying. If anyone presses you about the tea, tell them the spirits say not to discuss it. A good medium never answers a straight question. But don’t invent a new story. Your clues and your times stay exactly as written."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Say it in a hush: after dinner you sat in the lounge until about ten, then went to your compartment in the sleeping car. When the lights came back you went to the lounge for a brandy. When Mr. Brandt shouted you ran to Compartment 7. Roll your eyes back once."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Madame Varga was your great rival, and the duchess summoned you both to Venice, which is going about as well as you’d think. Say you respected her, in a mystical sort of way. Then say she stole your ectoplasm technique in 1931 and never said thank you."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Roll your eyes back and say the spirits find the question very rude. Then change the subject: the spirits do not perform on trains, everyone knows this. Being accused isn’t being caught, so stay mystical, jangle the bangles and hold your nerve."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes: tarot, tea leaves, a spirit guide called Gerald who only turns up on Tuesdays. The spirits tell you things, mostly gossip, occasionally racing results. Make up what you like, as long as no clue or time changes. Gerald is very particular."
+          }
+        ]
+      },
+      {
+        "guest": "{{p6}}",
+        "items": [
+          {
+            "q": "Can I lie about my secret?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Misdirect. If anyone mentions the money, pull a coin from behind their ear and ask a question of your own. A magician never explains. But don’t invent a new story. Your clues and your times stay exactly as written, however good the patter."
+          },
+          {
+            "q": "What do I say if asked where I was tonight?",
+            "stages": [
+              "briefs",
+              "room",
+              "voting"
+            ],
+            "a": "Say it smoothly: after dinner you looked in on the lounge at ten, then joined the card game in the dining car. When the lights failed you stayed in your seat. When Mr. Brandt shouted you ran to Compartment 7. Produce a coin at the end for effect."
+          },
+          {
+            "q": "Do I know the victim well?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "You build Madame Varga’s séance effects: the floating trumpet, the ghostly hand, the works. She’s a demanding client who never paid on time. Say so with a wry smile. Spirits, apparently, don’t use banks. Mourn her as a loyal craftsman, not a creditor."
+          },
+          {
+            "q": "What happens if someone accuses me?",
+            "stages": [
+              "room",
+              "voting"
+            ],
+            "a": "Pull a coin from behind the accuser’s ear and look wounded. Then change the subject: every miracle is a wire, a mirror or a cousin in a cupboard. Being accused isn’t being caught, so stay smooth, keep on shuffling and give absolutely nothing away."
+          },
+          {
+            "q": "Can I make up my hobbies?",
+            "stages": [
+              "briefs",
+              "room"
+            ],
+            "a": "Yes: card tricks, escape trunks, a pet rabbit named Gerald. You can escape from a locked trunk in under a minute. Getting in is the hard part. Make up what you like, as long as no clue or time changes. Never reveal how a trick works."
+          }
+        ]
+      }
+    ]
+  },
+  "mystery": {
+    "title": "The Midnight Séance",
+    "npcs": [
+      {
+        "name": "Mr. Brandt",
+        "role": "Sleeping-car attendant"
+      },
+      {
+        "name": "Luca",
+        "role": "Dining-car waiter"
+      }
+    ],
+    "timeline": [
+      {
+        "id": 1,
+        "time": "9:00",
+        "roomId": "dining-car",
+        "event": "Madame taps the sealed envelope in her handbag: “The spirits have named the thief among us. At midnight, in the lounge, I read it out.” {{p2}} puts down a fork. {{p1}} scribbles in a notebook. Kowalski laughs, then stops.",
+        "present": [
+          "Madame Varga",
+          "{{p1}}",
+          "{{p2}}",
+          "{{p3}}",
+          "{{p4}}",
+          "{{p5}}",
+          "{{p6}}",
+          "Luca"
+        ]
+      },
+      {
+        "id": 3,
+        "time": "9:05",
+        "roomId": "dining-car",
+        "event": "{{p4}} tells Madame, loudly, that {{p4}} has found the wire she raps the table with. She only smiles: “Midnight, darling.”",
+        "present": [
+          "Madame Varga",
+          "{{p4}}",
+          "{{p2}}",
+          "Luca"
+        ]
+      },
+      {
+        "id": 4,
+        "time": "9:20",
+        "roomId": "dining-car",
+        "event": "Duchamp mutters into a glass of wine: “She won’t see Venice, the old fraud.”",
+        "present": [
+          "{{p5}}",
+          "{{p6}}"
+        ]
+      },
+      {
+        "id": 5,
+        "time": "9:30",
+        "roomId": "compartment",
+        "event": "Madame retires to Compartment 7 with her handbag. Brandt brings tea. She tells him: “My secretary brings my case at a quarter past ten. Let nobody else in.”",
+        "present": [
+          "Madame Varga",
+          "Mr. Brandt"
+        ]
+      },
+      {
+        "id": 32,
+        "time": "9:45",
+        "roomId": "lounge",
+        "event": "Duchamp tips a paper of sleeping powder down the lounge sink, unused.",
+        "present": [
+          "{{p5}}"
+        ]
+      },
+      {
+        "id": 7,
+        "time": "9:50",
+        "roomId": "lounge",
+        "event": "{{p2}} carries the séance case into the lounge and starts setting seven chairs round the table.",
+        "present": [
+          "{{p2}}",
+          "{{p5}}"
+        ]
+      },
+      {
+        "id": 8,
+        "time": "10:00",
+        "roomId": "lounge",
+        "event": "{{p1}} looks into the lounge and stares at the séance table. {{p2}} is lighting a cone of incense that smells like a cathedral.",
+        "present": [
+          "{{p1}}",
+          "{{p2}}",
+          "{{p6}}"
+        ]
+      },
+      {
+        "id": 34,
+        "time": "10:00",
+        "roomId": "elsewhere",
+        "event": "Marchetti goes to the baggage car to look for a lost hatbox and stays there until the shout.",
+        "present": [
+          "{{p3}}"
+        ]
+      },
+      {
+        "id": 9,
+        "time": "10:05",
+        "roomId": "dining-car",
+        "event": "{{p1}} and {{p4}} sit down to cards in the dining car.",
+        "present": [
+          "{{p1}}",
+          "{{p4}}",
+          "{{p6}}",
+          "Luca"
+        ]
+      },
+      {
+        "id": 10,
+        "time": "10:10",
+        "roomId": "elsewhere",
+        "event": "The train stops in the snow. Brandt is called to the engine, and the sleeping-car corridor is unwatched until 10:25.",
+        "present": [
+          "Mr. Brandt"
+        ]
+      },
+      {
+        "id": 11,
+        "time": "10:12",
+        "roomId": "dining-car",
+        "event": "The lights in the dining car, lounge and sleeping car fail. Only the séance candle burns in the lounge.",
+        "present": [
+          "{{p1}}",
+          "{{p4}}",
+          "{{p6}}",
+          "Luca"
+        ]
+      },
+      {
+        "id": 12,
+        "time": "10:13",
+        "roomId": "dining-car",
+        "event": "In the dark, {{p2}} comes through from the lounge and goes out by the rear vestibule toward the sleeping car. Cold air follows.",
+        "present": [
+          "{{p1}}",
+          "{{p4}}",
+          "{{p2}}",
+          "{{p6}}",
+          "Luca"
+        ]
+      },
+      {
+        "id": 14,
+        "time": "10:15",
+        "roomId": "lounge",
+        "event": "{{p1}} goes to the lounge bar for matches. By the séance candle the incense burns and the lounge is empty.",
+        "present": [
+          "{{p1}}"
+        ]
+      },
+      {
+        "id": 15,
+        "time": "10:16",
+        "roomId": "compartment",
+        "event": "{{p2}} takes the envelope from Madame’s handbag. She wakes and grabs a sleeve; {{p2}} strikes her with her crystal ball. A jet button tears off in her hand.",
+        "present": [
+          "{{p2}}",
+          "Madame Varga"
+        ]
+      },
+      {
+        "id": 18,
+        "time": "10:21",
+        "roomId": "dining-car",
+        "event": "In the dark, {{p2}} hurries back through the dining car toward the lounge, brushing past {{p4}}, smelling strongly of incense.",
+        "present": [
+          "{{p2}}",
+          "{{p4}}",
+          "{{p1}}",
+          "{{p6}}",
+          "Luca"
+        ]
+      },
+      {
+        "id": 19,
+        "time": "10:22",
+        "roomId": "dining-car",
+        "event": "The lights come back on.",
+        "present": [
+          "{{p1}}",
+          "{{p4}}",
+          "{{p6}}",
+          "Luca"
+        ]
+      },
+      {
+        "id": 20,
+        "time": "10:24",
+        "roomId": "lounge",
+        "event": "{{p2}} feeds the envelope into the lounge stove. {{p4}} looks in from the door and sees only a back at the stove.",
+        "present": [
+          "{{p2}}",
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 21,
+        "time": "10:25",
+        "roomId": "lounge",
+        "event": "Duchamp comes in for a brandy. {{p2}} is at the séance table, out of breath, holding one cuff.",
+        "present": [
+          "{{p2}}",
+          "{{p5}}"
+        ]
+      },
+      {
+        "id": 23,
+        "time": "10:30",
+        "roomId": "compartment",
+        "event": "Brandt finds Madame dead on the floor of Compartment 7, the door unbolted and her handbag open. The envelope is gone. He shouts.",
+        "present": [
+          "Mr. Brandt",
+          "Madame Varga"
+        ]
+      },
+      {
+        "id": 24,
+        "time": "10:32",
+        "roomId": "compartment",
+        "event": "Everyone crowds into the corridor and Compartment 7. Madame’s tea stands on the shelf, full, cold and untouched.",
+        "present": [
+          "{{p1}}",
+          "{{p2}}",
+          "{{p3}}",
+          "{{p4}}",
+          "{{p5}}",
+          "{{p6}}",
+          "Mr. Brandt",
+          "Luca"
+        ]
+      },
+      {
+        "id": 25,
+        "time": "10:35",
+        "roomId": "compartment",
+        "event": "{{p4}} opens Madame’s fist: a small jet button, torn off with its thread.",
+        "present": [
+          "{{p4}}"
+        ]
+      },
+      {
+        "id": 26,
+        "time": "10:36",
+        "roomId": "compartment",
+        "event": "{{p1}} finds Madame’s notebook in the bunk: “Vienna. Countess Z.’s emerald. L. was alone with the ring.”",
+        "present": [
+          "{{p1}}"
+        ]
+      },
+      {
+        "id": 27,
+        "time": "10:38",
+        "roomId": "compartment",
+        "event": "Under the bunk lies Madame’s crystal ball, solid glass, chipped, with blood on it.",
+        "present": [
+          "{{p6}}",
+          "Mr. Brandt"
+        ]
+      },
+      {
+        "id": 29,
+        "time": "10:40",
+        "roomId": "compartment",
+        "event": "Luca notices {{p2}}’s left cuff is missing a button, a loose thread hanging.",
+        "present": [
+          "Luca",
+          "{{p2}}"
+        ]
+      },
+      {
+        "id": 28,
+        "time": "10:45",
+        "roomId": "lounge",
+        "event": "Marchetti finds a scorched corner of envelope in the lounge stove, in Madame’s violet ink: “…emerald… pawned in Trieste…”. The incense on the séance table has burned right down.",
+        "present": [
+          "{{p3}}"
+        ]
+      }
+    ],
+    "solution": {
+      "murderer": "{{p2}}",
+      "motive": "To steal back the sealed envelope that proved the secretary stole a countess’s emerald",
+      "method": "Crossed the dark train to Compartment 7, took the envelope and struck her when she woke",
+      "weapon": "Madame’s own crystal ball",
+      "time": "10:16",
+      "roomId": "compartment",
+      "readAloud": "{{p2}} did it. In Vienna the secretary stole a countess’s emerald, and Madame sealed the proof in tonight’s envelope. When the lights failed, {{p2}} slipped from the lounge through the dark train to Compartment 7, where the door was left open for the secretary. Madame woke and caught a sleeve. One blow with her own crystal ball. The envelope went into the lounge stove. The button stayed in her hand.",
+      "howItFits": [
+        {
+          "text": "{{p2}} stopped eating the moment Madame promised to name the thief.",
+          "roomId": "dining-car",
+          "guest": "{{p1}}",
+          "exhibit": 0
+        },
+        {
+          "text": "The lounge was empty at 10:15, while {{p2}} claims to have sat there all through the dark.",
+          "roomId": "lounge",
+          "guest": "{{p1}}",
+          "exhibit": 0
+        },
+        {
+          "text": "Someone reeking of the séance incense came back from the sleeping car at 10:21.",
+          "roomId": "sleeper",
+          "guest": "{{p4}}",
+          "exhibit": 0
+        },
+        {
+          "text": "Madame left her door open for her secretary, {{p2}}, due at a quarter past ten.",
+          "roomId": "sleeper",
+          "guest": "",
+          "exhibit": 1
+        },
+        {
+          "text": "Madame tore a jet button from the sleeve of whoever struck her.",
+          "roomId": "compartment",
+          "guest": "{{p4}}",
+          "exhibit": 0
+        },
+        {
+          "text": "{{p2}}’s cuff is missing exactly that button.",
+          "roomId": "compartment",
+          "guest": "",
+          "exhibit": 1
+        }
+      ]
+    },
+    "characters": [
+      {
+        "guest": "{{p1}}",
+        "surname": "Halloran",
+        "kind": "guest",
+        "roleLine": "A newspaper reporter writing an exposé of Madame Varga.",
+        "personality": "Sceptical of everything; says “says who?” and writes the answer down.",
+        "secret": "Before journalism you were one of Madame’s “spirit voices” in Brighton, moaning behind a curtain for a pound a night. If she says so at midnight, your exposé is finished.",
+        "evening": "At ten you looked into the lounge, then played cards in the dining car with Pemberton. When the lights failed you went forward to the lounge for matches and came back. When Mr. Brandt shouted you ran to Compartment 7.",
+        "talkAbout": [
+          "Madame Varga is the biggest fraud in Europe, and you’ll prove it by Venice.",
+          "You’ve sat through forty séances. The dead are very interested in jewellery."
+        ],
+        "ask": {
+          "guest": "{{p4}}",
+          "question": "You told Madame you’d found her trick wire. What were you planning to do about it?"
+        },
+        "clues": [
+          {
+            "roomId": "dining-car",
+            "text": "At 9:00 Madame tapped the envelope in her handbag: “The spirits have named the thief among us.” Across the table, {{p2}} put down a fork and stopped eating.",
+            "timelineRef": 1,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "lounge",
+            "text": "At 10:15 you groped your way to the lounge bar for matches. By the séance candle you saw the incense smoking and every chair empty. Nobody was there.",
+            "timelineRef": 14,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "sleeper",
+            "text": "At 10:13, playing cards in the dark, you felt a rush of cold air as someone went out by the rear vestibule, toward the sleeping car.",
+            "timelineRef": 12,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "compartment",
+            "text": "At 10:36 you found Madame’s notebook in the bunk. The last page: “Vienna. Countess Z.’s emerald. L. was alone with the ring.”",
+            "timelineRef": 26,
+            "implicatesMurderer": true,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      },
+      {
+        "guest": "{{p2}}",
+        "surname": "Lorne",
+        "kind": "murderer",
+        "roleLine": "Madame Varga’s secretary and stage manager, who works the knocks under the table.",
+        "personality": "Soft-spoken and tidy; straightens anything crooked, including other people’s ties.",
+        "secret": "At a séance in Vienna you slipped Countess Zichy’s emerald ring into your pocket and pawned it in Trieste. Madame found the pawn ticket.",
+        "evening": "",
+        "talkAbout": [
+          "Madame’s gift is real. You’ve heard things at her table you can’t explain.",
+          "Working for a medium is mostly carrying trumpets and lying about the weather."
+        ],
+        "ask": {
+          "guest": "{{p1}}",
+          "question": "You stared at the séance table for a long time tonight. What were you looking for?"
+        },
+        "clues": [],
+        "murderer": {
+          "whatYouDid": "Madame sealed your pawn ticket in tonight’s envelope, to read at midnight. From ten you set up the séance in the lounge. When the lights failed at 10:12 you went back through the dark dining car and sleeping car to Compartment 7; she had left the door open for you. At 10:16 you took the envelope. She woke and caught your sleeve, and you struck her with her crystal ball. You came back through the dark at 10:21 and burned the envelope in the lounge stove.",
+          "coverStory": "From ten you set up the séance in the lounge, alone. When the lights failed you sat tight by the séance candle until they came back. You never left the lounge. The missing button came off on a luggage rack this afternoon.",
+          "tips": [
+            {
+              "roomId": "dining-car",
+              "text": "At 9:05 you saw {{p4}} tell Madame, loudly, about the trick wire under her table. {{p4}} looked furious."
+            },
+            {
+              "roomId": "lounge",
+              "text": "At ten {{p1}} looked into the lounge and stared at the séance table for a long time."
+            },
+            {
+              "roomId": "sleeper",
+              "text": "Mr. Brandt always sits at the end of the sleeping-car corridor. Tonight he was called to the engine when the train stopped."
+            },
+            {
+              "roomId": "compartment",
+              "text": "Madame’s notebook is full of everybody’s secrets, not only yours."
+            }
+          ]
+        }
+      },
+      {
+        "guest": "{{p3}}",
+        "surname": "Marchetti",
+        "kind": "detective",
+        "roleLine": "A retired police inspector from Milan, travelling to Venice for the opera.",
+        "personality": "Peels an orange very slowly while people talk; never interrupts.",
+        "secret": null,
+        "evening": "",
+        "talkAbout": [],
+        "ask": {
+          "guest": "",
+          "question": ""
+        },
+        "clues": [],
+        "murderer": null
+      },
+      {
+        "guest": "{{p4}}",
+        "surname": "Pemberton",
+        "kind": "guest",
+        "roleLine": "Madame’s most devoted client, who has paid for forty séances to speak to a late parrot.",
+        "personality": "Grand and gushing; tells everyone what the parrot would have said.",
+        "secret": "This afternoon you found the wire Madame raps the table with. Forty séances, and the parrot was her all along. You told Mr. Brandt you would see her finished before Venice.",
+        "evening": "After dinner you played cards in the dining car with Halloran. When the lights failed you stayed in your seat. Just after they came back you looked into the lounge, then went back. When Mr. Brandt shouted you ran to Compartment 7.",
+        "talkAbout": [
+          "Captain Bligh was a remarkable parrot. He knew forty words, eleven of them rude.",
+          "Madame has a true gift. Had. You are reconsidering several things tonight."
+        ],
+        "ask": {
+          "guest": "{{p1}}",
+          "question": "You’re writing about Madame. How do you know so much about how her séances work?"
+        },
+        "clues": [
+          {
+            "roomId": "dining-car",
+            "text": "At 9:05 you told Madame, loudly, that you’d found the wire she raps the table with. She only smiled and said, “Midnight, darling.”",
+            "timelineRef": 3,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "lounge",
+            "text": "At 10:24 you looked into the lounge. By the séance candle someone stood at the stove with their back to you, feeding it paper.",
+            "timelineRef": 20,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "sleeper",
+            "text": "At 10:21, in the dark, someone hurried past you from the sleeping-car end, heading for the lounge. They smelled strongly of church incense.",
+            "timelineRef": 18,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "compartment",
+            "text": "At 10:35 you uncurled Madame’s fingers. In her fist was a small jet button, torn off with its thread.",
+            "timelineRef": 25,
+            "implicatesMurderer": true,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      },
+      {
+        "guest": "{{p5}}",
+        "surname": "Duchamp",
+        "kind": "guest",
+        "roleLine": "A rival medium, also summoned to Venice by the duchess.",
+        "personality": "Speaks for the spirits at awkward moments; rolls the eyes back when thinking.",
+        "secret": "You meant to put a sleeping powder in Madame’s tea so she would miss the duchess’s séance. At 9:45 you lost your nerve and tipped it down the lounge sink.",
+        "evening": "After dinner you sat in the lounge until about ten, then went to your compartment in the sleeping car. When the lights came back you went to the lounge for a brandy. You ran to Compartment 7 when Mr. Brandt shouted.",
+        "talkAbout": [
+          "The spirits do not perform on trains. Everyone knows this.",
+          "Madame Varga stole your ectoplasm technique in 1931 and never said thank you."
+        ],
+        "ask": {
+          "guest": "{{p2}}",
+          "question": "Does Madame write her own spirit messages, or do you write them for her?"
+        },
+        "clues": [
+          {
+            "roomId": "dining-car",
+            "text": "At 9:00, when Madame said “the thief among us”, you saw {{p1}} scribble in a notebook and underline it twice.",
+            "timelineRef": 1,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "lounge",
+            "text": "At 9:50 you watched {{p2}} carry the séance case into the lounge and set seven chairs round the table.",
+            "timelineRef": 7,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "sleeper",
+            "text": "At 10:25 you came into the lounge for a brandy. {{p2}} was at the séance table, out of breath, holding one cuff.",
+            "timelineRef": 21,
+            "implicatesMurderer": true,
+            "physical": false
+          },
+          {
+            "roomId": "compartment",
+            "text": "At 10:32 you saw Madame’s tea on the shelf: full, cold, untouched.",
+            "timelineRef": 24,
+            "implicatesMurderer": false,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      },
+      {
+        "guest": "{{p6}}",
+        "surname": "Kowalski",
+        "kind": "guest",
+        "roleLine": "A stage magician who builds Madame’s séance tricks.",
+        "personality": "Can’t stop doing coin tricks; says “nothing up my sleeve” far too often.",
+        "secret": "Madame owes you £300, so you’ve been selling copies of her tricks to other mediums, Duchamp included. She found out on the platform in Paris.",
+        "evening": "After dinner you looked in on the lounge at ten, then joined the card game in the dining car. When the lights failed you stayed in your seat. You ran to Compartment 7 when Mr. Brandt shouted.",
+        "talkAbout": [
+          "Every miracle is a wire, a mirror or a cousin in a cupboard.",
+          "Madame never paid on time. Spirits, apparently, don’t use banks."
+        ],
+        "ask": {
+          "guest": "{{p5}}",
+          "question": "How did you learn to make a trumpet float exactly the way Madame does?"
+        },
+        "clues": [
+          {
+            "roomId": "dining-car",
+            "text": "At 9:20 you heard {{p5}} mutter into a glass of wine, “She won’t see Venice, the old fraud.”",
+            "timelineRef": 4,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "lounge",
+            "text": "At 10:00 you saw {{p1}} look into the lounge and stare at the séance table for a long time.",
+            "timelineRef": 8,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "sleeper",
+            "text": "At 10:21, in the dark, you heard the rear vestibule door open and quick steps hurry past toward the lounge.",
+            "timelineRef": 18,
+            "implicatesMurderer": false,
+            "physical": false
+          },
+          {
+            "roomId": "compartment",
+            "text": "At 10:38 you looked at the crystal ball under the bunk. You made it: solid glass, nine pounds. It is chipped now, and bloody.",
+            "timelineRef": 27,
+            "implicatesMurderer": false,
+            "physical": true
+          }
+        ],
+        "murderer": null
+      }
+    ],
+    "detective": {
+      "rooms": [
+        {
+          "roomId": "dining-car",
+          "readAloud": "Madame Isolde Varga, the celebrated medium, is dead in Compartment 7. At dinner she promised the spirits would name a thief among us at midnight. At ten past ten the train stopped in the snow, and the lights failed for ten minutes. Somebody used the dark.",
+          "questions": [
+            "Who had reason to fear Madame’s envelope?",
+            "Where was everyone when the lights went out?",
+            "Who passed through this car in the dark, and which way?"
+          ],
+          "publicEvidence": []
+        },
+        {
+          "roomId": "lounge",
+          "readAloud": "The lounge car. The séance table is laid for midnight, seven chairs round a single candle. The window will not quite shut, and the stove has been fed not long ago. One of you says you never left this car all evening.",
+          "questions": [
+            "Who was in here between ten and half past, and who saw them?",
+            "What was burned in the stove?",
+            "Who would want Madame’s secrets gone?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "In the lounge stove, a scorched corner of an envelope in Madame’s violet ink: “…emerald… pawned in Trieste…”",
+              "timelineRef": 28,
+              "implicatesMurderer": true
+            }
+          ]
+        },
+        {
+          "roomId": "sleeper",
+          "readAloud": "The sleeping car. A narrow corridor of compartments, snow pressing at the windows, one blind drawn at the end. Mr. Brandt sits at this end of the corridor all night. Tonight, when the train stopped, he was called away.",
+          "questions": [
+            "Who was in this corridor during the dark?",
+            "Who did Madame expect tonight, and when?",
+            "What did anyone hear from Compartment 7?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "Mr. Brandt says that at 9:30 Madame told him: “My secretary brings my case at a quarter past ten. Let nobody else in.”",
+              "timelineRef": 5,
+              "implicatesMurderer": true
+            }
+          ]
+        },
+        {
+          "roomId": "compartment",
+          "readAloud": "Compartment 7. Two bunks, a locked case, a cold cup of tea, and Madame Varga on the floor. Snow is banked against the window. Whoever came in here came down the corridor, and left the same way.",
+          "questions": [
+            "What is missing from this compartment, and what was left behind?",
+            "Whose story about the dark doesn’t hold?",
+            "Who had to get to that envelope before midnight?"
+          ],
+          "publicEvidence": [
+            {
+              "text": "Luca noticed at 10:40 that {{p2}}’s left cuff is missing a button, a loose thread hanging.",
+              "timelineRef": 29,
+              "implicatesMurderer": true
+            }
+          ]
+        }
+      ]
+    },
+    "redHerrings": [
+      "Halloran’s exposé and the trip to the lounge in the dark: Halloran was a spirit voice once, and went for matches. The lounge was already empty.",
+      "Pemberton’s fury over the trick wire, and the threat to see her finished: Pemberton never left the dining car while the lights were out.",
+      "Duchamp’s sleeping powder and a compartment in the sleeping car: the powder went down the sink, and Madame’s tea is untouched.",
+      "Kowalski made the crystal ball and was owed money: Kowalski sat at the card table through the dark."
+    ]
+  }
+}

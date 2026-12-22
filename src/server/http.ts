@@ -1,6 +1,7 @@
-import { createHash } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ERROR_COPY, type Deps, type ErrorCode, type Result } from "./game";
+import { HostingDenied } from "./hosting";
 import { MemoryStore } from "./memory-store";
 import { SupabaseStore } from "./supabase-store";
 import type { Store } from "./types";
@@ -36,11 +37,13 @@ export function deps(): Deps {
 
 export const tokenFrom = (req: Request) => req.headers.get(TOKEN_HEADER);
 
-/** A daily-rotating stand-in for the caller's address, so the database holds no IPs. */
+const localKey = randomBytes(32);
 export function creatorKey(req: Request): string {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
-  const day = new Date().toISOString().slice(0, 10);
-  return createHash("sha256").update(`${ip}|${day}`).digest("hex").slice(0, 32);
+  // Keep the bucket stable across midnight for the rolling 24-hour quota.
+  const key = process.env.CREATOR_HMAC_SECRET || process.env.SUPABASE_SECRET_KEY;
+  if (!key && process.env.NODE_ENV === "production") throw new StorageNotConfigured("Missing creator secret");
+  return createHmac("sha256", key || localKey).update("creator:" + ip).digest("hex").slice(0, 32);
 }
 
 export async function body(req: Request): Promise<Record<string, unknown>> {
@@ -53,8 +56,12 @@ export async function body(req: Request): Promise<Record<string, unknown>> {
 }
 
 const STATUS: Record<ErrorCode, number> = {
+  paused: 503, pass_required: 403, weekly_limit: 429, sign_in: 401,
   not_found: 404,
   bad_request: 400,
+  answered: 409,
+  too_many_requests: 429,
+  victim_name: 409,
   name_taken: 409,
   full: 409,
   started: 409,
@@ -63,8 +70,15 @@ const STATUS: Record<ErrorCode, number> = {
   busy: 409,
   out_of_tries: 409,
   sealed: 409,
+  votes_missing: 409,
+  voting_closed: 409,
   rate_limited: 429,
   unauthorised: 401,
+  cancelled: 409,
+  rsvp_taken: 409,
+  no_list: 409,
+  someone_out: 409,
+  invite_only: 403,
 };
 
 export function respond<T>(r: Result<T>): NextResponse {
@@ -77,6 +91,7 @@ export async function guard(fn: () => Promise<NextResponse>): Promise<NextRespon
   try {
     return await fn();
   } catch (e) {
+    if (e instanceof HostingDenied) return respond({ ok: false, error: e.reason });
     if (e instanceof StorageNotConfigured) {
       console.error(e.message);
       return NextResponse.json({
@@ -84,7 +99,7 @@ export async function guard(fn: () => Promise<NextResponse>): Promise<NextRespon
         message: "Game storage isn’t configured on this server.",
       }, { status: 503 });
     }
-    console.error(e);
+    console.error("Game request failed", e instanceof Error ? e.name : typeof e, (e as { code?: unknown })?.code ?? "");
     return NextResponse.json({ error: "server", message: "Something went wrong in the house. Try again." }, { status: 500 });
   }
 }

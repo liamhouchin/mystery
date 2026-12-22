@@ -3,9 +3,18 @@
   aspect-ratio: 1;
   width: 100%;
   border-radius: var(--control-radius);
-  background: url(/art/portraits.webp) 0 0 / 400% 200%;
+  background-position: 0 0;
   position: relative;
   box-shadow: inset 0 0 0 1px #f5d4a345;
+}
+.portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url(/art/portraits.webp) 0 0 / 400% 200%;
+  background-position: inherit;
+  filter: url(#portrait-warmth);
 }
 .object-photo {
   background-image: url(/art/objects.webp);
@@ -22,9 +31,9 @@
 .empty-seat {
   display: grid;
   place-items: center;
-  background: #0a222780;
-  border: 1px dashed #91a29e70;
-  color: #98afad;
+  background: #38281f99;
+  border: 1px dashed #c4ab8870;
+  color: #cbb79b;
   font-size: 22px;
 }
 .cast-grid {
@@ -45,10 +54,36 @@
   color: #fff3db;
   border: 1px solid #b68d5355;
   border-radius: var(--panel-radius);
-  background: #0c2023;
+  background: #241c18;
 }
-.wardrobe::backdrop { background: #010e12d9; backdrop-filter: blur(8px); }
-.wardrobe > .portrait { width: min(16vh, 126px); margin: 0 auto 12px; }
+.wardrobe::backdrop { background: #130e0bd9; backdrop-filter: blur(8px); }
+.selfie {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #30231d center / cover;
+  box-shadow: inset 0 0 0 1px #efc58399, inset 0 0 16px #32180940;
+}
+.selfie-picker {
+  display: grid;
+  grid-template-columns: min(32%, 118px) 1fr;
+  gap: 18px;
+  align-items: center;
+  margin: 8px 0 20px;
+}
+.selfie-picker button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  color: #ffda99;
+  border: 1px solid #b68d5388;
+  background: #38281f;
+  border-radius: var(--control-radius);
+}
+.selfie-picker p { margin-top: 6px; color: #decbb3; font-size: 13px; line-height: 1.3; }
 .wardrobe fieldset { margin: 0 0 20px; }
 .wardrobe legend { margin-bottom: 10px; font-size: 14px; }
 .wardrobe label { cursor: pointer; }
@@ -71,7 +106,7 @@
 }
 .spotlight .object-photo { right: 0; bottom: 0; width: 30%; }
 .evidence {
-  background: #122629;
+  background: #2c201a;
   border: 1px solid #b68d5366;
   border-radius: var(--panel-radius);
 }
@@ -92,14 +127,17 @@
   align-items: center;
   padding: 10px;
   text-align: center;
-  border-radius: var(--panel-radius);
+  border-radius: var(--card-radius);
   border: 2px solid #ffffff25;
-  background: #0b2023ed;
+  background: #281f19ed;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+@media (max-width: 560px) {
+  .suspect { padding: 7px; font-size: 14px; line-height: 1.25; }
+}
 .suspect .portrait { max-width: 138px; }
-.suspect:has(:checked) { border-color: #ffd087; background: #264541; color: #ffdc9f; }
+.suspect:has(:checked) { border-color: #ffd087; background: #54272a; color: #ffdc9f; }
 @media (prefers-reduced-motion: no-preference) {
   .cast-grid li, .spotlight, .evidence[open] .case-paper, .suspect {
     animation: arrive .55s ease-out both;
@@ -109,3 +147,10 @@
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+.awards { display: flex; flex-direction: column; gap: 12px; }
+.awards li { display: flex; align-items: center; gap: 16px; }
+.awards li > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.award-faces { display: flex; flex: none; }
+.award-faces .portrait { width: 56px; border-radius: 50%; }
+.award-faces .portrait + .portrait { margin-left: -22px; }
+.award-faces .portrait:nth-child(n + 4) { display: none; }

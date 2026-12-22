@@ -1,6 +1,9 @@
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 
+export const DIFFICULTIES = ["rookie", "classic", "expert"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
 export const MOODS = ["dry_serious", "light_comedy", "unsettling"] as const;
 export type Mood = (typeof MOODS)[number];
 
@@ -16,6 +19,9 @@ export type Room = z.infer<typeof RoomSchema>;
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+export const sharesVictimName = (guest: string, victim: string) =>
+  same(guest, victim.trim().split(/\s+/)[0] ?? "");
+
 export const GenerationInputSchema = z
   .object({
     victim: z.object({
@@ -23,6 +29,7 @@ export const GenerationInputSchema = z
       tie: z.string().trim().min(3).max(200),
     }),
     mood: z.enum(MOODS),
+    difficulty: z.enum(DIFFICULTIES).optional(),
     /** Where it happens: a ready-made setting, or one the host described. */
     setting: z.object({
       name: z.string().trim().min(1).max(60),
@@ -39,7 +46,7 @@ export const GenerationInputSchema = z
 
     v.guests.forEach((g, i) => {
       if (v.guests.findIndex((o) => same(o, g)) !== i) issue(`Two guests are called ${g}`);
-      if (same(g, v.victim.name.split(/\s+/)[0] ?? "")) issue(`The victim shares a name with ${g}`);
+      if (sharesVictimName(g, v.victim.name)) issue(`The victim shares a name with ${g}`);
     });
     if (!v.guests.includes(v.detective)) issue("The detective must be one of the guests");
     if (!v.guests.includes(v.murderer)) issue("The murderer must be one of the guests");

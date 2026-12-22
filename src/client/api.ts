@@ -3,7 +3,7 @@
 import type { View } from "@/server/view";
 
 /**
- * A guest's token lives in local storage and in a cookie that lasts a year;
+ * A guest's token lives in local storage and in a cookie that lasts seven days;
  * either one restores the other. Storage can be blocked (private windows), so
  * every access is guarded.
  */
@@ -11,7 +11,7 @@ import type { View } from "@/server/view";
 const TOKEN_KEY = (code: string) => `mystery:token:${code}`;
 const PENDING_KEY = (code: string) => `mystery:pending:${code}`;
 const COOKIE = (code: string) => `mystery_${code}`;
-const YEAR = 60 * 60 * 24 * 365;
+const SEAT_TTL = 60 * 60 * 24 * 7;
 
 function readLocal(key: string): string | null {
   try {
@@ -36,7 +36,7 @@ function writeCookie(name: string, value: string | null) {
   const secure = location.protocol === "https:" ? "; secure" : "";
   document.cookie = value === null
     ? `${name}=; max-age=0; path=/; samesite=lax${secure}`
-    : `${name}=${encodeURIComponent(value)}; max-age=${YEAR}; path=/; samesite=lax${secure}`;
+    : `${name}=${encodeURIComponent(value)}; max-age=${SEAT_TTL}; path=/; samesite=lax${secure}`;
 }
 
 export function getToken(code: string): string | null {
@@ -75,6 +75,6 @@ export async function api<T = View>(path: string, opts: { body?: unknown; token?
       message: (json as { message?: string }).message ?? "Something went wrong in the house. Try again.",
     };
   } catch {
-    return { ok: false, status: 0, error: "offline", message: "The line to the house is down. Trying again." };
+    return { ok: false, status: 0, error: "offline", message: "Connection lost. Try again when you’re back online." };
   }
 }

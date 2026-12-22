@@ -1,5 +1,6 @@
 "use client";
 
+import { SettingScene } from "@/client/scenes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -14,9 +15,10 @@ export default function FrontDoor() {
 
   return (
     <main className="opening">
-      <div className="study" aria-hidden="true"><div className="glow" /></div>
+      <div className="study" aria-hidden="true"><SettingScene id="manor" /></div>
       <header>
         <Wordmark />
+        <Link href="/account" className="text-sm">Past games</Link>
         <button type="button" aria-haspopup="dialog" onClick={() => preview.current?.showModal()}>
           How to play
         </button>
@@ -28,8 +30,9 @@ export default function FrontDoor() {
           <span>4–8 players</span><span>~60 min</span><span>One phone each</span>
         </div>
         <div className="start-actions">
-          <Link href="/new" className="host">Host a mystery <span aria-hidden="true">→</span></Link>
-          <button type="button" aria-haspopup="dialog" onClick={() => join.current?.showModal()}>Join a game</button>
+          <Link href="/new" className="host">Play now <span aria-hidden="true">→</span></Link>
+          <Link href="/new?plan=1">Plan a game</Link>
+          <button type="button" className="join" aria-haspopup="dialog" onClick={() => join.current?.showModal()}>Join a game</button>
         </div>
         <small>No downloads. No accounts.</small>
       </section>
