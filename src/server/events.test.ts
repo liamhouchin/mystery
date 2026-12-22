@@ -204,3 +204,18 @@ describe("calendar file", () => {
     expect(ics.split("\r\n").every(l => Buffer.byteLength(l) <= 75)).toBe(true);
   });
 });
+
+it("reserves a scheduled party in one store call with the rolling cap", async () => {
+  const { SupabaseStore } = await import("./supabase-store");
+  const { d, store } = setup();
+  await planned(d);
+  const event = [...store.events.values()][0]!;
+  const adapter = Object.create(SupabaseStore.prototype);
+  const { vi } = await import("vitest");
+  const rpc = vi.fn(async () => ({ data: false, error: null }));
+  adapter.db = { rpc };
+  expect(await adapter.insertEvent(event, events.EVENT_LIMITS)).toBe(false);
+  expect(rpc).toHaveBeenCalledWith("reserve_event", {
+    creator_limit: 10, candidate: expect.objectContaining({ id: event.id, creator_key: "ip-1" }),
+  });
+});

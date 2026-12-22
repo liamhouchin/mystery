@@ -221,20 +221,16 @@ export class SupabaseStore implements Store {
   // Planned events -----------------------------------------------------------
 
   async insertEvent(event: PlannedEvent, limits: { perCreatorPerDay: number }) {
-    // A soft cap: two simultaneous requests from one network can both pass.
-    const since = new Date(Date.parse(event.createdAt) - 86_400_000).toISOString();
-    const { count, error: countError } = await this.db.from("events").select("id", { count: "exact", head: true })
-      .eq("creator_key", event.creatorKey).gte("created_at", since);
-    if (countError) fail("count events", countError);
-    if ((count ?? 0) >= limits.perCreatorPerDay) return false;
-    const { error } = await this.db.from("events").insert({
-      id: event.id, code: event.code, host_token_hash: event.hostTokenHash, host_name: event.hostName,
-      title: event.title, starts_at: event.startsAt, time_zone: event.timeZone, venue: event.venue,
-      notes: event.notes, setup: event.setup, status: event.status, version: event.version,
-      creator_key: event.creatorKey, created_at: event.createdAt, host_profile_id: event.hostProfileId,
+    const { data, error } = await this.db.rpc("reserve_event", {
+      creator_limit: limits.perCreatorPerDay,
+      candidate: {
+        id: event.id, code: event.code, host_token_hash: event.hostTokenHash, host_name: event.hostName,
+        title: event.title, starts_at: event.startsAt, time_zone: event.timeZone, venue: event.venue,
+        notes: event.notes, setup: event.setup, creator_key: event.creatorKey, host_profile_id: event.hostProfileId,
+      },
     });
-    if (error) fail("insert event", error); // a code clash is retried by the caller
-    return true;
+    if (error) fail("insert event", error);
+    return data === true;
   }
 
   async eventByCode(code: string) {
