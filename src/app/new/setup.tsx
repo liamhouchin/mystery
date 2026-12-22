@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { api, setToken } from "@/client/api";
 import { browserTimeZone, eventApi, setEventToken } from "@/client/events";
 import { SettingBackdrop, SettingScene } from "@/client/scenes";
@@ -28,10 +28,11 @@ const TIES = [
 
 const OPEN_GATE = { enforcing: false, signedIn: false, locked: [] as string[], writtenLocked: false };
 
-export default function NewGame({ stories, plan = false, gate = OPEN_GATE }: {
+export default function NewGame({ stories, plan = false, gate = OPEN_GATE, account }: {
   stories: { id: string; title: string; teaser: string; settingId: string }[];
   plan?: boolean;
   gate?: typeof OPEN_GATE;
+  account?: ReactNode;
 }) {
   const [planning, setPlanning] = useState(plan);
   const [when, setWhen] = useState<PlanDetails>(() => ({
@@ -117,13 +118,16 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE }: {
       </div>
       <header>
         <Wordmark />
-        {details ? (
-          <button disabled={busy} onClick={() => changeStep(false)}>← Location</button>
-        ) : <Link href="/">← Home</Link>}
+        <div className="header-actions">
+          {details ? (
+            <button disabled={busy} onClick={() => changeStep(false)}>← Location</button>
+          ) : <Link href="/">← Home</Link>}
+          {account}
+        </div>
       </header>
       {!details ? (
         <section className="locations">
-          <div className="mode-picker w-full max-w-[360px]">
+          <div className="mode-picker">
             <Segmented name="mode" label="When are you playing?" value={planning ? "plan" : "now"} onChange={v => {
               setPlanning(v === "plan");
               window.history.replaceState(null, "", v === "plan" ? "/new?plan=1" : "/new");
@@ -158,7 +162,7 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE }: {
             {[...options, { id: "", title: "Write one for us", teaser: "" }].map(s => {
               const locked = s.id ? gate.locked.includes(s.id) : gate.writtenLocked;
               return (
-              <label key={s.id} className={"flex gap-3 items-center rounded-xl border border-line-strong p-3 has-[:checked]:border-amber" + (locked ? " opacity-60" : "")}>
+              <label key={s.id} className={"story-choice flex items-center gap-3 rounded-[8px] border border-line-strong p-3" + (locked ? " opacity-60" : "")}>
                 <input type="radio" name="story" checked={storyId === s.id} disabled={locked} onChange={() => choose(s.id)} />
                 <span><strong className="font-display">{s.title}</strong>
                   {s.teaser && <span className="block text-sm">{s.teaser}</span>}
@@ -166,7 +170,7 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE }: {
                 </span>
               </label>
             );})}
-            {(gate.writtenLocked) && <Link href={gate.signedIn ? "/account/checkout" : "/account"} className="underline">
+            {(gate.writtenLocked) && <Link href={gate.signedIn ? "/account/checkout" : "/account"} className="underline underline-offset-4">
               {gate.signedIn ? "Unlock every case for $10 a week" : "Sign in to unlock every case for $10 a week"}
             </Link>}
           </fieldset>}
@@ -175,9 +179,9 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE }: {
             {!storyId && <Field id="victim" label="Victim’s name" value={victimName} onChange={setVictimName} maxLength={60} placeholder="Uncle Alistair" autoCapitalize="words" />}
           </div>
           {!storyId && <>
-          <label className="flex flex-col gap-2 text-[13px] font-semibold">
-            Who was the victim to your group?
-            <select className="bg-surface border border-line-strong px-3 text-base font-normal" value={tie} onChange={e => setTie(e.target.value)}>
+          <label className="flex flex-col gap-2">
+            <span className="field-label">Who was the victim to your group?</span>
+            <select className="field font-normal" value={tie} onChange={e => setTie(e.target.value)}>
               {TIES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
           </label>

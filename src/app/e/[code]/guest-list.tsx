@@ -122,7 +122,7 @@ export function ListBuilder({ view, act, onDone }: { view: EventView; act: Act; 
               onChange={v => setNames(names.map((x, j) => (j === i ? v : x)))} />
           </div>
           {names.length > min && (
-            <button type="button" className="min-h-[50px] px-2 text-sm underline" aria-label={`Remove guest ${i + 1}`} onClick={() => {
+            <button type="button" className="min-h-[50px] px-2 text-sm underline underline-offset-4" aria-label={`Remove guest ${i + 1}`} onClick={() => {
               setNames(names.filter((_, j) => j !== i));
               if (detective === i + 1) setDetective(0);
               else if (detective > i + 1) setDetective(detective - 1);
@@ -132,8 +132,8 @@ export function ListBuilder({ view, act, onDone }: { view: EventView; act: Act; 
       ))}
       {names.length < max && <Button onClick={() => setNames([...names, ""])}>Add a guest</Button>}
       <label className="flex flex-col gap-2" htmlFor="detective">
-        <span className="text-[13px] font-semibold">Who’s the detective?</span>
-        <select id="detective" className="min-h-[50px] rounded-md border px-3" value={detective} onChange={e => setDetective(Number(e.target.value))}>
+        <span className="field-label">Who’s the detective?</span>
+        <select id="detective" className="field" value={detective} onChange={e => setDetective(Number(e.target.value))}>
           {everyone.map((n, i) => <option key={i} value={i}>{n.trim() || `Guest ${i}`}{i === 0 ? " (you)" : ""}</option>)}
         </select>
         <span className="text-sm text-muted">They run the night from their phone, and they’re never the killer.</span>

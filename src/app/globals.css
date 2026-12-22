@@ -114,9 +114,9 @@ label:has(input[type=radio]:focus-visible) {
   height: 1.6em;
   background: url(/icon.svg) center / contain no-repeat;
 }
-:root { --control-radius: 16px; --panel-radius: 24px; --card-radius: 14px; }
+:root { --control-radius: 8px; --panel-radius: 12px; --card-radius: 10px; }
 @supports (corner-shape: squircle) {
-  :root { --control-radius: 25px; --panel-radius: 42px; --card-radius: 22px; }
+  :root { --control-radius: 12px; --panel-radius: 18px; --card-radius: 14px; }
   :is(button, input, select, dialog, .rounded-md, .host, .choice, .case-details, .scene-thumb) {
     corner-shape: squircle;
   }
@@ -201,3 +201,76 @@ section.rounded-md, details.rounded-md, .opening dialog[open] {
 }
 .notebook textarea::placeholder { color: #695542; }
 .notebook :focus-visible { outline-color: #92262b; }
+
+/* Form fields: a visible edge, a clear focus ring, 16px text so iOS never zooms. */
+.field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid #7a6a5a;
+  border-radius: 6px;
+  background: #171513;
+  color: #fbf0d9;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.3;
+}
+textarea.field { padding-block: 12px; resize: vertical; }
+.field::placeholder { color: #bca995; opacity: 1; }
+.field:focus { outline: none; border-color: #d8c6a5; box-shadow: 0 0 0 3px #a88a5266; }
+.field:disabled { opacity: .6; }
+.field-label { font-size: 14px; font-weight: 600; letter-spacing: .01em; color: #ecdfc6; }
+
+/* Header account control (Sign in / Profile) on pre-game pages. */
+.header-actions { display: flex; align-items: center; gap: 8px; }
+a.account-control.account-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #ffffff40;
+  border-radius: var(--control-radius);
+  background: #171513cc;
+  color: #fbf0d9;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  text-shadow: none;
+}
+a.account-control.account-control:hover { background: #292019; }
+.account-initial {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #a88a52;
+  color: #171513;
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (max-width: 359px) {
+  .account-control .account-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  a.account-control.account-control { padding: 0 8px; }
+}
+
+/* Pages outside the illustrated screens: account, checkout. */
+.page {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 48px max(20px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+@media (min-width: 768px) { .page { padding-top: 40px; } }
+.page-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.page h1 { margin: 0; font-size: 34px; line-height: 1.1; letter-spacing: -.01em; }
+.page .back { display: inline-flex; align-items: center; min-height: 44px; color: #d1c3b2; font-size: 15px; }
+.page .back:hover { color: #fbf0d9; }
+.divider { display: flex; align-items: center; gap: 12px; color: #bca995; font-size: 13px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #584638; }
