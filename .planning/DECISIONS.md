@@ -27,3 +27,6 @@ Use the Storybook Noir print unchanged beneath paper grain. Only featured portra
 
 ## 2026-12-21 — Simplify portraits
 Remove accessory choices and badges. Keep the clue envelope. Older clients can still submit an accessory value, which the server discards.
+
+## 2026-12-21 — Local release review
+Serialize scheduled bookings per creator in PostgreSQL. Keep the assigned detective in the same transaction as the story start. Apply 0011 and 0012 before the adapter. Preserve the strict majority and all-player ballot. Keep one foreground polling loop, bound incoming JSON, handle unavailable storage in tab memory and disable test checkout on standalone production builds. See FINAL-AUDIT-2026-12-21.md.

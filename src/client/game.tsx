@@ -14,7 +14,7 @@ export function Game({ code }: { code: string }) {
   const { view: v } = g;
 
   if (g.notFound) return <NotFoundScreen />;
-  if (!v) return <LoadingScreen />;
+  if (!v) return <LoadingScreen reconnecting={g.reconnecting} />;
 
   let screen: ReactNode;
   if (v.auth === "none") {

@@ -116,11 +116,11 @@ export function NotFoundScreen() {
   );
 }
 
-export function LoadingScreen() {
+export function LoadingScreen({ reconnecting = false }: { reconnecting?: boolean }) {
   return (
     <Board>
-      <div className="flex flex-1 items-center justify-center">
-        <Hint>Opening the door...</Hint>
+      <div role="status" className="flex flex-1 items-center justify-center">
+        <Hint>{reconnecting ? "Reconnecting… Check your connection. We’ll keep trying." : "Opening the door…"}</Hint>
       </div>
     </Board>
   );

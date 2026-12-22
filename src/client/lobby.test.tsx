@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { GuestScreenProps } from "./types";
 import { LobbyScreen, GeneratingScreen } from "./screens/lobby";
-import { JoinScreen } from "./screens/entry";
+import { JoinScreen, LoadingScreen } from "./screens/entry";
 import { the } from "./room-name";
 
 const names = ["Liam", "Mike", "Sam", "Al", "Jo"];
@@ -50,4 +50,10 @@ it("does not give guests host controls", () => {
 it("shows the rules while the story is written", () => {
   const html = renderToStaticMarkup(<GeneratingScreen {...props(false)} />);
   expect(html).toContain("share your clue every round");
+});
+
+it("explains a failed first connection before the lobby loads", () => {
+  const screen = renderToStaticMarkup(<LoadingScreen reconnecting />);
+  expect(screen).toContain('role="status"');
+  expect(screen).toContain("Reconnecting");
 });

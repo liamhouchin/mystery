@@ -3,9 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { View } from "@/server/view";
 import { api, getPending, getToken, setPending, setToken } from "./api";
-
-const POLL_MS = 3000;
-const MAX_BACKOFF_MS = 15000;
+import { pollGame } from "./poll-game";
 
 /**
  * Keeps one phone in step with the game. The page holds no game state of its
@@ -24,7 +22,6 @@ export function useGame(code: string) {
   const pendingVote = useRef<{ token: string; suspectId: string } | null>(null);
   const sendingVote = useRef(false);
   const failures = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const generating = useRef(false);
 
   // While a rejoin request is waiting, the phone uses its pending token.
@@ -96,35 +93,7 @@ export function useGame(code: string) {
     }
   }, [code, token, accept, sendVote]);
 
-  // Polling loop.
-  useEffect(() => {
-    let stopped = false;
-    const loop = async () => {
-      if (stopped) return;
-      if (document.visibilityState === "visible") await refresh();
-      const wait = failures.current
-        ? Math.min(MAX_BACKOFF_MS, POLL_MS * 2 ** (failures.current - 1))
-        : POLL_MS;
-      timer.current = setTimeout(loop, wait);
-    };
-    loop();
-    const wake = () => {
-      if (document.visibilityState !== "visible") return;
-      if (timer.current) clearTimeout(timer.current);
-      failures.current = 0;
-      loop();
-    };
-    document.addEventListener("visibilitychange", wake);
-    window.addEventListener("focus", wake);
-    window.addEventListener("online", wake);
-    return () => {
-      stopped = true;
-      if (timer.current) clearTimeout(timer.current);
-      document.removeEventListener("visibilitychange", wake);
-      window.removeEventListener("focus", wake);
-      window.removeEventListener("online", wake);
-    };
-  }, [refresh]);
+  useEffect(() => pollGame(refresh, failures), [refresh]);
 
   /** Posts an action. Most actions answer with the new view. */
   const act = useCallback(

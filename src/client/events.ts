@@ -1,6 +1,6 @@
 "use client";
 
-import type { ApiResult } from "./api";
+import { readLocal, writeLocal, request, type ApiResult } from "./api";
 
 /**
  * Planned parties. The host's token and each guest's reply token live in local
@@ -9,37 +9,13 @@ import type { ApiResult } from "./api";
 
 const KEY = (code: string) => `mystery:event:${code}`;
 
-export function getEventToken(code: string): string | null {
-  try {
-    return window.localStorage.getItem(KEY(code));
-  } catch {
-    return null;
-  }
-}
-export function setEventToken(code: string, token: string) {
-  try {
-    window.localStorage.setItem(KEY(code), token);
-  } catch {
-    /* storage blocked: the page still works, but can't remember you */
-  }
-}
+export const getEventToken = (code: string) => readLocal(KEY(code));
+export const setEventToken = (code: string, token: string) => writeLocal(KEY(code), token);
 
-/** A guest's character card link, kept apart from the host's token so opening one never replaces the other. */
+// Opening a character card must never replace the host’s token.
 const CARD_KEY = (code: string) => `mystery:card:${code}`;
-export function getCardToken(code: string): string | null {
-  try {
-    return window.localStorage.getItem(CARD_KEY(code));
-  } catch {
-    return null;
-  }
-}
-export function setCardToken(code: string, token: string) {
-  try {
-    window.localStorage.setItem(CARD_KEY(code), token);
-  } catch {
-    /* storage blocked: the link itself still works */
-  }
-}
+export const getCardToken = (code: string) => readLocal(CARD_KEY(code));
+export const setCardToken = (code: string, token: string) => writeLocal(CARD_KEY(code), token);
 
 /**
  * Reads a personal link's token from the address (#host=… or #card=…), keeps
@@ -56,23 +32,7 @@ export function takeLinkToken(code: string): string | null {
 }
 
 export async function eventApi<T>(path: string, opts: { body?: unknown; token?: string | null } = {}): Promise<ApiResult<T>> {
-  try {
-    const res = await fetch(`/api/events${path}`, {
-      method: opts.body === undefined ? "GET" : "POST",
-      headers: { "content-type": "application/json", ...(opts.token ? { "x-game-token": opts.token } : {}) },
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
-      cache: "no-store",
-    });
-    const json = await res.json().catch(() => ({}));
-    if (res.ok) return { ok: true, data: json as T };
-    return {
-      ok: false, status: res.status,
-      error: (json as { error?: string }).error ?? "server",
-      message: (json as { message?: string }).message ?? "Something went wrong. Try again.",
-    };
-  } catch {
-    return { ok: false, status: 0, error: "offline", message: "Connection lost. Try again when you’re back online." };
-  }
+  return request<T>(`/api/events${path}`, opts);
 }
 
 export function browserTimeZone() {
