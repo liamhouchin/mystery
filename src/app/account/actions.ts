@@ -59,7 +59,7 @@ export async function accountAction(form: FormData) {
   const email = jar.get("account-email")?.value;
   const token = String(form.get("otp"));
   if (intent !== "verify" || !email) redirect(problem);
-  if (!/^\d{6}$/.test(token)) redirect(back + "&verify=1&problem=bad_code");
+  if (!/^\d{8}$/.test(token)) redirect(back + "&verify=1&problem=bad_code");
   const { data, error } = await auth.verifyOtp({ email, token, type: "email" });
   if (error) logAuthFailure("verify", error);
   if (!data.session || !await signIn(data.session)) {
