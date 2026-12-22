@@ -94,6 +94,8 @@ export function Gathering({ v, act, busy, actionError }: GuestScreenProps) {
     }
   }
   const me = v.guests.find(g => g.id === v.you.id)!;
+  const [picked, setPicked] = useState<string | null>(null);
+  const chosen = v.you.isHost ? v.guests.find(g => g.id === picked) : undefined;
   const [draft, setDraft] = useState(() => lookOf(v, me));
   return (
     <section className="flex flex-col gap-3">
@@ -107,16 +109,43 @@ export function Gathering({ v, act, busy, actionError }: GuestScreenProps) {
       <ul className="cast-grid" aria-live="polite">
         {v.guests.map(g => (
           <li key={g.id}>
-            <Face v={v} guest={g} />
-            <span>{g.name}</span>
-            {g.id === v.detectiveId && <small>Detective</small>}
-            {g.id === v.you.id && <small>You</small>}
+            {v.you.isHost ? (
+              <button type="button" className="w-full" aria-expanded={g.id === picked}
+                aria-label={`${g.name}: choose detective or remove`}
+                onClick={() => setPicked(g.id === picked ? null : g.id)}>
+                <Face v={v} guest={g} />
+                <span>{g.name}</span>
+                {g.id === v.detectiveId && <small>Detective</small>}
+                {g.id === v.you.id && <small>You</small>}
+              </button>
+            ) : (
+              <>
+                <Face v={v} guest={g} />
+                <span>{g.name}</span>
+                {g.id === v.detectiveId && <small>Detective</small>}
+                {g.id === v.you.id && <small>You</small>}
+              </>
+            )}
           </li>
         ))}
         {Array.from({ length: Math.max(0, 4 - v.guests.length) }, (_, i) => (
           <li key={i} aria-hidden="true"><span className="empty-seat">+</span><small>Open seat</small></li>
         ))}
       </ul>
+      {v.you.isHost && (chosen ? (
+        <div className="flex flex-col gap-2 rounded-md border border-line-strong p-3">
+          <Label>{chosen.name}</Label>
+          <Button kind="primary" disabled={busy || chosen.id === v.detectiveId}
+            onClick={async () => { if (await act("/detective", { guestId: chosen.id })) setPicked(null); }}>
+            {chosen.id === v.detectiveId ? "Already the detective" : "Make detective"}
+          </Button>
+          {chosen.id !== v.you.id && (
+            <Button disabled={busy} onClick={async () => {
+              if (window.confirm(`Remove ${chosen.name} from the lobby?`) && await act("/remove", { guestId: chosen.id })) setPicked(null);
+            }}>Remove</Button>
+          )}
+        </div>
+      ) : <p className="m-0 text-sm text-muted">Tap a guest to make them detective or remove them.</p>)}
       <dialog className="wardrobe" ref={dialog} onClose={resetPhoto} aria-labelledby="wardrobe-heading">
         <div className="flex items-center justify-between">
           <h2 id="wardrobe-heading" className="font-display text-2xl">Your portrait</h2>

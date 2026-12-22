@@ -33,3 +33,23 @@ export function JoinCode({ code }: { code: string }) {
     </div>
   );
 }
+
+/** Sends the game link through the phone's own share sheet, or copies it. */
+export function ShareLink({ code }: { code: string }) {
+  const [note, setNote] = useState("");
+  async function share() {
+    const url = `${window.location.origin}/g/${code}`;
+    try {
+      if (navigator.share) await navigator.share({ title: "Join our murder mystery", url });
+      else { await navigator.clipboard.writeText(url); setNote("Link copied."); }
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setNote("Couldn't share. Show them the code instead.");
+    }
+  }
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <button type="button" onClick={share} className="min-h-11 text-[15px] underline underline-offset-4">Share link</button>
+      {note ? <p role="status" className="m-0 text-sm text-muted">{note}</p> : null}
+    </div>
+  );
+}

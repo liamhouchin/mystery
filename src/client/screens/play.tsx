@@ -1,5 +1,6 @@
 "use client";
 
+import { the } from "../room-name";
 import { Notebook } from "../notebook";
 import { aim, HowToPlay, PocketCard, Questions, TalkAndAsk, WhatWeKnow } from "../brief";
 
@@ -116,7 +117,7 @@ export function BriefScreen(p: GuestScreenProps) {
         <Questions v={v} />
         <Problem>{actionError}</Problem>
         <Button kind="primary" disabled={busy} onClick={() => act("/advance", moveFrom(v))}>
-          Start in {first}
+          Start in {the(first)}
         </Button>
       </Board>
     );
@@ -126,7 +127,7 @@ export function BriefScreen(p: GuestScreenProps) {
   const c = v.role;
   return (
     <Board settingName={v.settingName}
-      aside={<><HousePlan key={v.roomIndex} rooms={v.rooms} current={-1} notes={{}} names={names} /><HostFallback {...p} label={`Start in ${first}`} /></>}
+      aside={<><HousePlan key={v.roomIndex} rooms={v.rooms} current={-1} notes={{}} names={names} /><HostFallback {...p} label={`Start in ${the(first)}`} /></>}
     >
       <TopBar name={fullName(v)} right="YOUR PART"><Notebook key={v.you.id} v={v} /></TopBar>
       <Spotlight v={v} guest={me} caption="Your character" />
@@ -194,7 +195,7 @@ export function RoomScreen(p: GuestScreenProps) {
   const names = guestNames(v);
   useWakeLock(v.role.kind === "detective");
   const where = `ROOM ${i + 1}/${v.rooms.length}`;
-  const moveLabel = next ? `Move everyone to ${next.name}` : "Time to accuse";
+  const moveLabel = next ? `Move everyone to ${the(next.name)}` : "Time to accuse";
 
   if (v.role.kind === "detective") {
     const r = v.role.room;
@@ -225,7 +226,7 @@ export function RoomScreen(p: GuestScreenProps) {
         <Problem>{actionError}</Problem>
         <div className="flex flex-col gap-2">
           <div className="flex justify-between gap-3 text-[13px] text-muted">
-            <span>{next ? `Next: ${next.name}` : "Last room"}</span>
+            <span>{next ? `Next: ${the(next.name)}` : "Last room"}</span>
             <span>Move when the talk dries up</span>
           </div>
           <Button kind="primary" disabled={busy} onClick={() => act("/advance", moveFrom(v))}>{moveLabel}</Button>

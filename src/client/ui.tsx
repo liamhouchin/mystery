@@ -85,7 +85,7 @@ export function TopBar({ name, right, children }: { name?: string; right?: React
     <div className="player-bar flex min-h-[30px] items-center justify-between gap-3">
       {name ? (
         <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-raised text-xs font-semibold">
+          <span className="flex max-[399px]:hidden h-7 w-7 shrink-0 items-center justify-center rounded-full bg-raised text-xs font-semibold">
             {initials(name)}
           </span>
           <span className="truncate">{name}</span>
