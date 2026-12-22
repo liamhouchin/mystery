@@ -5,6 +5,8 @@ import { BRAND } from "@/lib/brand";
 export const metadata: Metadata = {
   title: BRAND.name,
   description: BRAND.tagline,
+  openGraph: { title: BRAND.name, description: BRAND.tagline, images: [`${BRAND.origin}/og/invite.jpg`] },
+  twitter: { card: "summary_large_image", images: [`${BRAND.origin}/og/invite.jpg`] },
 };
 
 export const viewport: Viewport = {
