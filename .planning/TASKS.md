@@ -43,4 +43,4 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 ## Later
 - [ ] Character art in Blender (archetypes first, for the ad and landing page)
 - [ ] Single-player mode research
-- [ ] Shared link preview and readable join/host lobby (owner: claude, claude/share-preview, awaiting Liam)
+- [ ] Shared link preview and readable join/host lobby (owner: claude, claude/share-preview, PR #19 awaiting Codex review)
