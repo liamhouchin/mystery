@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PRESETS } from "@/lib/engine/settings";
 import { validateMystery } from "@/lib/engine/validate";
 import { validMystery } from "@/lib/engine/fixture";
@@ -8,7 +8,7 @@ import type { Mystery } from "@/lib/engine/schema";
 import * as game from "./game";
 import { MemoryStore } from "./memory-store";
 
-import type { View } from "./view";
+import { buildView, tvView, type View } from "./view";
 
 /** The fixture mystery, with every secret and clue made unique so leaks can be spotted. */
 function markedMystery(input: GenerationInput): Mystery {
@@ -885,4 +885,68 @@ it("reserves global written capacity at start and refuses excess calls", async (
   expect(calls).toBe(1);
   expect(results.filter(r => r.status === "fulfilled")).toHaveLength(1);
   expect(results.find(r => r.status === "rejected")).toMatchObject({ reason: { reason: "rate_limited" } });
+});
+
+describe("shared TV", () => {
+  it("returns the same uncached board with no token or a murderer token", async () => {
+    const { d } = setup();
+    const { code, tokens } = await started(d);
+    const http = await import("./http");
+    const { GET } = await import("@/app/api/games/[code]/tv/route");
+    const mock = vi.spyOn(http, "deps").mockReturnValue(d);
+    try {
+      const read = async (headers: HeadersInit) => {
+        const request = new Request(`http://localhost/api/games/${code}/tv`, { headers });
+        const response = await GET(request, { params: Promise.resolve({ code }) });
+        expect(response.status).toBe(200);
+        expect(response.headers.get("cache-control")).toBe("no-store");
+        return response.json();
+      };
+      const board = await read({});
+      expect(board).toMatchObject({ stage: "briefs", reveal: null });
+      expect(await read({ [http.TOKEN_HEADER]: tokens.Tim! })).toEqual(board);
+    } finally {
+      mock.mockRestore();
+    }
+  });
+
+  it("exposes only the public board, even while the detective has the answer", async () => {
+    const { d, store } = setup();
+    const { code, id } = await started(d);
+    const g = (await store.gameByCode(code))!;
+    const guests = await store.guests(g.id);
+    const rooms = g.config.rooms;
+    const now = d.now!();
+    g.config.appearances = { [id("Tim")]: { portrait: 7, accessory: 2, selfieId: "private-photo" } };
+    const votes = ["Erin", "Liam", "Emily"].map(name => ({
+      gameId: g.id, guestId: id(name), suspectGuestId: id("Tim"), createdAt: now.toISOString(),
+    }));
+    const stages = [
+      ["lobby", 0, 0], ["generating", 0, 0], ["briefs", 0, 0],
+      ...rooms.map((_, i) => ["room", i, i + 1] as const),
+      ["voting", 3, 4], ["reveal", 3, 4], ["reveal", 4, 4],
+    ] as const;
+    for (const [stage, roomIndex, reached] of stages) {
+      const state = { ...g, stage, roomIndex, guests, votes, roomStartedAt: now.toISOString() };
+      const board = tvView(state, now);
+      const shown = stage === "reveal" && roomIndex === 4;
+      expect(board).toStrictEqual({
+        title: g.mystery!.title, settingName: g.config.setting.name, stage,
+        serverNow: now.toISOString(), minutesPerRoom: 10,
+        roomStartedAt: stage === "room" ? now.toISOString() : null,
+        roomIndex: stage === "room" ? roomIndex : null,
+        rooms: rooms.map((r, i) => ({ name: r.name, readAloud: i < reached ? `READ-${i}` : null })),
+        guests: guests.map(({ name }, i) => ({ name, portrait: name === "Tim" ? 7 : i })),
+        reveal: shown ? { culprit: "Tim", caught: true } : null,
+      });
+      for (const name of ["Erin", "Tim", "Laura"]) {
+        const phone = guestView(buildView(state, guests, votes, guests.find(p => p.name === name)!,
+          undefined, now, [], null));
+        expect(board).not.toHaveProperty("role");
+        const privateText = JSON.stringify(phone.role).match(/(?:SECRET|TIP|PUBLIC|CLUE|MURDER)-[\w-]+/g) ?? [];
+        for (const value of privateText) expect(JSON.stringify(board)).not.toContain(value);
+        if (stage === "reveal" && name === "Erin") expect(phone.reveal).toBeTruthy();
+      }
+    }
+  });
 });
