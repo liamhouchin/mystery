@@ -13,7 +13,7 @@
     {
       "guest": "{{p1}}",
       "surname": "Halloran",
-      "tagline": "Sceptical of everything. Says “says who?” and writes the answer down.",
+      "tagline": "Sceptical of everything. Says “says who?” and writes the answer down, with visible relish.",
       "knows": "A newspaper reporter writing an exposé of Madame Varga. She knows, and she’s been charming to you. Unnervingly.",
       "wear": "Old Fleet Street: a trench coat, a press card tucked in your hatband and a pencil chewed down to the lead.",
       "facts": [
@@ -46,7 +46,7 @@
     {
       "guest": "{{p4}}",
       "surname": "Pemberton",
-      "tagline": "Grand and gushing, and always ready to tell you what the parrot would have said.",
+      "tagline": "Grand, gushing and always ready to tell you exactly what the parrot would have said, at length.",
       "knows": "Madame Varga’s most devoted client. You’ve paid for forty séances to speak to your dear late parrot.",
       "wear": "Old money in mourning: a feathered hat, pearls the size of gobstoppers, a lorgnette and a parrot brooch.",
       "facts": [
@@ -79,7 +79,7 @@
     {
       "guest": "{{p7}}",
       "surname": "Ainsley",
-      "tagline": "Eager, nervous and very rich. Apologises to furniture.",
+      "tagline": "Eager, nervous and very rich. Apologises to furniture, doors and, once, a passing swan.",
       "knows": "Madame Varga passes on advice from your late uncle. He was a terrible man in life, but in death he’s wonderfully supportive.",
       "wear": "Bright young thing: a blazer or a flapper dress, a cocktail in hand and the confidence of inherited money.",
       "facts": [
@@ -90,7 +90,7 @@
     {
       "guest": "{{p8}}",
       "surname": "Fenwick",
-      "tagline": "Treats the weather with deep suspicion and checks the time constantly.",
+      "tagline": "Treats the weather with deep suspicion and checks the time constantly, in case it’s up to something.",
       "knows": "You met Madame Varga at dinner tonight. She told you your aura was “beige”. You haven’t recovered.",
       "wear": "Furrier abroad: a vast fur coat, a fur hat, leather gloves and a pocket watch you check every two minutes.",
       "facts": [
@@ -159,7 +159,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Deflect like a reporter: answer every question with a question. “Says who?” is your best friend. If anyone brings up Brighton, scoff and change the subject. But don’t invent a new story. Your clues and your times stay exactly as written."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -168,7 +168,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: At ten you looked into the lounge, then played cards in the dining car with Pemberton. When the lights failed you went forward to the lounge for matches and came back. When Mr. Brandt shouted you ran to Compartment 7."
+            "a": "Say it like a clean headline: at ten you looked into the lounge, then played cards in the dining car with Pemberton. When the lights failed you went forward to the lounge for matches and came back. When Mr. Brandt shouted you ran to Compartment 7."
           },
           {
             "q": "Do I know the victim well?",
@@ -176,7 +176,7 @@
               "briefs",
               "room"
             ],
-            "a": "A newspaper reporter writing an exposé of Madame Varga. She knows, and she’s been charming to you. Unnervingly. Say as much or as little about it as you like."
+            "a": "You’re writing an exposé of Madame Varga, and she knows. She’s been charming to you, unnervingly. Say you knew her professionally, which is to say suspiciously. She was the biggest fraud in Europe, and you’re oddly sorry she won’t read the headline."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -184,7 +184,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Madame Varga is the biggest fraud in Europe, and you’ll prove it by Venice."
+            "a": "Narrow your eyes and say “says who?”, then write the answer down. Change the subject: you’ve sat through forty séances and the dead are very interested in jewellery. Being accused isn’t being caught, so stay sharp, stay sarcastic and keep that pencil moving."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -192,7 +192,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You’ve exposed two fake mediums, a fake prince and a very real dog that could count. You don’t believe in ghosts, luck or second-class tickets."
+            "a": "Yes: exposing fake mediums, a nose for fraud, a grudge against second-class tickets. You’ve exposed two fake mediums, a fake prince and a very real dog that could count. Make up whatever fits, as long as no clue or time changes."
           }
         ]
       },
@@ -206,7 +206,7 @@
               "room",
               "voting"
             ],
-            "a": "Yes. You’re the one player who may lie about tonight, and only about what you did. Your cover story is your script. Never change your clues or the times you gave."
+            "a": "Yes, about one thing only: what you did tonight. Keep that old business with the pawn ticket buried, and lie small, softly and tidily. Straighten something while you do it. Your clues and your times never change, whatever anyone says."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -215,7 +215,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell your cover story, calmly and the same way every time: From ten you set up the séance in the lounge, alone. When the lights failed you sat tight by the séance candle until they came back. You never left the lounge. The missing button came off on a luggage rack this afternoon."
+            "a": "Say it softly, and the same every time: from ten you set up the séance in the lounge, alone. When the lights failed you sat tight by the séance candle until they came back. You never left the lounge. The missing button? It came off on a luggage rack this afternoon."
           },
           {
             "q": "Do I know the victim well?",
@@ -223,7 +223,7 @@
               "briefs",
               "room"
             ],
-            "a": "Madame Varga’s secretary and stage manager. You book her trains, answer her post and keep her diary. Say as much or as little about it as you like."
+            "a": "You’re Madame Varga’s secretary and stage manager. You book her trains, answer her post and keep her diary. Say you knew her better than anyone, and that her gift was real. Look quietly devastated and straighten something nearby. Everyone trusts a tidy mourner."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -231,7 +231,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and repeat your cover story. Never confess. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Madame’s gift is real. You’ve heard things at her table you can’t explain."
+            "a": "Go very quiet and straighten the nearest crooked thing. Repeat your story word for word and never confess. Being accused isn’t being caught. Then change the subject: Madame’s gift is real, and you’ve heard things at her table you can’t explain. Say it gently, then fix their tie."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -239,7 +239,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You’ve travelled with Madame to fourteen countries and never once been seasick. You can pack a trunk so neatly that customs officers have wept."
+            "a": "Yes: a love of timetables, a stopwatch on a ribbon, a hobby of folding napkins into swans. You’ve travelled with Madame to fourteen countries and never once been seasick. Make up what you like, so long as no clue or time changes."
           }
         ]
       },
@@ -253,7 +253,7 @@
               "room",
               "voting"
             ],
-            "a": "You don’t have a secret, and you don’t lie. Ask, listen and read the screen as it’s written."
+            "a": "You’ve no secret, so you don’t lie. Peel the orange slowly, never interrupt, and let the silence work. You think séances are nonsense, but never say so to a medium’s face. Read each room aloud exactly as written, and watch who fidgets."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -262,7 +262,7 @@
               "room",
               "voting"
             ],
-            "a": "You were with the group all evening, and you’re here to ask the questions. Read each room’s introduction as it’s written."
+            "a": "You were with the group all evening, only on this train for the opera in Venice. Say that, peel your orange and smile politely. You’re the one asking the questions. Read each room’s introduction as it’s written, and don’t rush the orange, or anybody else."
           },
           {
             "q": "Do I know the victim well?",
@@ -270,7 +270,7 @@
               "briefs",
               "room"
             ],
-            "a": "You’d never met Madame Varga until tonight. You’re only on this train for the opera in Venice. Say as much or as little about it as you like."
+            "a": "You’d never met Madame Varga until tonight, and you’re only on this train for the opera. Say so frankly, and be kind about it. You may think séances are nonsense, but a lady is dead, and the polite thing is to find out who did it."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -278,7 +278,7 @@
               "room",
               "voting"
             ],
-            "a": "Nobody can vote for you, so you’re safe. Listen to the arguments and keep the room talking."
+            "a": "Nobody can vote for the detective, so you’re safe. If anyone tries it on, peel another strip of orange and let them hear themselves. You once closed a case because a man’s shoes were drier than his umbrella. Keep the room talking, and the orange coming."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -286,7 +286,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You once closed a case because a man’s shoes were drier than his umbrella. You think séances are nonsense, but you would never say so to a medium’s face."
+            "a": "Yes. Invent a hobby: opera gossip, a feud with a tenor, a shocking weakness for marzipan. Your past before tonight is yours to dress up, as long as no clue or time moves. You think séances are nonsense. Keep that between you and the orange."
           }
         ]
       },
@@ -300,7 +300,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Gush and deflect. If anyone asks what you said to Mr. Brandt, say it was only a mourner’s grief for a parrot, and sniff. Drama is a fine dodge. But don’t invent a new story. Your clues and your times stay exactly as written."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -309,7 +309,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: After dinner you played cards in the dining car with Halloran. When the lights failed you stayed in your seat. Just after they came back you looked into the lounge, then went back. When Mr. Brandt shouted you ran to Compartment 7."
+            "a": "Say it grandly: after dinner you played cards in the dining car with Halloran. When the lights failed you stayed in your seat. Just after they came back you looked into the lounge, then went back. When Mr. Brandt shouted you ran to Compartment 7. Gasp at the shouting."
           },
           {
             "q": "Do I know the victim well?",
@@ -317,7 +317,7 @@
               "briefs",
               "room"
             ],
-            "a": "Madame Varga’s most devoted client. You’ve paid for forty séances to speak to your dear late parrot. Say as much or as little about it as you like."
+            "a": "Madame Varga is your favourite medium: forty séances, all to speak to your dear late parrot. Say so with a quiver. Captain Bligh knew forty words, eleven of them rude. She had a true gift. Had. Pause before the “had”, and dab an eye."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -325,7 +325,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Captain Bligh was a remarkable parrot. He knew forty words, eleven of them rude."
+            "a": "Clutch your pearls and your lorgnette. Say “How dare you!” in a voice that carries to the next carriage. Change the subject: Captain Bligh was a remarkable parrot, and he knew eleven rude words. Being accused isn’t being caught, so stay grand and keep your hat on."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -333,7 +333,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: Your parrot spoke four languages and swore fluently in all of them. You travel with nine trunks. Seven of them are hats."
+            "a": "Yes: hats, trunks, a feud with a taxidermist, a complicated opinion about parrots. Your parrot spoke four languages and swore fluently in all of them. Make up what you like, so long as no clue or time changes. The parrot would have approved."
           }
         ]
       },
@@ -347,7 +347,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Be mystical and annoying. If anyone presses you about the tea, tell them the spirits say not to discuss it. A good medium never answers a straight question. But don’t invent a new story. Your clues and your times stay exactly as written."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -356,7 +356,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: After dinner you sat in the lounge until about ten, then went to your compartment in the sleeping car. When the lights came back you went to the lounge for a brandy. You ran to Compartment 7 when Mr. Brandt shouted."
+            "a": "Say it in a hush: after dinner you sat in the lounge until about ten, then went to your compartment in the sleeping car. When the lights came back you went to the lounge for a brandy. When Mr. Brandt shouted you ran to Compartment 7. Roll your eyes back once."
           },
           {
             "q": "Do I know the victim well?",
@@ -364,7 +364,7 @@
               "briefs",
               "room"
             ],
-            "a": "Madame Varga’s great rival. The duchess has summoned you both to Venice, which is going about as well as you’d think. Say as much or as little about it as you like."
+            "a": "Madame Varga was your great rival, and the duchess summoned you both to Venice, which is going about as well as you’d think. Say you respected her, in a mystical sort of way. Then say she stole your ectoplasm technique in 1931 and never said thank you."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -372,7 +372,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: The spirits do not perform on trains. Everyone knows this."
+            "a": "Roll your eyes back and say the spirits find the question very rude. Then change the subject: the spirits do not perform on trains, everyone knows this. Being accused isn’t being caught, so stay mystical, jangle the bangles and hold your nerve."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -380,7 +380,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: The spirits tell you things. Mostly gossip, occasionally racing results. You and Madame haven’t spoken directly since an incident with a tambourine in Budapest."
+            "a": "Yes: tarot, tea leaves, a spirit guide called Gerald who only turns up on Tuesdays. The spirits tell you things, mostly gossip, occasionally racing results. Make up what you like, as long as no clue or time changes. Gerald is very particular."
           }
         ]
       },
@@ -394,7 +394,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Misdirect. If anyone mentions the money, pull a coin from behind their ear and ask a question of your own. A magician never explains. But don’t invent a new story. Your clues and your times stay exactly as written, however good the patter."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -403,7 +403,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: After dinner you looked in on the lounge at ten, then joined the card game in the dining car. When the lights failed you stayed in your seat. You ran to Compartment 7 when Mr. Brandt shouted."
+            "a": "Say it smoothly: after dinner you looked in on the lounge at ten, then joined the card game in the dining car. When the lights failed you stayed in your seat. When Mr. Brandt shouted you ran to Compartment 7. Produce a coin at the end for effect."
           },
           {
             "q": "Do I know the victim well?",
@@ -411,7 +411,7 @@
               "briefs",
               "room"
             ],
-            "a": "You build Madame Varga’s séance effects: the floating trumpet, the ghostly hand, the works. She’s a demanding client. Say as much or as little about it as you like."
+            "a": "You build Madame Varga’s séance effects: the floating trumpet, the ghostly hand, the works. She’s a demanding client who never paid on time. Say so with a wry smile. Spirits, apparently, don’t use banks. Mourn her as a loyal craftsman, not a creditor."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -419,7 +419,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Every miracle is a wire, a mirror or a cousin in a cupboard."
+            "a": "Pull a coin from behind the accuser’s ear and look wounded. Then change the subject: every miracle is a wire, a mirror or a cousin in a cupboard. Being accused isn’t being caught, so stay smooth, keep on shuffling and give absolutely nothing away."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -427,7 +427,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You can escape from a locked trunk in under a minute. Getting in is the hard part. You never reveal how a trick works. Not even to your mother. Especially not to your mother."
+            "a": "Yes: card tricks, escape trunks, a pet rabbit named Gerald. You can escape from a locked trunk in under a minute. Getting in is the hard part. Make up what you like, as long as no clue or time changes. Never reveal how a trick works."
           }
         ]
       },
@@ -441,7 +441,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Fumble charmingly. If anyone asks about the engagement, blush and apologise to the nearest cushion. A nervous heir is a believable heir. But don’t invent a new story. Your clues and your times stay exactly as written, however flustered you get."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -450,7 +450,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: At 9:40 you visited Madame in Compartment 7, then walked through the lounge. You spent the rest of the evening in Compartment 8 next door, until Mr. Brandt shouted."
+            "a": "Say it nervously, and apologise to the furniture: at 9:40 you visited Madame in Compartment 7, then walked through the lounge. You spent the rest of the evening in Compartment 8, next door, until Mr. Brandt shouted. Say “sorry” to the door on your way out."
           },
           {
             "q": "Do I know the victim well?",
@@ -458,7 +458,7 @@
               "briefs",
               "room"
             ],
-            "a": "Madame Varga passes on advice from your late uncle. He was a terrible man in life, but in death he’s wonderfully supportive. Say as much or as little about it as you like."
+            "a": "Madame Varga passes on advice from your late uncle. He was a terrible man in life, but in death he’s wonderfully supportive. Say you leaned on her, a lot, and look lost without her. Uncle Percy speaks through her every Tuesday. It’ll be a quiet Tuesday."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -466,7 +466,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Uncle Percy speaks through Madame every Tuesday. He’s much nicer dead."
+            "a": "Gasp, apologise to the accuser, apologise to the table, apologise to the draught. Then change the subject: Uncle Percy speaks through Madame every Tuesday, and he’s much nicer dead. Being accused isn’t being caught, so stay flustered and keep apologising."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -474,7 +474,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You’ve crashed three motorcars, all of them into the same hedge. You inherited a racehorse, a castle in Wales and every one of your uncle’s grudges."
+            "a": "Yes: motor racing, a hedge you have strong feelings about, a racehorse with a regrettable name. You’ve crashed three motorcars, all into the same hedge. Make up what you like, as long as no clue or time changes. Apologise to the hedge."
           }
         ]
       },
@@ -488,7 +488,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Be gruff and suspicious. If anyone asks about your trunk, check your watch and say it’s just coats, which is almost true. Mutter about the weather. But don’t invent a new story. Your clues and your times stay exactly as written."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -497,7 +497,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: After dinner you checked your trunk, then smoked in the sleeping-car corridor. When the lights came back you went forward toward the lounge. You ran to Compartment 7 when Mr. Brandt shouted."
+            "a": "Say it clipped: after dinner you checked your trunk, then smoked in the sleeping-car corridor. When the lights came back you went forward toward the lounge. When Mr. Brandt shouted you ran to Compartment 7. Check your watch before you start, and again when you finish."
           },
           {
             "q": "Do I know the victim well?",
@@ -505,7 +505,7 @@
               "briefs",
               "room"
             ],
-            "a": "You met Madame Varga at dinner tonight. She told you your aura was “beige”. You haven’t recovered. Say as much or as little about it as you like."
+            "a": "You met Madame Varga at dinner tonight, and she told you your aura was “beige”. You haven’t recovered. Say that with dignity. You told her that her fur collar was rabbit, and she took it badly. Say you’re sorry now, and slightly more sorry about the beige."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -513,7 +513,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Snow in the Alps is never an accident. Somebody always profits."
+            "a": "Check your watch, glare at the weather and say “Ridiculous.” Then change the subject: snow in the Alps is never an accident, and somebody always profits. Being accused isn’t being caught, so stay gruff, keep your coat on and try not to sweat. You’re wearing mink."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -521,7 +521,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You can tell mink from rabbit blindfolded, by touch alone. It’s less useful than it sounds. You’ve crossed the Alps by train forty times and never once enjoyed the view."
+            "a": "Yes: mink-spotting, a long feud with the Swiss, a love of timetables. You can tell mink from rabbit blindfolded, by touch alone. It’s less useful than it sounds. Make up what you like, as long as no clue or time changes."
           }
         ]
       }
