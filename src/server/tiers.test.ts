@@ -152,6 +152,8 @@ describe("test payments", () => {
   it("only exists when PAYMENTS_MODE=test", () => {
     expect(providerFor({})).toBeNull();
     expect(providerFor({ PAYMENTS_MODE: "test" })).toBe(testProvider);
+    expect(providerFor({ PAYMENTS_MODE: "test", VERCEL_ENV: "production" })).toBeNull();
+    expect(providerFor({ PAYMENTS_MODE: "test", VERCEL_ENV: "preview" })).toBe(testProvider);
     expect(providerFor({ PAYMENTS_MODE: "live" })).toBeNull(); // Stripe not plugged in yet
   });
   it("sends the buyer to the local test page", async () => {
@@ -159,6 +161,7 @@ describe("test payments", () => {
   });
   it("grants a 7-day pass once, however many times it is pressed", async () => {
     const env = { PAYMENTS_MODE: "test" };
+    expect(await completeTestCheckout({ ...env, VERCEL_ENV: "production" }, "u1", uuid, grant)).toBe("refused");
     expect(await completeTestCheckout(env, "u1", uuid, grant)).toBe("granted");
     expect(await completeTestCheckout(env, "u1", uuid, grant)).toBe("already");
     expect(seen.size).toBe(1);

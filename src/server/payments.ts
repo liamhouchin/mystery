@@ -34,8 +34,12 @@ export const testProvider: PaymentProvider = {
 export const stripeStub: PaymentProvider | null = null;
 
 type Env = Record<string, string | undefined>;
+
+/** Test checkout never runs on the live site, even if PAYMENTS_MODE=test is set there: anyone could grant a pass. */
+const isTestMode = (env: Env) => env.PAYMENTS_MODE === "test" && env.VERCEL_ENV !== "production";
+
 export function providerFor(env: Env = process.env): PaymentProvider | null {
-  if (env.PAYMENTS_MODE === "test") return testProvider;
+  if (isTestMode(env)) return testProvider;
   if (env.PAYMENTS_MODE === "live") return stripeStub;
   return null;
 }
@@ -48,7 +52,7 @@ export async function completeTestCheckout(
   env: Env, profileId: string | null, checkoutId: unknown,
   grant: (g: VerifiedGrant) => Promise<{ created: boolean; mine: boolean }>,
 ): Promise<"granted" | "already" | "refused"> {
-  if (env.PAYMENTS_MODE !== "test" || !profileId) return "refused";
+  if (!isTestMode(env) || !profileId) return "refused";
   if (typeof checkoutId !== "string" || !/^[0-9a-f-]{36}$/.test(checkoutId)) return "refused";
   const r = await grant({ profileId, checkoutId: "test_" + checkoutId, provider: "test", days: PASS_PRODUCT.days });
   return r.created ? "granted" : r.mine ? "already" : "refused";
