@@ -53,11 +53,12 @@ function SavedPhoto({ code, id }: { code: string; id: string }) {
 
 export function Portrait({ look, code, preview }: { look: Appearance; code?: string; preview?: string }) {
   return (
-    <span className="portrait" aria-hidden="true" style={{
+    <span className="portrait" aria-hidden="true" data-print={look.portrait} style={{
       backgroundPosition: `${(look.portrait % 4) * 100 / 3}% ${Math.floor(look.portrait / 4) * 100}%`,
     }}>
       {preview ? <Photo data={preview} /> : code && look.selfieId &&
         <SavedPhoto key={look.selfieId} code={code} id={look.selfieId} />}
+      <span className="portrait-light" />
       {look.accessory > 0 && <ObjectPhoto index={look.accessory - 1} />}
     </span>
   );

@@ -21,3 +21,6 @@
 - 2026-12-21: A full security review and its fixes come before the paywall and before real users. Plan in NEXT-PLAN.md.
 - 2026-12-21: Give the location illustration clear space. Timing sits beside Continue beneath the picker. The three design studies are local previews, with the same cast choices and no game data.
 - 2026-12-21: Liam chose Linen Paper for immediate and planned setup. Keep the dark setting picker and illustrated scenes.
+
+## 2026-12-21 — Illustrated cast and profile navigation
+Use the Storybook Noir print unchanged beneath paper grain. Only featured portraits and the wardrobe preview get candlelight and dust. Reflections belong to illustrations only. Respect reduced motion. Reuse the verified account for the profile header and load independent lists and pass status together.

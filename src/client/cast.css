@@ -12,9 +12,81 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: url(/art/portraits.webp) 0 0 / 400% 200%;
+  background: url(/art/portraits.webp?v=noir) 0 0 / 400% 200%;
   background-position: inherit;
-  filter: url(#portrait-warmth);
+}
+/* Keep the print fixed. Grain sits above both the illustration and a saved photo. */
+.portrait { isolation: isolate; }
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: url(/art/paper-grain.svg) repeat;
+  mix-blend-mode: overlay;
+  opacity: .16;
+}
+.spotlight .portrait::after { opacity: .42; }
+.portrait .object-photo { z-index: 1; }
+
+/* Reflections are registered to the eight prints, never to a player's selfie. */
+.portrait[data-print="0"] { --glint: 62% 38%; --phase: -3s; }
+.portrait[data-print="1"] { --glint: 36% 59%; --phase: -1s; }
+.portrait[data-print="2"] { --glint: 46% 39%; --phase: -6s; }
+.portrait[data-print="3"] { --glint: 72% 52%; --phase: -4s; }
+.portrait[data-print="4"] { --glint: 40% 58%; --phase: -7s; }
+.portrait[data-print="5"] { --glint: 61% 32%; --phase: -5s; }
+.portrait[data-print="6"] { --glint: 38% 57%; --phase: -2s; }
+.portrait[data-print="7"] { --glint: 53% 31%; --phase: -8s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Motion is reserved for featured portraits and the active wardrobe preview. */
+  :is(.spotlight, .selfie-picker) .portrait-light {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 0 54%, #ffa94865, #ffb35a24 38%, transparent 75%);
+    animation: lamplight 5.6s ease-in-out var(--phase) infinite;
+  }
+  :is(.spotlight, .selfie-picker) .portrait-light::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* A few motes catch the light along the edges. */
+    background:
+      radial-gradient(circle at 9% 62%, #ffdd95 0.5px, transparent 1.6px),
+      radial-gradient(circle at 18% 38%, #ffc976 0.4px, transparent 1.3px),
+      radial-gradient(circle at 83% 31%, #fff0c4 0.5px, transparent 1.4px),
+      radial-gradient(circle at 89% 75%, #ffdb91 0.6px, transparent 1.5px);
+    animation: dust-rise 7s ease-in-out var(--phase) infinite;
+  }
+  :is(.spotlight, .selfie-picker) .portrait-light::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--glint), #fffcda .25%, #ffd693a3 1.1%, transparent 4.5%);
+    animation: reflection 8.7s ease-in-out var(--phase) infinite;
+  }
+  .selfie + .portrait-light::after { display: none; }
+}
+@keyframes lamplight {
+  0%, 100% { opacity: .32; }
+  23%, 39% { opacity: .82; }
+  31%, 78% { opacity: .46; }
+  64% { opacity: .95; }
+}
+@keyframes dust-rise {
+  0% { transform: translate(-3%, 12%); opacity: 0; }
+  28%, 72% { opacity: .94; }
+  55% { transform: translate(2%, -2%); }
+  100% { transform: translate(0, -15%); opacity: 0; }
+}
+@keyframes reflection {
+  0%, 26%, 55%, 100% { opacity: 0; }
+  38% { opacity: 1; }
 }
 .object-photo {
   background-image: url(/art/objects.webp);

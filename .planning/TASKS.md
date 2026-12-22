@@ -45,3 +45,4 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 - [ ] Single-player mode research
 - [ ] Setting visibility and three mobile studies, tested locally, awaiting review (owner: codex, codex/setting-layout)
 - [ ] Linen Paper applied to both setup modes, tested locally (owner: codex, codex/setting-layout)
+- [ ] Grainy illustrated cast, candlelight motion and responsive profile navigation, tested locally (owner: codex, codex/setting-layout)

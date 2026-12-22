@@ -5,7 +5,8 @@ import { accountStatus } from "@/server/entitlements";
 import { PASS_PRICE_USD, WRITTEN_PER_WINDOW, enforcing } from "@/server/tiers";
 import { Button, Notice, Panel, Problem, Wordmark } from "@/client/ui";
 import { problemMessage } from "@/lib/auth-errors";
-import { AccountSlot } from "../account-slot";
+import { AccountControlView } from "@/client/account-control";
+import { accountControlState } from "@/lib/account-control";
 import { accountAction } from "./actions";
 
 /** Parties you're hosting: open any of them from here to manage it, on any device. */
@@ -20,15 +21,17 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const room = roomCode(q.room);
   const user = await currentUser();
   const hasSeat = room && (await cookies()).has("mystery_" + room);
-  const status = user ? await accountStatus(user.id) : null;
-  const history = user ? await database().from("game_results")
-    .select("id,title,played_at,setting_name,my_role,culprit,caught,players,was_right")
-    .eq("profile_id", user.id).order("played_at", { ascending: false }).limit(100) : null;
-  const parties = user ? await hostedParties(user.id) : null;
+  const [status, history, parties] = user ? await Promise.all([
+    accountStatus(user.id),
+    database().from("game_results")
+      .select("id,title,played_at,setting_name,my_role,culprit,caught,players")
+      .eq("profile_id", user.id).order("played_at", { ascending: false }).limit(100),
+    hostedParties(user.id),
+  ]) : [null, null, null];
   return <main className="page">
     <header className="page-head">
       <Link href="/" aria-label="Home"><Wordmark /></Link>
-      <AccountSlot />
+      <AccountControlView state={accountControlState(accountsEnabled(), user)} />
     </header>
     <Link className="back" href={room ? "/g/" + room : "/"}>{room ? "← Back to game" : "← Home"}</Link>
     <h1 className="font-display">{user ? "Your profile" : "Save your games"}</h1>

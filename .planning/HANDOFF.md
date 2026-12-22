@@ -11,3 +11,4 @@
 - Home palette and UI flow pending. Security and map proposals remain on the wardrobe branch. No merge approved.
 - Local codex/setting-layout based on claude/ui-pass 800bf94. See local main HANDOFF for current release. Setting layout tested at five sizes, 424 tests, types, lint and build passed. No push.
 - Compare the three styles in mystery-codex/.planning/design/card-studies/index.html. The gallery uses fictional preview text and the alternate illustrated portrait sheet. Liam chose Storybook Noir and Linen Paper. Both setup modes verified at 320, 390 and 1420px. 424 tests, types, lint and build passed.
+- Local illustrated cast and profile update on codex/setting-layout. Gallery portraits.html on 3191. Mobile editor, reduced motion, Home return, 425 tests, types, lint and build passed. Signed-in latency needs a live measurement.
