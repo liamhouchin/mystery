@@ -156,6 +156,12 @@ describe("test payments", () => {
     expect(providerFor({ PAYMENTS_MODE: "test", VERCEL_ENV: "preview" })).toBe(testProvider);
     expect(providerFor({ PAYMENTS_MODE: "live" })).toBeNull(); // Stripe not plugged in yet
   });
+  it("disables test grants on standalone production builds", async () => {
+    const env = { PAYMENTS_MODE: "test", NODE_ENV: "production" };
+    expect(providerFor(env)).toBeNull();
+    expect(await completeTestCheckout(env, "u1", uuid, grant)).toBe("refused");
+    expect(providerFor({ ...env, VERCEL_ENV: "preview" })).toBe(testProvider);
+  });
   it("sends the buyer to the local test page", async () => {
     expect(await testProvider.createCheckout({ id: "u" }, PASS_PRODUCT)).toMatch(/^\/account\/checkout\?product=pass-7d&c=/);
   });
@@ -173,6 +179,7 @@ describe("test payments", () => {
     expect(await completeTestCheckout({ PAYMENTS_MODE: "live" }, "u1", uuid, spy)).toBe("refused");
     expect(await completeTestCheckout({ PAYMENTS_MODE: "test" }, null, uuid, spy)).toBe("refused");
     expect(await completeTestCheckout({ PAYMENTS_MODE: "test" }, "u1", "../x", spy)).toBe("refused");
+    expect(await completeTestCheckout({ PAYMENTS_MODE: "test" }, "u1", "-".repeat(36), spy)).toBe("refused");
     expect(spy).not.toHaveBeenCalled();
   });
   it("does not hand one buyer's pass to another", async () => {

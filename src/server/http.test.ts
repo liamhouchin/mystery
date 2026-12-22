@@ -37,3 +37,18 @@ it("expires seat cookies after seven days", async () => {
     vi.unstubAllGlobals();
   }
 });
+
+it("bounds JSON by actual bytes even without a content length", async () => {
+  const { body, guard, respond } = await import("./http");
+  const request = (n: number) => new Request("http://localhost/", {
+    method: "POST", body: JSON.stringify({ name: "é".repeat(n) }),
+  });
+  expect(await body(request(4))).toEqual({ name: "éééé" });
+  const response = await guard(async () => respond({ ok: true, value: await body(request(9000)) }));
+  expect(response.status).toBe(413);
+});
+
+it("keeps errors out of caches too", async () => {
+  const { respond } = await import("./http");
+  expect(respond({ ok: false, error: "not_found" }).headers.get("cache-control")).toBe("no-store");
+});

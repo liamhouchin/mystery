@@ -46,12 +46,33 @@ export function creatorKey(req: Request): string {
   return createHmac("sha256", key || localKey).update("creator:" + ip).digest("hex").slice(0, 32);
 }
 
-export async function body(req: Request): Promise<Record<string, unknown>> {
+class TooLarge extends Error {}
+
+export async function body(req: Request, limit = 16_384): Promise<Record<string, unknown>> {
+  if (Number(req.headers.get("content-length")) > limit) throw new TooLarge();
+  const reader = req.body?.getReader();
+  if (!reader) return {};
+  const decoder = new TextDecoder();
+  let size = 0;
+  let json = "";
   try {
-    const b = await req.json();
-    return b && typeof b === "object" ? (b as Record<string, unknown>) : {};
-  } catch {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) {
+        void reader.cancel().catch(() => {});
+        throw new TooLarge();
+      }
+      json += decoder.decode(value, { stream: true });
+    }
+    const parsed = JSON.parse(json + decoder.decode());
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch (error) {
+    if (error instanceof TooLarge) throw error;
     return {};
+  } finally {
+    reader.releaseLock();
   }
 }
 
@@ -83,7 +104,7 @@ const STATUS: Record<ErrorCode, number> = {
 
 export function respond<T>(r: Result<T>): NextResponse {
   if (r.ok) return NextResponse.json(r.value, { headers: { "Cache-Control": "no-store" } });
-  return NextResponse.json({ error: r.error, message: ERROR_COPY[r.error] }, { status: STATUS[r.error] });
+  return NextResponse.json({ error: r.error, message: ERROR_COPY[r.error] }, { status: STATUS[r.error], headers: { "Cache-Control": "no-store" } });
 }
 
 /** Unexpected failures: log the detail, tell the phone nothing about the story. */
@@ -91,15 +112,18 @@ export async function guard(fn: () => Promise<NextResponse>): Promise<NextRespon
   try {
     return await fn();
   } catch (e) {
+    if (e instanceof TooLarge) return NextResponse.json({
+      error: "bad_request", message: "That’s too large. Try a smaller upload.",
+    }, { status: 413, headers: { "Cache-Control": "no-store" } });
     if (e instanceof HostingDenied) return respond({ ok: false, error: e.reason });
     if (e instanceof StorageNotConfigured) {
       console.error(e.message);
       return NextResponse.json({
         error: "storage_unavailable",
         message: "Game storage isn’t configured on this server.",
-      }, { status: 503 });
+      }, { status: 503, headers: { "Cache-Control": "no-store" } });
     }
     console.error("Game request failed", e instanceof Error ? e.name : typeof e, (e as { code?: unknown })?.code ?? "");
-    return NextResponse.json({ error: "server", message: "Something went wrong in the house. Try again." }, { status: 500 });
+    return NextResponse.json({ error: "server", message: "Something went wrong in the house. Try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
