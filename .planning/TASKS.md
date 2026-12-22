@@ -44,3 +44,4 @@ Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 - [ ] Character art in Blender (archetypes first, for the ad and landing page)
 - [ ] Single-player mode research
 - [ ] Setting visibility and three mobile studies, tested locally, awaiting review (owner: codex, codex/setting-layout)
+- [ ] Linen Paper applied to both setup modes, tested locally (owner: codex, codex/setting-layout)

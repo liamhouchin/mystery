@@ -119,16 +119,37 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
   padding: clamp(18px, 3vw, 32px);
   margin: max(18px, 3svh) auto auto;
   text-align: left;
-  background: #241c17f2;
-  border-radius: var(--panel-radius);
-  border: 1px solid #d8c6a538;
-  box-shadow: 0 20px 60px #0005;
+  color-scheme: light;
+  color: #30201b;
+  background: linear-gradient(108deg, #f7eace, #ecd7b5);
+  border-radius: 7px;
+  border: 1px solid #fbeac9;
+  border-top: 5px solid #942f30;
+  box-shadow: 0 22px 48px #190c0f60;
 }
 .case-details h1 { font-size: 36px; margin-top: 6px; }
 .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .case-details .segmented label { min-width: 0; }
 .case-details .segmented label:has(:focus-visible) { outline-offset: -2px; }
-.story-choice:has(:checked) { background: #3b2326; border-color: #a88a52; }
+.case-details .field-label { color: #38251e; }
+.case-details .eyebrow, .case-details a { color: #902d2c; }
+.case-details :is(.field, .segmented, .story-choice) {
+  background: #fff8e780;
+  color: #33221d;
+  border-color: #aa906d;
+}
+.case-details .text-muted, .case-details .field::placeholder { color: #694f3f; }
+.case-details .field:focus { border-color: #7e2420; }
+.case-details :focus-visible, .case-details label:has(input[type=radio]:focus-visible) {
+  outline-color: #7e2420;
+}
+.case-details .story-choice:has(:checked) {
+  background: #fff4df;
+  border-color: #802f32;
+  box-shadow: inset 0 0 0 1px #802f32;
+}
+.case-details .story-choice:has(:disabled) { opacity: 1; cursor: default; background: transparent; }
+.case-details [role=alert] { background: #f7d4bc; color: #702022; }
 @media (max-aspect-ratio: 1/1) {
   .scenery > div {
     bottom: auto;
@@ -161,15 +182,20 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
   .scene-thumb { max-height: 54px; width: 100%; }
   .scenery::after { background: linear-gradient(#17151399, transparent 15%, #171513ee 52%); }
 }
-.setup .primary-action:enabled {
+.locations .primary-action:enabled {
   background: #692f35;
   color: #eee5d5;
   box-shadow: inset 0 0 0 1px #d8c6a52e, 0 6px 18px #0005;
 }
-.case-details fieldset.story-choices label {
+.case-details .choice:has(:checked), .case-details .primary-action {
+  background: #802f32;
+  color: #fff4df;
+}
+.case-details .primary-action { box-shadow: 0 6px 18px #0003; }
+.case-details .story-choice {
   padding: 12px 14px;
   cursor: pointer;
-  accent-color: #edc58a;
+  accent-color: #802f32;
 }
 .story-choices input { flex-shrink: 0; width: 16px; height: 16px; }
 /* Keep the subject above the heading when the art fills the landscape viewport. */
