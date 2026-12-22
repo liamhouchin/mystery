@@ -111,7 +111,7 @@ section.rounded-md, details.rounded-md, .opening dialog[open] {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(#130e0bc9, #130e0b44 30%, transparent 49%, #191513 98%);
+  background: linear-gradient(#130e0b99, #130e0b1f 28%, transparent 52%, #191513 98%);
 }
 .case-board .player-bar {
   margin-bottom: calc(var(--sky) * .72 - 66px);

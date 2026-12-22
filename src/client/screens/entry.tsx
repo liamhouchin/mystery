@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { View } from "@/server/view";
 import { api, getToken, setPending, setToken } from "../api";
-import { Board, Button, Field, Hint, Label, Panel, Problem, Title, TopBar, Turning } from "../ui";
+import { Board, Button, Field, Hint, Label, Panel, Problem, Sheet, Title, TopBar, Turning } from "../ui";
 
 type Base = Extract<View, { auth: "none" }>;
 
@@ -31,18 +31,23 @@ export function JoinScreen({ v, onDone }: { v: Base; onDone: () => void }) {
   return (
     <Board settingName={v.settingName}>
       <TopBar right={v.settingName.toUpperCase()} />
-      <Title sub={`A murder mystery for tonight. ${v.victimName} is about to die, and one of you did it.`}>You&apos;re invited</Title>
       <ExitNotice v={v} />
-      <Button onClick={() => setReturning(true)} disabled={busy}>Already joined?</Button>
-      {full ? (
-        <Problem>The table is full. Eight guests at most.</Problem>
-      ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          <Field id="guest-name" label="Your first name" value={name} onChange={setName} maxLength={24} autoFocus autoCapitalize="words" />
-          <Problem>{problem}</Problem>
-          <Button kind="primary" type="submit" disabled={busy}>Join</Button>
-        </form>
-      )}
+      <Sheet label={`Invitation · ${v.settingName}`}>
+        <h1 className="m-0 font-display text-[38px] font-bold leading-[1.05] tracking-[-0.01em]">You&apos;re invited</h1>
+        <p className="m-0 text-base leading-relaxed text-ink-soft">
+          A murder mystery for tonight. {v.victimName} is about to die, and one of you did it.
+        </p>
+        {full ? (
+          <p className="m-0 font-semibold">The table is full. Eight guests at most.</p>
+        ) : (
+          <form onSubmit={submit} className="mt-2 flex flex-col gap-4">
+            <Field id="guest-name" label="Your first name" value={name} onChange={setName} maxLength={24} autoFocus autoCapitalize="words" paper />
+            <Problem>{problem}</Problem>
+            <Button kind="primary" type="submit" disabled={busy}>Join</Button>
+          </form>
+        )}
+      </Sheet>
+      <Button onClick={() => setReturning(true)} disabled={busy}>Already joined? Get your seat back</Button>
       <GuestList names={v.guests.map((g) => g.name)} />
     </Board>
   );
