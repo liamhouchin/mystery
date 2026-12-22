@@ -24,3 +24,5 @@
 - 2026-12-22: Liam chose https://playwhodini.vercel.app for production. Invite links follow the host browser origin.
 
 - 2026-12-22: Use the configured mystery_game Vercel project for playwhodini. Keep the original account callback and eight-digit Supabase email codes.
+
+- 2026-12-22: In #21, planning defaults to an available ready-made case. Custom stories keep RSVPs. Preview images use preset art and omit personal details.

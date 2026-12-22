@@ -1,5 +1,7 @@
 # Handoff
 2026-12-22 Codex
+- Review #21 on codex/mobile-invites first. Ready-made cards, mobile setup and previews for planned and live games. Not merged. Coordinate overlapping metadata with #19.
+- 432 tests, types, lint, build, dev and WebKit and Chrome mobile checks passed. Test iMessage with a fresh code after deploy.
 - Production is Vercel mystery_game. playwhodini and mysterygame-azure share games. mystery-wheat redirects to playwhodini. Avoid the empty mystery project.
 - Supabase site URL and callbacks updated. PR #20 merged for eight-digit email codes. Verify real email delivery and authenticated Google return with Liam.
 - Stop on #19. Reconcile src/client/ui.tsx and src/client/screens/entry.tsx with main before retrying. Preserve account access, Notice and existing field behavior.

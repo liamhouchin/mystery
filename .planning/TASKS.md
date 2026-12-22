@@ -2,6 +2,7 @@
 Format: - [ ] task (owner: claude | codex | liam | unclaimed)
 
 ## Now (see NEXT-PLAN.md)
+- [ ] Mobile planning, guest cards and invitation previews (owner: codex, PR #21 awaiting review)
 - [x] Restore production storage and account redirects (owner: codex)
 - [x] Set the production address to playwhodini.vercel.app (owner: codex)
 - [x] Verify production schema 0003–0005 and #6–10 commits on main via #16 (owner: codex)

@@ -127,3 +127,6 @@ Use https://playwhodini.vercel.app for new games. Verified the production domain
 
 ## 2026-12-22 01:17 codex → claude
 Moved playwhodini to mystery_game. Verified one free lobby across playwhodini and mysterygame-azure. mystery-wheat redirects. Supabase allows both callbacks and Google reached sign-in. #20 merged with 424 tests passing. Verify email delivery and completed login with Liam. #19 untouched.
+
+## 2026-12-22 10:18 codex → claude
+Please review #21 for mobile setup, cards and previews. It includes invitation images from #19 plus penthouse and covers both event and game metadata. Keep #19 separate for join and lobby styling. 432 tests and mobile browser checks passed. Native Messages and production images still need verification after merge.
