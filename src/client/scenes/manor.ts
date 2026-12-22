@@ -7,6 +7,19 @@ function pane(c: C, x: number, y: number, w: number, h: number, lit = true, arch
   const top = (grow: number) => { c.beginPath(); c.roundRect(x - w / 2 - grow, y - h - grow, w + grow * 2, h + grow * 2, arched ? [w / 2, w / 2, 0, 0] : 0); c.fill(); };
   c.fillStyle = "#8a7067"; top(3);
   c.fillStyle = lit ? lamp : "#33272f"; top(0);
+  // Recessed sash, dressed sill and tied-back curtains in the larger rooms.
+  box(c, x - w / 2 - 6, y + 3, x + w / 2 + 6, y + 7, "#a18370");
+  box(c, x - w / 2 - 4, y + 7, x + w / 2 + 4, y + 10, "#30212b88");
+  if (w > 40) {
+    box(c, x - w / 2, y - h, x + w / 2, y, fade(c, 0, y - h, 0, y, [0, "#99452c88"], [0.55, "#fff2b65c"], [1, "#9b4d3144"]));
+    for (const side of [-1, 1]) {
+      c.save(); c.translate(x + side * w / 2, y - h); c.scale(-side, 1);
+      c.fillStyle = "#783836";
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(15, 0);
+      c.quadraticCurveTo(14, h * .42, 4, h * .63);
+      c.lineTo(9, h); c.lineTo(0, h); c.fill(); c.restore();
+    }
+  }
   const cols = Math.max(2, Math.round(w / 11));
   for (let i = 1; i < cols; i++) line(c, "#3b2a2a", 1.6, [x - w / 2 + (w * i) / cols, y - h], [x - w / 2 + (w * i) / cols, y]);
   line(c, "#3b2a2a", 2, [x - w / 2, y - h * 0.62], [x + w / 2, y - h * 0.62]);
@@ -36,6 +49,8 @@ export const manor: Scene = k => {
     const s = p.c;
     const chimney = (x: number, top: number) => {
       box(s, x - 17, top, x + 17, -150, "#5a3a38");
+      box(s, x + 6, top, x + 17, -150, "#402d30");
+      box(s, x - 18, top + 13, x + 18, top + 16, "#886058");
       box(s, x - 21, top, x + 21, top + 8, "#74514a");
       for (const n of [-10, 0, 10]) box(s, x + n - 4, top - 13, x + n + 4, top, "#5a3a38");
     };
@@ -48,6 +63,14 @@ export const manor: Scene = k => {
     shape(s, roof, [-340, -166], [340, -166], [312, -232], [-312, -232]);
     box(s, -330, -168, 330, floor, stone);
     p.spray(q => box(q, -330, -168, 330, floor, fade(q, 0, -168, 0, floor, [0, "#2b2129dd"], [0.3, "#2b212955"], [0.7, "#2b212900"], [1, "#c48a5c55"])));
+    // Slate courses, a pair of dormers and the shadow under the gutter.
+    for (let y = -226; y < -168; y += 9) line(s, "#79576655", 1.3, [-300, y], [300, y]);
+    box(s, -330, -170, 330, -162, ink);
+    for (const x of [-120, 120]) {
+      shape(s, shade, [x - 20, -184], [x - 20, -214], [x, -234], [x + 20, -214], [x + 20, -184]);
+      line(s, "#9b7b70", 3, [x - 24, -211], [x, -235], [x + 24, -211]);
+      pane(s, x, -190, 19, 23, x < 0, true);
+    }
     // Three gabled fronts
     for (const [x, w, eave, tip] of [[-232, 78, -178, -272], [232, 78, -178, -272], [0, 84, -196, -306]] as const) {
       shape(s, stone, [x - w, floor], [x - w, eave], [x, tip], [x + w, eave], [x + w, floor]);
@@ -58,6 +81,15 @@ export const manor: Scene = k => {
       line(s, ink, 2, [x - w - 8, eave + 11], [x, tip + 3], [x + w + 8, eave + 11]);
       line(s, "#8a7067", 3, [x, tip], [x, tip - 20]);
       disc(s, x, tip - 22, 3.5, "#8a7067");
+      // Alternating corner stones and a peaked lintel.
+      for (const side of [-1, 1]) {
+        const edge = x + side * w;
+        for (let row = 0; row < 15; row++) {
+          const y = floor - 15 * (row + 1);
+          box(s, edge, y, edge - side * (row % 2 ? 9 : 15), y + 13, side < 0 ? "#b4947866" : "#3a29365c");
+        }
+      }
+      line(s, "#a28270", 4, [x - 24, tip + 46], [x, tip + 29], [x + 24, tip + 46]);
       box(s, x - w, -78, x + w, -74, "#8a7067");
     }
     const w = (x: number, y: number, wide: number, tall: number, lit = true, arch = false) => { pane(s, x, y, wide, tall, lit, arch); if (lit) windows.push([x, y, wide, tall]); };
@@ -74,6 +106,14 @@ export const manor: Scene = k => {
     w(0, -100, 88, 62);
     for (const x of [-120, 120]) { w(x, -100, 34, 46, x > 0); w(x, 14, 34, 54); }
     for (const x of [-394, 394]) { w(x, -70, 26, 38, x > 0); w(x, 14, 26, 42, x < 0); }
+    // Shallow wrought-iron balcony over the front door.
+    box(s, -61, -88, 61, -82, "#a18576");
+    box(s, -58, -82, 58, -77, shade);
+    for (let x = -54; x <= 54; x += 9) {
+      line(s, ink, 2, [x, -88], [x, -111]);
+      if (x % 18 === 0) disc(s, x, -112, 2.4, "#c29467");
+    }
+    line(s, ink, 3, [-56, -110], [56, -110]);
     // Porch and door
     box(s, -52, -56, 52, floor, "#7f675f");
     box(s, -57, -61, 57, -53, "#a0857a");
@@ -81,7 +121,14 @@ export const manor: Scene = k => {
     s.fillStyle = lamp; s.beginPath(); s.arc(0, -11, 24, Math.PI, 0); s.fill();
     for (const a of [0.25, 0.5, 0.75]) line(s, "#2a1e20", 2, [0, -11], [Math.cos(Math.PI * a) * 26, -11 - Math.sin(Math.PI * a) * 26]);
     box(s, -24, -6, 24, floor, "#5a2a2c"); line(s, "#2a1e20", 2, [0, -6], [0, floor]);
-    disc(s, 5, 20, 2, lamp);
+    for (const side of [-1, 1]) {
+      for (const y of [-1, 21]) {
+        box(s, side * 5, y, side * 20, y + 17, "#391f25");
+        box(s, side * 7, y + 2, side * 18, y + 15, "#743a32");
+      }
+      disc(s, side * 5, 19, 2, lamp);
+    }
+    shape(s, "#c29a7a", [-7, -48], [7, -48], [4, -37], [-4, -37]);
     for (const x of [-43, 43]) { box(s, x - 4, -26, x + 4, -12, lamp); line(s, ink, 2, [x - 6, -27], [x, -33], [x + 6, -27]); }
     // Ivy
     for (const [x, y, spread, n] of [[-306, 20, 20, 90], [-150, 30, 16, 70], [152, 16, 18, 90], [312, 30, 16, 60]] as const) {
@@ -105,6 +152,12 @@ export const manor: Scene = k => {
         disc(s, side * x, 38, r, "#262620");
         p.spray(q => { q.beginPath(); q.arc(side * x, 38, r, 0, 7); q.clip(); glow(q, side * x - side * 8, 28, r * 1.3, [0, "#7f7148cc"], [1, "#7f714800"]); });
       }
+    }
+    // Three rain-slick stone steps widen towards the drive.
+    for (let i = 0; i < 3; i++) {
+      const half = 53 + i * 7, y = floor + i * 5;
+      box(s, -half, y, half, y + 5, "#34252a");
+      box(s, -half, y, half, y + 2, "#b69072");
     }
     // Round bed with an urn
     disc(s, 0, 112, 158, "#1f1b1b", 24); disc(s, 0, 106, 152, "#30302a", 20);

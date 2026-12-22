@@ -88,7 +88,7 @@
   38% { opacity: 1; }
 }
 .object-photo {
-  background-image: url(/art/objects.webp);
+  background-image: url(/art/objects.webp?v=noir);
   background-size: 200% 200%;
 }
 .empty-seat {

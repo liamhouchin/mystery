@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><title>Set the scene · Storybook Noir</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#140f11;color:#ffe8ca;font:16px system-ui;margin:0}header,nav{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header{padding:14px;gap:16px}button{border:1px solid #c6976955;background:#251e1b;border-radius:6px;color:inherit;min-height:44px;font:inherit;padding:7px 11px;cursor:pointer}button[aria-pressed=true]{border-color:#e3be8d;background:#713135}img{display:block;margin:auto;max-width:100%;max-height:calc(100dvh - 80px)}section{display:flex;align-items:start;justify-content:center;gap:1.2vw;flex-wrap:wrap}section img{width:min(31.5vw,390px)}[hidden]{display:none}@media(max-width:680px){button{font-size:14px}img{max-height:none}section img{width:min(95%,390px)}}
+</style>
+<header><nav><button data-c="current">Original</button><button data-c="midnight">Midnight ink</button><button data-c="linen">Linen paper</button></nav><nav><button data-v="wide">Desktop</button><button data-v="phone">Phone</button><button data-v="all">Compare</button></nav></header>
+<img id="sample" alt="Ocean liner game setup"><section hidden><img src="setup-mobile-current.png" alt="Original"><img src="setup-mobile-midnight.png" alt="Midnight ink"><img src="setup-mobile-linen.png" alt="Linen paper"></section>
+<script>
+let view=innerWidth<680?'phone':'wide',color='linen'
+function show(){
+ document.querySelector('section').hidden=view!=='all'
+ const shot=document.getElementById('sample');shot.hidden=view==='all'
+ shot.src='setup-'+(view==='phone'?'mobile-':'')+color+'.png'
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view||view!=='all'&&b.dataset.c===color))
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.c){color=b.dataset.c;if(view==='all')view='phone'}else view=b.dataset.v;show()});show()
+</script></html>

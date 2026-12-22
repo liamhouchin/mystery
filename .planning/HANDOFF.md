@@ -6,3 +6,4 @@
 - Run 0011_event_cap then 0012_party_detective before deploying the adapter. Only tested on disposable local PostgreSQL. No hosted changes.
 - 434 tests, typecheck, lint, build, bundle check, 15 stories and eight-seat local walkthrough passed.
 - Next with approval, reconcile release branch and verify a scheduled signed-in party on staging. No Stripe work, paid generation, merge or deployment authorized.
+- Added earlier scene and envelope refinements and archived design studies. All checks repeated before feature branch push.

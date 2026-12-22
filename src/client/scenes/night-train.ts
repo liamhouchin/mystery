@@ -17,6 +17,34 @@ function wheel(c: C, x: number, y: number, r: number, turn: number, spokes: numb
   disc(c, x, y, r * 0.2, red);
 }
 
+// Side profiles drawn once into the carriage layers. Origin is at the sill.
+function passenger(c: C, x: number, sill: number, style: "bun" | "hat" | "waves" | "driver", facing: number, tilt: number) {
+  c.save();
+  c.translate(x, sill);
+  c.scale(facing, 1);
+  c.fillStyle = style === "driver" ? ink : "#2b1b19";
+  const fill = (d: string) => c.fill(new Path2D(d));
+  // Sloping coat shoulders, a neck, then the jaw and nose.
+  fill("M-11 0 Q-10 -7 -5 -9 Q-2 -10 -3 -16 L2 -15 Q1 -11 5 -9 Q10 -7 11 0 Z");
+  c.translate(0, -14);
+  c.rotate(tilt);
+  fill("M-3 2 C-4 -2 -7 -3 -5 -8 C-3 -13 5 -12 5 -6 L7 -3 L5.4 -2.6 Q5 1 3 1 L0 1 L-1 3 Z");
+  switch (style) {
+    case "hat":
+      fill("M-6 -7 Q-6 -15 -4 -15 Q-2 -14 3 -15 Q5 -15 6 -8 Q12 -8 10 -7 Q2 -5 -10 -6 Q-11 -7 -6 -7");
+      break;
+    case "bun":
+      fill("M-4 0 C-13 -1 -11 -8 -7 -8 Q-4 -15 3 -11 Q8 -8 4 -7 L-5 -3 Z");
+      break;
+    case "waves":
+      fill("M-4 1 Q-9 2 -7 -3 C-10 -10 -3 -15 4 -11 Q8 -8 5 -7 L-2 -4 Q-2 2 -4 1");
+      break;
+    case "driver":
+      fill("M-5 -6 Q-10 -11 -4 -12 L4 -13 Q8 -13 6 -9 L10 -8 Q9 -6 5 -7 Z");
+  }
+  c.restore();
+}
+
 /** Side-on to the train: it holds still in frame and the country goes by. */
 export const nightTrain: Scene = k => {
   const { c, L, R, T, B } = k;
@@ -105,7 +133,7 @@ export const nightTrain: Scene = k => {
     shape(s, ink, [-356, -166], [-354, -176], [-262, -176], [-258, -166]);
     s.fillStyle = lamp; s.beginPath(); s.roundRect(-332, -152, 24, 34, 3); s.fill();
     s.beginPath(); s.roundRect(-302, -152, 20, 34, 3); s.fill();
-    disc(s, -318, -132, 7, ink); box(s, -327, -128, -309, -118, ink); box(s, -328, -141, -308, -137, ink);
+    passenger(s, -320, -118, "driver", 1, 0.12);
     line(s, red, 2, [-338, -108], [-278, -108], [-272, -64], [-338, -64], [-338, -108]);
     // Running board, cylinder, buffer beam
     box(s, -276, -66, 0, -59, red);
@@ -121,7 +149,7 @@ export const nightTrain: Scene = k => {
     p.spray(q => box(q, -444, -124, -262, -40, fade(q, 0, -124, 0, -44, [0, "#aeb08f66"], [0.5, "#aeb08f00"], [1, "#0b0d0abb"])));
     line(s, red, 2, [-436, -114], [-366, -114], [-366, -52], [-436, -52], [-436, -114]);
   });
-  const car = k.layer(-306, -170, 6, -20, p => {
+  const carriage = (alternate: boolean) => k.layer(-306, -170, 6, -20, p => {
     const s = p.c;
     s.fillStyle = ink; s.beginPath(); s.roundRect(-300, -158, 300, 34, [16, 16, 0, 0]); s.fill();
     for (const x of [-250, -150, -50]) box(s, x - 9, -164, x + 9, -156, ink);
@@ -138,15 +166,16 @@ export const nightTrain: Scene = k => {
       s.fillStyle = lamp; s.beginPath(); s.roundRect(x, -128, 28, 38, 3); s.fill();
       shape(s, red, [x, -128], [x + 8, -128], [x + 2, -90], [x, -90]);
       shape(s, red, [x + 28, -128], [x + 20, -128], [x + 26, -90], [x + 28, -90]);
-      if (k.rand() < 0.5) {
-        disc(s, x + 14, -107, 4.6, "#241a18", 6);
-        shape(s, "#241a18", [x + 3, -90], [x + 5, -97], [x + 12, -101], [x + 16, -101], [x + 23, -97], [x + 25, -90]);
-        if (k.rand() < 0.4) { box(s, x + 6, -114, x + 22, -112, "#241a18"); box(s, x + 9, -119, x + 19, -112, "#241a18"); }
-      }
+      const seats = alternate
+        ? ["hat", null, "bun", "waves", null, "hat", null] as const
+        : ["waves", null, "hat", "bun", null, "waves", "hat"] as const;
+      const style = seats[i];
+      if (style) passenger(s, x + 14, -90, style, i % 2 ? -1 : 1, style === "waves" ? 0.28 : -0.06);
     }
     box(s, -300, -46, 0, -38, ink);
     box(s, -200, -40, -100, -28, ink);
   });
+  const car = carriage(false), otherCar = carriage(true);
   const beam = k.layer(0, -230, 620, 110, p => {
     p.spray(s => {
       shape(s, fade(s, 0, 0, 600, 0, [0, "#f0d49acc"], [0.3, "#e3c48a55"], [1, "#e3c48a00"]), [0, -5], [610, -150], [610, 100], [0, 5]);
@@ -181,7 +210,7 @@ export const nightTrain: Scene = k => {
     for (let i = 0; i < cars; i++) {
       const x = -452 - i * 312;
       for (const w of [-262, -222, -78, -38]) wheel(c, x + w, -15, 15, gone / 15, 6);
-      c.save(); c.translate(x, shake + Math.sin(t * 3 + i) * 0.8); car(); c.restore();
+      c.save(); c.translate(x, shake + Math.sin(t * 3 + i) * 0.8); (i % 2 ? otherCar : car)(); c.restore();
       line(c, ink, 5, [x - 2, -44], [x + 14, -44]);
     }
     for (const w of [-424, -400, -376]) wheel(c, w, -16, 16, gone / 16, 8);
