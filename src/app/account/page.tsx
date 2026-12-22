@@ -83,8 +83,8 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         </details>
       </> : q.verify ? <>
         <label htmlFor="otp" className="flex flex-col gap-1.5">
-          <span className="field-label">Enter the six digits in your email.</span>
-          <input id="otp" name="otp" className="field text-center font-mono text-2xl tracking-[.3em]" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />
+          <span className="field-label">Enter the eight digits in your email.</span>
+          <input id="otp" name="otp" className="field text-center font-mono text-2xl tracking-[.3em]" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} required />
         </label>
         <Button type="submit" kind="primary" name="intent" value="verify">Sign in</Button>
         <Link href={"/account?room=" + room} className="text-center text-muted underline underline-offset-4">Use another email</Link>
@@ -94,7 +94,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <span className="field-label">Email address</span>
           <input id="email" type="email" className="field" autoComplete="email" name="email" placeholder="you@example.com" required />
         </label>
-        <Button type="submit" kind="primary" name="intent" value="email">Send a six-digit code</Button>
+        <Button type="submit" kind="primary" name="intent" value="email">Send a eight-digit code</Button>
         <div className="divider" aria-hidden="true">or</div>
         <Button type="submit" formNoValidate name="intent" value="google">Continue with Google</Button>
       </>}
