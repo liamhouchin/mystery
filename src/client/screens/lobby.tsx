@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { JoinCode } from "../qr";
 import type { GuestScreenProps } from "../types";
 import { Board, Button, Hint, Label, Panel, Problem, Title, TopBar, Turning } from "../ui";
@@ -40,6 +41,7 @@ export function LobbyScreen({ v, act, busy, actionError }: GuestScreenProps) {
         <JoinCode code={v.code} />
       </div>
 
+      <TVLink code={v.code} />
       <details>
         <summary className="cursor-pointer">Remove a guest</summary>
         <div className="mt-2 flex flex-col gap-2">
@@ -111,5 +113,25 @@ export function GeneratingScreen({ v }: GuestScreenProps) {
         </Panel>
       </div>
     </Board>
+  );
+}
+
+function TVLink({ code }: { code: string }) {
+  const path = `/g/${code}/tv`;
+  const [label, setLabel] = useState("Copy link");
+  return (
+    <div className="flex items-center justify-between text-sm text-muted">
+      <a className="underline" href={path} target="_blank" rel="noopener noreferrer">Open the TV view</a>
+      <button type="button" className="py-2 underline" onClick={async () => {
+        const url = new URL(path, location.origin).href;
+        try {
+          await navigator.clipboard.writeText(url);
+          setLabel("Copied");
+          setTimeout(() => setLabel("Copy link"), 2000);
+        } catch {
+          window.prompt("Copy the TV link", url);
+        }
+      }}>{label}</button>
+    </div>
   );
 }
