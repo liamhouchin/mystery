@@ -19,3 +19,4 @@
 - 2026-12-21: Guests are offered an account when they scan in and can skip it. An account saves past games. Replaces "no accounts for guests".
 - 2026-12-21: Liam gets an admin role with unlimited games, and can grant free access to others.
 - 2026-12-21: A full security review and its fixes come before the paywall and before real users. Plan in NEXT-PLAN.md.
+- 2026-12-21: Shared game links preview the game's setting picture (public/og, cast picture for penthouse/custom) with 'You're invited'. The product name stays off the images; the page title carries it. The join form and host QR sit on paper cards for readability.
