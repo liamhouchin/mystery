@@ -10,13 +10,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  text-shadow: 0 2px 10px #000;
+  gap: 8px;
 }
 .setup header :is(a, button) {
   font-size: 14px;
-  line-height: 44px;
-  padding: 0 16px;
-  background: #17151399;
+  line-height: 42px;
+  padding: 0 14px;
+  background: #171513cc;
   border: 1px solid #ffffff40;
   border-radius: var(--control-radius);
 }
@@ -58,7 +58,20 @@
   font-weight: 700;
   text-wrap: balance;
 }
-.locations > div, .locations h1 { text-shadow: 0 2px 12px #000, 0 1px 4px #000; }
+.locations > div[aria-live] { text-shadow: 0 1px 3px #000c, 0 2px 14px #000a; }
+.locations h1.eyebrow { color: #d8c6a5; }
+/* The when-are-you-playing control sits on a solid backing so the art never fights the text. */
+.mode-picker {
+  width: 100%;
+  max-width: 360px;
+  padding: 12px;
+  border: 1px solid #d8c6a538;
+  border-radius: var(--panel-radius);
+  background: #171513e6;
+  backdrop-filter: blur(6px);
+  text-align: left;
+}
+.mode-picker .segmented { background: #292019; }
 .locations p {
   margin: 12px auto 0;
   font-size: clamp(15px, 2svh, 18px);
@@ -107,25 +120,10 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
   box-shadow: 0 20px 60px #0005;
 }
 .case-details h1 { font-size: 36px; margin-top: 6px; }
-.case-details select { min-height: 50px; }
-.case-details input { min-width: 0; }
 .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
-.case-details fieldset > div {
-  padding: 4px;
-  border-radius: var(--control-radius);
-  background: #171513;
-}
-.case-details fieldset label {
-  border-radius: calc(var(--control-radius) - 4px);
-  min-width: 0;
-  padding: 0;
-}
-.case-details fieldset label:has(:checked) {
-  background: #692f35;
-  color: #eee5d5;
-  box-shadow: inset 0 0 0 1px #d8c6a566;
-}
-.case-details fieldset label:has(:focus-visible) { outline-offset: -2px; }
+.case-details .segmented label { min-width: 0; }
+.case-details .segmented label:has(:focus-visible) { outline-offset: -2px; }
+.story-choice:has(:checked) { background: #3b2326; border-color: #a88a52; }
 @media (max-aspect-ratio: 1/1) {
   .scenery > div {
     bottom: auto;
@@ -145,7 +143,6 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
 @media (max-width: 480px) {
   .case-details { padding: 18px 14px; }
   .pair { gap: 10px; }
-  .case-details input { padding-inline: 10px; }
 }
 @media (max-width: 370px) {
   .pair { grid-template-columns: 1fr; }
@@ -161,12 +158,9 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
   color: #eee5d5;
   box-shadow: inset 0 0 0 1px #d8c6a52e, 0 6px 18px #0005;
 }
-.case-details :is(input, select) { background: #171513; border-color: #7a6a5a; }
-.case-details fieldset > div { border-color: #7a6a5a80; }
 .case-details fieldset.story-choices label {
   padding: 12px 14px;
   cursor: pointer;
   accent-color: #edc58a;
 }
 .story-choices input { flex-shrink: 0; width: 16px; height: 16px; }
-.case-details textarea { background: #171513; border-color: #7a6a5a; resize: vertical; }

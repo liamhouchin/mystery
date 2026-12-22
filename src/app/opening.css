@@ -97,20 +97,19 @@
   gap: 14px;
   border: 1px solid #feebcb73;
   border-radius: var(--control-radius);
-  background: #35251deb;
+  background: #171310cc;
   min-height: 54px;
   font-weight: 600;
   font-size: 17px;
   text-shadow: none;
 }
 .start-actions .host {
-  background: #812f34;
+  background: #692f35;
+  border-color: #d8c6a566;
   color: #fff1db;
-  box-shadow: 0 5px 26px #10080655;
 }
 .host span { font-size: 22px; }
 .start-actions > *:hover, .opening header button:hover { filter: brightness(1.16); }
-.start-menu small { color: #cfbea5; font-size: 14px; }
 .opening dialog {
   width: min(420px, 92vw);
   max-height: 92dvh;
@@ -136,6 +135,7 @@ body:has(.opening dialog[open]) { overflow: hidden; }
   .start-actions > * { flex: auto; min-height: 48px; }
   .opening .wordmark { font-size: 22px; gap: 6px; }
   .opening header button { font-size: 13px; padding-inline: 12px; }
+  .opening .header-actions { gap: 6px; }
 }
 @media (max-height: 700px) {
   .start-menu { gap: 8px; margin-top: 22svh; }

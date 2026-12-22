@@ -185,25 +185,39 @@ export function Button({
   kind = "secondary",
   disabled = false,
   type = "button",
+  name,
+  value,
+  formNoValidate,
 }: {
   children: ReactNode;
   onClick?: () => void;
-  kind?: "primary" | "secondary" | "light";
+  /** One primary per screen. Secondary is outlined, quiet is text only, danger is for deleting. */
+  kind?: "primary" | "secondary" | "light" | "quiet" | "danger";
   disabled?: boolean;
   type?: "button" | "submit";
+  name?: string;
+  value?: string;
+  formNoValidate?: boolean;
 }) {
   const look =
     kind === "primary"
       ? "primary-action border-0 bg-amber text-ink"
       : kind === "light"
         ? "border-0 bg-text text-desk"
-        : "border border-line-strong bg-desk text-text";
+        : kind === "quiet"
+          ? "border-0 bg-transparent text-muted underline underline-offset-4 hover:text-text"
+          : kind === "danger"
+            ? "border border-red bg-transparent text-[#ff918a]"
+            : "border border-line-strong bg-transparent text-text hover:bg-surface";
   return (
     <button
       type={type}
+      name={name}
+      value={value}
+      formNoValidate={formNoValidate}
       onClick={onClick}
       disabled={disabled}
-      className={`min-h-[52px] w-full rounded-md px-4 font-sans text-base font-semibold transition-opacity disabled:cursor-not-allowed disabled:border-0 disabled:bg-raised disabled:text-faint ${look}`}
+      className={`min-h-[52px] w-full rounded-md px-4 font-sans text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:border-0 disabled:bg-raised disabled:text-faint disabled:no-underline ${look}`}
     >
       {children}
     </button>
@@ -222,9 +236,18 @@ export function Toggle({ label, children, open }: { label: string; children: Rea
   );
 }
 
+/** An error: a tinted callout with a red rule down the left edge. */
 export const Problem = ({ children }: { children: ReactNode }) =>
   children ? (
-    <p role="alert" className="m-0 rounded-md border border-red bg-red-wash px-3.5 py-2.5 text-[15px]">
+    <p role="alert" className="m-0 rounded-[4px] border-l-4 border-red bg-red-wash px-3.5 py-3 text-[15px] leading-snug">
+      {children}
+    </p>
+  ) : null;
+
+/** Good news or a neutral note, in the same shape as Problem but green. */
+export const Notice = ({ children }: { children: ReactNode }) =>
+  children ? (
+    <p role="status" className="m-0 rounded-[4px] border-l-4 border-[#6f8a6f] bg-[#222b23] px-3.5 py-3 text-[15px] leading-snug">
       {children}
     </p>
   ) : null;
@@ -261,15 +284,13 @@ export function Field({
       autoCapitalize={autoCapitalize}
       autoComplete="off"
       aria-label={label ? undefined : placeholder}
-      className={`min-h-[50px] w-full rounded-md px-3.5 font-sans text-base text-text placeholder:text-faint focus:border-text focus:outline-none ${
-        dashed ? "border border-dashed border-line-strong bg-transparent" : "border border-line bg-surface"
-      }`}
+      className={`field ${dashed ? "border-dashed" : ""}`}
     />
   );
   if (!label) return input;
   return (
-    <label htmlFor={id} className="flex flex-col gap-2">
-      <span className="text-[13px] font-semibold">{label}</span>
+    <label htmlFor={id} className="flex flex-col gap-1.5">
+      <span className="field-label">{label}</span>
       {input}
     </label>
   );
@@ -291,15 +312,15 @@ export function Segmented<T extends string | number>({
 }) {
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-      <legend className="mb-2 p-0 text-[13px] font-semibold">{label}</legend>
-      <div className="flex overflow-hidden rounded-md border border-line">
+      <legend className="field-label mb-2 p-0">{label}</legend>
+      <div className="segmented flex gap-1 rounded-[8px] border border-line-strong bg-desk p-1">
         {options.map((o) => {
           const checked = o.value === value;
           return (
             <label
               key={String(o.value)}
-              className={`choice flex min-h-[44px] flex-1 cursor-pointer items-center justify-center px-2 text-[15px] ${
-                checked ? "bg-text font-semibold text-desk" : "text-text"
+              className={`choice flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-[5px] px-2 text-[15px] ${
+                checked ? "bg-[#692f35] font-semibold text-[#f3e8d4] shadow-[inset_0_0_0_1px_#d8c6a566]" : "text-muted hover:text-text"
               }`}
             >
               <input type="radio" name={name} id={`${name}-${o.value}`} checked={checked} onChange={() => onChange(o.value)} className="sr-only" />

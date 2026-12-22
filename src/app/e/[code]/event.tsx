@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { setToken } from "@/client/api";
 import { browserTimeZone, eventApi, setEventToken, takeLinkToken } from "@/client/events";
 import { SettingBackdrop } from "@/client/scenes";
@@ -21,7 +21,7 @@ const ANSWERS: { value: RsvpAnswer; label: string; list: string }[] = [
   { value: "no", label: "Can’t make it", list: "Can’t make it" },
 ];
 
-export function EventPage({ code, accounts = false }: { code: string; accounts?: boolean }) {
+export function EventPage({ code, accounts = false, account }: { code: string; accounts?: boolean; account?: ReactNode }) {
   const [view, setView] = useState<EventView | null>(null);
   const [missing, setMissing] = useState<string | null>(null);
   const tokenRef = useRef<string | null>(null);
@@ -51,7 +51,10 @@ export function EventPage({ code, accounts = false }: { code: string; accounts?:
       </div>
       <header>
         <Wordmark />
-        <Link href="/">← Home</Link>
+        <div className="header-actions">
+          <Link href="/">← Home</Link>
+          {account}
+        </div>
       </header>
       <section className="case-details">
         {missing ? <p>{missing}</p> : !view ? <p className="text-muted">Opening the invite…</p> : (
