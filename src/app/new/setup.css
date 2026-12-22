@@ -60,18 +60,23 @@
 }
 .locations > div[aria-live] { text-shadow: 0 1px 3px #000c, 0 2px 14px #000a; }
 .locations h1.eyebrow { color: #d8c6a5; }
-/* The when-are-you-playing control sits on a solid backing so the art never fights the text. */
-.mode-picker {
-  width: 100%;
-  max-width: 360px;
-  padding: 12px;
-  border: 1px solid #d8c6a538;
-  border-radius: var(--panel-radius);
-  background: #171513e6;
-  backdrop-filter: blur(6px);
-  text-align: left;
+.location-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(8px, 2vw, 16px);
+  width: min(100%, 584px);
 }
-.mode-picker .segmented { background: #292019; }
+.mode-picker legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.mode-picker .segmented { background: #241d19; }
+.mode-picker .choice { padding-inline: 3px; font-size: clamp(13px, 3.65vw, 15px); }
+.location-actions .primary-action { padding-inline: 6px; }
 .locations p {
   margin: 12px auto 0;
   font-size: clamp(15px, 2svh, 18px);
@@ -148,7 +153,10 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
   .pair { grid-template-columns: 1fr; }
 }
 @media (max-height: 670px) {
-  .locations { gap: 10px; padding-top: 12svh; }
+  .locations { gap: 8px; padding-top: 12svh; }
+  .locations p { margin-top: 6px; line-height: 1.3; }
+  .scene-picker { row-gap: 9px; }
+  .scene-thumb { margin-bottom: 5px; }
   .scene-picker { margin: 5px 0; }
   .scene-thumb { max-height: 54px; width: 100%; }
   .scenery::after { background: linear-gradient(#17151399, transparent 15%, #171513ee 52%); }
@@ -164,3 +172,7 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
   accent-color: #edc58a;
 }
 .story-choices input { flex-shrink: 0; width: 16px; height: 16px; }
+/* Keep the subject above the heading when the art fills the landscape viewport. */
+@media (min-aspect-ratio: 1/1), (max-height: 700px) {
+  .setup:not(.configuring) .scenery > div { transform: translateY(-6svh); }
+}

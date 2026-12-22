@@ -19,3 +19,4 @@
 - 2026-12-21: Guests are offered an account when they scan in and can skip it. An account saves past games. Replaces "no accounts for guests".
 - 2026-12-21: Liam gets an admin role with unlimited games, and can grant free access to others.
 - 2026-12-21: A full security review and its fixes come before the paywall and before real users. Plan in NEXT-PLAN.md.
+- 2026-12-21: Give the location illustration clear space. Timing sits beside Continue beneath the picker. The three design studies are local previews, with the same cast choices and no game data.

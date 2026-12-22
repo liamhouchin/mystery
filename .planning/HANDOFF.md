@@ -9,3 +9,5 @@
 - PR #4 draft passed 64 tests. Preserve old ski lodge lobbies and align wardrobe defaults when integrating. Phone and live penthouse playtest outstanding.
 - PR #5 Next upgrade passed dev smoke, 64 tests, typecheck, lint, build and npm audit. Resolve the generate handler with #1 when integrating.
 - Home palette and UI flow pending. Security and map proposals remain on the wardrobe branch. No merge approved.
+- Local codex/setting-layout based on claude/ui-pass 800bf94. See local main HANDOFF for current release. Setting layout tested at five sizes, 424 tests, types, lint and build passed. No push.
+- Compare the three styles in mystery-codex/.planning/design/card-studies/index.html. The gallery uses fictional preview text and the alternate illustrated portrait sheet. Wait for Liam’s design choice.

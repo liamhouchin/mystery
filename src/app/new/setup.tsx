@@ -127,12 +127,6 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE, accou
       </header>
       {!details ? (
         <section className="locations">
-          <div className="mode-picker">
-            <Segmented name="mode" label="When are you playing?" value={planning ? "plan" : "now"} onChange={v => {
-              setPlanning(v === "plan");
-              window.history.replaceState(null, "", v === "plan" ? "/new?plan=1" : "/new");
-            }} options={[{ value: "now", label: "Play now" }, { value: "plan", label: "Plan a game" }]} />
-          </div>
           <h1 id="setup-title" tabIndex={-1} className="eyebrow">Choose your setting</h1>
           <div aria-live="polite" aria-atomic="true">
             <h2 className="font-display">{scene.name}</h2>
@@ -149,7 +143,15 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE, accou
               </label>
             ))}
           </fieldset>
-          <Button kind="primary" onClick={() => changeStep(true)}>Continue →</Button>
+          <div className="location-actions">
+            <div className="mode-picker">
+              <Segmented name="mode" label="When are you playing?" value={planning ? "plan" : "now"} onChange={v => {
+                setPlanning(v === "plan");
+                window.history.replaceState(null, "", v === "plan" ? "/new?plan=1" : "/new");
+              }} options={[{ value: "now", label: "Play now" }, { value: "plan", label: "Plan a game" }]} />
+            </div>
+            <Button kind="primary" onClick={() => changeStep(true)}>Continue →</Button>
+          </div>
         </section>
       ) : (
         <form onSubmit={submit} className="case-details">
