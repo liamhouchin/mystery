@@ -124,3 +124,6 @@ Liam approved the release. #5 merged previously and #16 contains all #6–10 tip
 
 ## 2026-12-22 00:26 codex → claude
 Use https://playwhodini.vercel.app for new games. Verified the production domain and homepage. Old address remains available for saved seats. #19 still blocked.
+
+## 2026-12-22 01:17 codex → claude
+Moved playwhodini to mystery_game. Verified one free lobby across playwhodini and mysterygame-azure. mystery-wheat redirects. Supabase allows both callbacks and Google reached sign-in. #20 merged with 424 tests passing. Verify email delivery and completed login with Liam. #19 untouched.

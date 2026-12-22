@@ -1,5 +1,7 @@
 # Handoff
 2026-12-22 Codex
+- Production is Vercel mystery_game. playwhodini and mysterygame-azure share games. mystery-wheat redirects to playwhodini. Avoid the empty mystery project.
+- Supabase site URL and callbacks updated. PR #20 merged for eight-digit email codes. Verify real email delivery and authenticated Google return with Liam.
 - Stop on #19. Reconcile src/client/ui.tsx and src/client/screens/entry.tsx with main before retrying. Preserve account access, Notice and existing field behavior.
 - #19 targets main now. Local rebase aborted, remote head unchanged at d43f8bf. No checks or production playtest yet.
 - #5 merged as b443b1f. All #6–10 tips reached main through #16. GitHub still lists the stacked PRs as open.

@@ -22,3 +22,5 @@
 - 2026-12-21: Shared game links preview the game's setting picture (public/og, cast picture for penthouse/custom) with 'You're invited'. The product name stays off the images; the page title carries it. The join form and host QR sit on paper cards for readability.
 
 - 2026-12-22: Liam chose https://playwhodini.vercel.app for production. Invite links follow the host browser origin.
+
+- 2026-12-22: Use the configured mystery_game Vercel project for playwhodini. Keep the original account callback and eight-digit Supabase email codes.
