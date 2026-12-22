@@ -455,14 +455,14 @@ describe("lobby portraits", () => {
   it("keeps concurrent choices, rejects impersonation and locks on start", async () => {
     const { d } = setup();
     const { tokens, code, id } = await lobby(d);
-    const look = { portrait: 7, accessory: 4 };
+    const look = { portrait: 7 };
     const save = (token: string | null, body: unknown) => game.setAppearance(d, code, token, body);
     expect(await save(null, look)).toMatchObject({ error: "unauthorised" });
     for (const bad of [{ guestId: id("Tim") }, { portrait: 8 }, { accessory: -1 }, { portrait: 0.5 }]) {
       expect(await save(tokens.Liam!, { ...look, ...bad })).toMatchObject({ error: "bad_request" });
     }
-    const other = { portrait: 1, accessory: 0 };
-    const results = await Promise.all([save(tokens.Liam!, look), save(tokens.Tim!, other)]);
+    const other = { portrait: 1 };
+    const results = await Promise.all([save(tokens.Liam!, look), save(tokens.Tim!, { ...other, accessory: 4 })]);
     results.forEach(must);
     const check = async () => {
       const v = must(await game.view(d, code, tokens.Laura!));
@@ -579,7 +579,7 @@ it("lets only the host remove another lobby seat, clearing its look and detectiv
   const { d, store } = setup();
   const { code, tokens, id } = await lobby(d);
   const remove = (who: string, target: string) => game.removeGuest(d, code, tokens[who]!, id(target));
-  must(await game.setAppearance(d, code, tokens.Erin!, { portrait: 1, accessory: 1 }));
+  must(await game.setAppearance(d, code, tokens.Erin!, { portrait: 1 }));
   expect((await remove("Mike", "Erin")).ok).toBe(false);
   expect((await remove("Liam", "Liam")).ok).toBe(false);
   expect(must(await remove("Liam", "Erin")).detectiveId).toBeNull();
@@ -750,7 +750,7 @@ describe("party preferences", () => {
 });
 
 describe("selfies", () => {
-  const look = { portrait: 2, accessory: 1 };
+  const look = { portrait: 2 };
   it("keeps a cropped selfie out of public views, polls and story generation", async () => {
     const { default: sharp } = await import("sharp");
     const jpeg = await sharp({ create: { width: 320, height: 320, channels: 3, background: "tan" } })
@@ -775,7 +775,7 @@ describe("selfies", () => {
     const meta = await sharp(Buffer.from(image, "base64")).metadata();
     expect(meta.width).toBe(320);
     expect(meta.exif).toBeUndefined();
-    must(await game.setAppearance(d, code, tokens.Tim!, { ...portrait, accessory: 3 }));
+    must(await game.setAppearance(d, code, tokens.Tim!, portrait));
     expect(must(await read())).toEqual(image);
     expect(await game.setAppearance(d, code, tokens.Laura!, portrait)).toMatchObject({ error: "bad_request" });
     must(await game.setAppearance(d, code, tokens.Tim!, look));
@@ -917,7 +917,7 @@ describe("shared TV", () => {
     const guests = await store.guests(g.id);
     const rooms = g.config.rooms;
     const now = d.now!();
-    g.config.appearances = { [id("Tim")]: { portrait: 7, accessory: 2, selfieId: "private-photo" } };
+    g.config.appearances = { [id("Tim")]: { portrait: 7, selfieId: "private-photo" } };
     const votes = ["Erin", "Liam", "Emily"].map(name => ({
       gameId: g.id, guestId: id(name), suspectGuestId: id("Tim"), createdAt: now.toISOString(),
     }));

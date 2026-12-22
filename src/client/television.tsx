@@ -115,7 +115,7 @@ export function Television({ code }: { code: string }) {
         {view.guests.map((guest, i) => (
           <li key={i} className="flex w-[10vw] min-w-16 flex-col items-center gap-2 text-center">
             <div className="w-[min(8vw,13vh)] overflow-hidden rounded-lg">
-              <Portrait look={{ portrait: guest.portrait, accessory: 0 }} />
+              <Portrait look={{ portrait: guest.portrait }} />
             </div>
             {guest.name}
           </li>

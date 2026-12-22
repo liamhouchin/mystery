@@ -2,20 +2,15 @@
 
 import { api, getToken } from "./api";
 import { useEffect, useRef, useState } from "react";
-import { accessories, portraitCount, type Appearance } from "@/lib/appearance";
+import { portraitCount, type Appearance } from "@/lib/appearance";
 import type { PublicGuest } from "@/server/view";
 import type { GuestScreenProps, GuestView } from "./types";
 import { Button, Clue, Label, Problem, Sheet } from "./ui";
 import "./cast.css";
 
-export function ObjectPhoto({ index }: { index: number }) {
-  return <span className="object-photo" aria-hidden="true"
-    style={{ backgroundPosition: `${index % 2 * 100}% ${Math.floor(index / 2) * 100}%` }} />;
-}
-
 function lookOf(v: GuestView, guest: PublicGuest): Appearance {
   const index = v.guests.findIndex(g => g.id === guest.id);
-  return guest.appearance ?? { portrait: Math.max(index, 0) % portraitCount, accessory: 0 };
+  return guest.appearance ?? { portrait: Math.max(index, 0) % portraitCount };
 }
 
 async function cropSelfie(file: File) {
@@ -59,7 +54,6 @@ export function Portrait({ look, code, preview }: { look: Appearance; code?: str
       {preview ? <Photo data={preview} /> : code && look.selfieId &&
         <SavedPhoto key={look.selfieId} code={code} id={look.selfieId} />}
       <span className="portrait-light" />
-      {look.accessory > 0 && <ObjectPhoto index={look.accessory - 1} />}
     </span>
   );
 }
@@ -179,30 +173,17 @@ export function Gathering({ v, act, busy, actionError }: GuestScreenProps) {
                 <input className="sr-only" type="radio" name="portrait" aria-label={`Portrait ${portrait + 1}`}
                   checked={!preview && !draft.selfieId && draft.portrait === portrait} onChange={() => {
                     resetPhoto();
-                    setDraft({ portrait, accessory: draft.accessory });
+                    setDraft({ portrait });
                   }} />
-                <Portrait look={{ portrait, accessory: 0 }} />
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Choose an accessory</legend>
-          <div className="cast-grid accessories">
-            {accessories.map((name, accessory) => (
-              <label key={name}>
-                <input className="sr-only" type="radio" name="accessory" checked={draft.accessory === accessory}
-                  onChange={() => setDraft({ ...draft, accessory })} />
-                {accessory ? <ObjectPhoto index={accessory - 1} /> : <span className="empty-seat" aria-hidden="true">–</span>}
-                {name}
+                <Portrait look={{ portrait }} />
               </label>
             ))}
           </div>
         </fieldset>
         <Problem>{actionError}</Problem>
         <Button kind="primary" disabled={busy || processing} onClick={async () => {
-          const { portrait, accessory } = draft;
-          if (await act("/appearance", preview ? { portrait, accessory, selfie: preview } : draft)) dialog.current?.close();
+          const { portrait } = draft;
+          if (await act("/appearance", preview ? { portrait, selfie: preview } : draft)) dialog.current?.close();
         }}>Save portrait</Button>
       </dialog>
     </section>
@@ -226,7 +207,7 @@ export function Evidence({ text, names, label }: {
   return (
     <details className="evidence">
       <summary>
-        <ObjectPhoto index={0} />
+        <span className="object-photo" aria-hidden="true" style={{ backgroundPosition: "0% 0%" }} />
         <span>{label}<small className="open-note">Tap to inspect</small><small className="close-note">Tap to put away</small></span>
       </summary>
       <Sheet label={label}><Clue names={names}>{text}</Clue></Sheet>

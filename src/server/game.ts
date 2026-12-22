@@ -1,6 +1,6 @@
 import { HostingDenied, dailyLimit } from "./hosting";
 import { storyById, castStory } from "./stories";
-import { accessories, portraitCount } from "@/lib/appearance";
+import { portraitCount } from "@/lib/appearance";
 import { z } from "zod";
 import { attemptMystery, addUsage, zeroUsage, type AttemptResult, type PreviousAttempt } from "@/lib/engine/generate";
 import { DIFFICULTIES, MOODS, sharesVictimName, pickMurderer, type GenerationInput } from "@/lib/engine/input";
@@ -287,7 +287,8 @@ async function cleanSelfie(data: string) {
 
 const AppearanceBody = z.object({
   portrait: z.number().int().min(0).lt(portraitCount),
-  accessory: z.number().int().min(0).lt(accessories.length),
+  // Accept and discard the retired field from older lobby clients.
+  accessory: z.number().int().min(0).max(4).optional(),
   selfieId: z.string().uuid().optional(),
   selfie: z.string().min(1).max(131072).optional(),
 }).strict();
@@ -303,14 +304,14 @@ export async function setAppearance(d: Deps, code: string, token: string | null,
     const { game, viewer } = loaded.value;
     if (!viewer) return err("unauthorised");
     if (game.stage !== "lobby") return err("started");
-    const { selfie, selfieId, portrait, accessory } = parsed.data;
+    const { selfie, selfieId, portrait } = parsed.data;
     if (selfieId && (selfie || selfieId !== game.config.appearances?.[viewer.id]?.selfieId)) return err("bad_request");
     if (selfie && !photo) {
       photo = await cleanSelfie(selfie);
       if (!photo) return err("bad_request");
     }
     const id = photo ? newId() : selfieId;
-    const look = { portrait, accessory, ...(id && { selfieId: id }) };
+    const look = { portrait, ...(id && { selfieId: id }) };
     const updated = await d.store.saveAppearance(game, viewer, look, photo);
     if (updated) return view(d, code, token);
   }

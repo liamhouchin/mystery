@@ -24,3 +24,6 @@
 
 ## 2026-12-21 — Illustrated cast and profile navigation
 Use the Storybook Noir print unchanged beneath paper grain. Only featured portraits and the wardrobe preview get candlelight and dust. Reflections belong to illustrations only. Respect reduced motion. Reuse the verified account for the profile header and load independent lists and pass status together.
+
+## 2026-12-21 — Simplify portraits
+Remove accessory choices and badges. Keep the clue envelope. Older clients can still submit an accessory value, which the server discards.

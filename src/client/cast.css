@@ -28,7 +28,6 @@
   opacity: .16;
 }
 .spotlight .portrait::after { opacity: .42; }
-.portrait .object-photo { z-index: 1; }
 
 /* Reflections are registered to the eight prints, never to a player's selfie. */
 .portrait[data-print="0"] { --glint: 62% 38%; --phase: -3s; }
@@ -92,14 +91,6 @@
   background-image: url(/art/objects.webp);
   background-size: 200% 200%;
 }
-.portrait .object-photo {
-  position: absolute;
-  right: -4%;
-  bottom: -4%;
-  width: 36%;
-  border-radius: 50%;
-  border: 2px solid #eabe7c;
-}
 .empty-seat {
   display: grid;
   place-items: center;
@@ -116,7 +107,7 @@
   font-size: 14px;
   overflow-wrap: anywhere;
 }
-.cast-grid li > .portrait, .accessories label > span { margin-bottom: 7px; }
+.cast-grid li > .portrait { margin-bottom: 7px; }
 .cast-grid small, .evidence small { display: block; color: #efc583; }
 .wardrobe {
   width: min(94vw, 420px);
@@ -160,7 +151,6 @@
 .wardrobe legend { margin-bottom: 10px; font-size: 14px; }
 .wardrobe label { cursor: pointer; }
 .wardrobe label:has(:checked) > span { outline: 2px solid #ffc46a; outline-offset: 2px; }
-.accessories { grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 12px; }
 .spotlight {
   display: grid;
   justify-items: center;
@@ -176,7 +166,6 @@
   outline-offset: 5px;
   box-shadow: 0 0 60px #ffc66a29;
 }
-.spotlight .object-photo { right: 0; bottom: 0; width: 30%; }
 .evidence {
   background: #2c201a;
   border: 1px solid #b68d5366;
