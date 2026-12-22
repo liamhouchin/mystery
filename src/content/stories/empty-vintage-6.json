@@ -13,42 +13,42 @@
     {
       "guest": "{{p1}}",
       "surname": "Vane",
-      "tagline": "A wine critic who sniffs everything, even the tea, and says “how very interesting” when it isn’t.",
+      "tagline": "A wine critic who sniffs everything, including the tea, and says “how very interesting” when it plainly isn’t.",
       "knows": "You’ve written about Sir Oswin’s cellar for years. He sends you a case every Christmas. Pure coincidence.",
-      "wear": "Dress to be noticed: a cravat, a loud waistcoat, reading glasses on a chain and a very judgemental nose.",
+      "wear": "Be seen: a loud waistcoat, a cravat, glasses on a chain and a nose raised just high enough to look down on everyone.",
       "facts": [
         "You once called a claret “a tax return in a glass”. It was a compliment.",
-        "You can name any vintage blindfolded. Your rivals say the blindfold does the work."
+        "You can name any vintage blindfolded. Your rivals say the blindfold does all the work."
       ]
     },
     {
       "guest": "{{p2}}",
       "surname": "Ashby",
-      "tagline": "The calmest person in any room, and a little smug about it. Says “quite so” far too often.",
+      "tagline": "The calmest person in any room, and quietly smug about it. Says “quite so” the way others say “shut up”.",
       "knows": "You’ve run Fairley Hall for Sir Oswin for twenty years. He calls you indispensable when he wants something.",
-      "wear": "Country-house tidy: a tweed waistcoat, a crisp shirt, a tie you could set a clock by and a pencil.",
+      "wear": "Country-house crisp: a tweed waistcoat, a tie you could set a clock by, and a pencil.",
       "facts": [
-        "You haven’t taken a day off since you arrived. The staff think you just switch off at night.",
-        "You think selling Fairley is a dreadful shame, and you’ll say so, politely, to anyone who asks."
+        "You haven’t taken a day off in twenty years. The staff believe you recharge in a cupboard overnight.",
+        "You think selling Fairley is a dreadful shame, and will say so, politely, to anyone who asks."
       ]
     },
     {
       "guest": "{{p3}}",
       "surname": "Holt",
-      "tagline": "A retired Scotland Yard inspector who lets silences stretch until somebody panics and fills them.",
+      "tagline": "A retired Scotland Yard inspector who lets silence stretch until somebody panics and blurts something out.",
       "knows": "Sir Oswin’s oldest friend. You’ve spent thirty years losing to him at billiards and pretending you let him win.",
-      "wear": "Old-school detective: a tweed overcoat, a trilby and a small black notebook you write in very pointedly.",
+      "wear": "Old-school sleuth: a tweed overcoat, a trilby tilted just so, and a little black notebook you scribble in pointedly.",
       "facts": [
-        "You once solved a case because a man ate his peas with a knife. You still won’t explain it.",
-        "You’re down for the weekend to say goodbye to the old house before it’s sold."
+        "You once cracked a case because a man ate his peas with a knife. You still won’t explain.",
+        "You came for a last weekend at the old house before it’s sold, and you brought your very best brooding."
       ]
     },
     {
       "guest": "{{p4}}",
       "surname": "Thorne",
-      "tagline": "The family solicitor, who corrects every exaggeration and twirls a fountain pen when nervous.",
+      "tagline": "The family solicitor, who corrects every exaggeration and twirls a fountain pen when nervous. Allegedly.",
       "knows": "You’ve handled the Fairley family’s affairs for fifteen years. Tomorrow you’re here to see the sale signed.",
-      "wear": "Pinstripes, a sober tie, half-moon glasses and a fountain pen. Always the fountain pen.",
+      "wear": "Pinstripes, a sober tie, half-moon glasses and a fountain pen you point at people like a very small gavel.",
       "facts": [
         "You bill in six-minute units, including small talk. Especially small talk.",
         "Nobody has ever seen you without your briefcase. Some say you sleep with it. Some say worse."
@@ -68,12 +68,12 @@
     {
       "guest": "{{p6}}",
       "surname": "Calloway",
-      "tagline": "Dramatic, romantic and prone to quoting poetry when upset, almost always wrongly.",
+      "tagline": "Dramatic, romantic and prone to quoting poetry when upset, almost always wrongly, and always at volume.",
       "knows": "Sir Oswin is your godparent. You grew up running about Fairley’s corridors and still know every hiding place.",
       "wear": "Bohemian heir: a flowing scarf, a floppy hat and an air of tragic beauty you’ve practised in the mirror.",
       "facts": [
         "You learned to ride on the front lawn, and fell off on it more often than you’ll admit.",
-        "You think selling Fairley is a crime against England and will tell anyone within earshot."
+        "You think the sale is a crime against England, and will tell anyone within earshot, and some beyond it."
       ]
     }
   ],
@@ -137,7 +137,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Dodge, don’t dive. If anyone sniffs near that Croydon grocer, give them a withering look and a long lecture on tannins. Being evasive is in character. Inventing a whole new story is not, so keep your clues and your times exactly as written."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -146,7 +146,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: You drank the toast at 8:30 and kept your opinion to yourself. You played patience in the drawing room. At twenty to ten you wandered toward the kitchen, thought better of it, and came back. You went down with everyone when Mrs. Pell screamed."
+            "a": "Say it like you’re bored by it: you drank the toast at half past eight, played patience in the drawing room, took a little wander toward the kitchen at twenty to ten, thought better of it and came back. Then Mrs. Pell screamed and you went down with everyone."
           },
           {
             "q": "Do I know the victim well?",
@@ -154,7 +154,7 @@
               "briefs",
               "room"
             ],
-            "a": "You’ve written about Sir Oswin’s cellar for years. He sends you a case every Christmas. Pure coincidence. Say as much or as little about it as you like."
+            "a": "You’ve praised Sir Oswin’s cellar in print for years, and a case turned up every Christmas. Pure coincidence, obviously. Say so fondly, and mourn him properly. He’s dead, and so is your free Christmas case. Quietly, that is the real tragedy."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -162,7 +162,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: The Fairley ’96 was the finest port in England. You said so in print, twice."
+            "a": "Hand on chest, wounded look. Then change the subject: the Fairley ’96 was the finest port in England, and you said so in print, twice. Being accused isn’t being caught, so stay snooty, and ask why anyone would trust a nose less educated than yours."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -170,7 +170,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You once called a claret “a tax return in a glass”. It was a compliment. You can name any vintage blindfolded. Your rivals say the blindfold does the work."
+            "a": "Invent away: a sniffer’s pension, a feud with a rival critic, a ridiculous favourite tea. You once called a claret “a tax return in a glass”, and you can name any vintage blindfolded. Just don’t let any of it change a clue or a time."
           }
         ]
       },
@@ -184,7 +184,7 @@
               "room",
               "voting"
             ],
-            "a": "Yes. You’re the one player who may lie about tonight, and only about what you did. Your cover story is your script. Never change your clues or the times you gave."
+            "a": "Yes, about one thing only: what you did tonight. Keep those Thursday deliveries to London buried, and lie small, in your calmest, driest steward voice. Say “quite so” when pressed. Your clues and your times never change, whatever anyone says."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -193,7 +193,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell your cover story, calmly and the same way every time: At 9:28 you went to the library to work on the sale inventory. It was cold, so at about twenty to ten you went to the kitchen for a glass of water, splashed your cuff at the tap, and met Vane at the door on your way back. You never went near the cellar."
+            "a": "Say it dull, and the same every time: just before half past nine you went to the library to work on the sale inventory. It was cold, so around twenty to ten you fetched a glass of water from the kitchen, splashed your cuff and met Vane at the door. You never went near the cellar."
           },
           {
             "q": "Do I know the victim well?",
@@ -201,7 +201,7 @@
               "briefs",
               "room"
             ],
-            "a": "You’ve run Fairley Hall for Sir Oswin for twenty years. He calls you indispensable when he wants something. Say as much or as little about it as you like."
+            "a": "You’ve run Fairley Hall for Sir Oswin for twenty years, and he calls you indispensable when he wants something. Say so warmly, with a little regret. A steward who mourns is a steward nobody suspects, so sigh about the sale and keep a pencil in your hand."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -209,7 +209,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and repeat your cover story. Never confess. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Without you the estate would have gone under years ago, and Sir Oswin knew it."
+            "a": "Go quiet and precise, like a man correcting a bill. Repeat your story word for word and never confess. Being accused isn’t being caught. Then change the subject: Vane’s palate is overrated, and the column is worse. Say it politely, add “quite so”, and look at your pencil."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -217,7 +217,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You haven’t taken a day off since you arrived. The staff think you just switch off at night. You think selling Fairley is a dreadful shame, and you’ll say so, politely, to anyone who asks."
+            "a": "Yes, invent freely: tidy habits, a dull allotment, a lifelong love of ledgers. You haven’t taken a day off since you arrived, and you think selling Fairley is a dreadful shame. Nothing you make up may touch your clues or your times."
           }
         ]
       },
@@ -231,7 +231,7 @@
               "room",
               "voting"
             ],
-            "a": "You don’t have a secret, and you don’t lie. Ask, listen and read the screen as it’s written."
+            "a": "You’ve no secret, so you don’t lie. Your weapon is silence: let it stretch until somebody panics and fills it. Ask, listen, and read each room aloud exactly as written. The only thing you may bluff about is how clever you look while doing it."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -240,7 +240,7 @@
               "room",
               "voting"
             ],
-            "a": "You were with the group all evening, and you’re here to ask the questions. Read each room’s introduction as it’s written."
+            "a": "Easy: you were with the group all evening, and you’re the one asking the questions. You came down for the weekend to say goodbye to the old house, so say that, hold a drink and watch everyone else squirm. Read each room’s introduction as it’s written."
           },
           {
             "q": "Do I know the victim well?",
@@ -248,7 +248,7 @@
               "briefs",
               "room"
             ],
-            "a": "Sir Oswin’s oldest friend. You’ve spent thirty years losing to him at billiards and pretending you let him win. Say as much or as little about it as you like."
+            "a": "Sir Oswin was your oldest friend: thirty years of losing to him at billiards and pretending you let him win. Grieve your own way, dry and gruff, a bit damp round the eyes. It’s fine to be a mess about it. Then get back to asking questions."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -256,7 +256,7 @@
               "room",
               "voting"
             ],
-            "a": "Nobody can vote for you, so you’re safe. Listen to the arguments and keep the room talking."
+            "a": "Nobody can vote for the detective, so you’re safe. Sit back, let the argument run and let the silence do the heavy lifting. If anyone tries it on, remind them you once solved a case because a man ate his peas with a knife. Don’t explain how."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -264,7 +264,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You once solved a case because a man ate his peas with a knife. You still won’t explain it. You’re down for the weekend to say goodbye to the old house before it’s sold."
+            "a": "Yes. Invent a hobby, a nickname, a ruinous love of snooker. Your past before tonight is yours to dress up, so long as no clue or time moves. You once cracked a case over how a man ate his peas. Lean into that, and never say more."
           }
         ]
       },
@@ -278,7 +278,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Dodge, with paperwork. If anyone asks what you were up to alone, say “private business” and bill them for the question. Be vague, stay on brand and never invent a fresh story. The horse stays out of it. Your clues and your times must stay true."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -287,7 +287,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: You drank the toast and sat with Vane in the drawing room. At 9:34 you went to the library on business of your own and came back at 9:46. When Mrs. Pell screamed you went down with everyone, then helped search the cellar and the kitchen."
+            "a": "Keep it dull and exact: you had the toast, sat with Vane, then went off to the library at 9:34 on business of your own and came back at 9:46. When Mrs. Pell screamed you went down with everyone and helped search the cellar and the kitchen. Say “private” twice, then change the subject."
           },
           {
             "q": "Do I know the victim well?",
@@ -295,7 +295,7 @@
               "briefs",
               "room"
             ],
-            "a": "You’ve handled the Fairley family’s affairs for fifteen years. Tomorrow you’re here to see the sale signed. Say as much or as little about it as you like."
+            "a": "Fifteen years of Fairley family affairs, and tomorrow you’re here to see the sale signed. So say you knew him as a client, fairly well and always on the clock. Be sad in six-minute units. Nobody needs to know your deposit ever met a horse."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -303,7 +303,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Tomorrow ends three hundred years of Fairleys at Fairley Hall. Somebody should say so."
+            "a": "Straighten your tie and correct them: “Allegedly.” Then change the subject: tomorrow ends three hundred years of Fairleys at Fairley Hall, and somebody should say so. Being accused isn’t being caught, so stay stiff and polite, and keep that briefcase firmly on your lap."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -311,7 +311,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You bill in six-minute units, including small talk. Especially small talk. Nobody has ever seen you without your briefcase. Some say you sleep with it. Some say worse."
+            "a": "Yes. Make up a dull weekend passion, a rude joke about conveyancing, a fountain-pen collection. You bill in six-minute units, even for small talk, and nobody has ever seen you without the briefcase. Just don’t let any of it change a clue or a time."
           }
         ]
       },
@@ -325,7 +325,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Spin it. If anyone asks about the buyer’s plans, call it “a marvellous opportunity” and pour on the charm. Nobody needs to hear the word “golf”. Gloss, grin and deflect, but never invent a new story, and keep your clues and your times exactly as written."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -334,7 +334,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: You drank the toast and talked business with Sir Oswin in the library. At half past nine you went out to the yard to smoke with Cook, and stayed out until Mrs. Pell screamed."
+            "a": "Pour on the cheer: you had the toast, talked business with Sir Oswin, then at half past nine slipped out to the yard for a smoke with Cook, and stayed out there until Mrs. Pell screamed. Call the yard “bracing”, call the weather “marvellous”, and let nobody call you early."
           },
           {
             "q": "Do I know the victim well?",
@@ -342,7 +342,7 @@
               "briefs",
               "room"
             ],
-            "a": "You’re the buyer’s agent, up from London to close the sale of Fairley Hall. Sir Oswin haggled you to the bone. Say as much or as little about it as you like."
+            "a": "You’re the buyer’s agent, and Sir Oswin haggled you to the bone. Say so with a rueful grin: he bargained like a fishwife and you admired him for it. Then call his death a marvellous loss. Funerals are only opportunities in black, after all."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -350,7 +350,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Fairley Hall needs new money, and your buyer has plenty of it."
+            "a": "Laugh it off with a big white smile: “Darling, honestly!” Then change the subject: Fairley Hall needs new money, and your buyer has plenty of it. Being accused isn’t being caught, so stay cheerful, stay friendly, and never, ever stop selling."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -358,7 +358,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You’ve sold three castles, a lighthouse and a haunted vicarage. The ghost drove a hard bargain. You call everyone “darling” within four minutes of meeting them. Bishops included."
+            "a": "Absolutely. Make up a pushy hobby, a feud with a rival agent, a boat nobody has ever seen. You’ve sold three castles, a lighthouse and a haunted vicarage, and the ghost drove a hard bargain. Dress it up, but no clue or time may change."
           }
         ]
       },
@@ -372,7 +372,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Be gloriously evasive. If anyone mentions letters, clutch your scarf and quote some poetry, preferably wrongly. Tragedy makes a lovely smokescreen. But don’t invent a new story. Your clues and your times stay exactly as written, however moved you are."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -381,7 +381,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: You drank the toast, then took your writing case to the post table in the front hall. Around twenty to ten you went upstairs, then came down to the drawing room. When Mrs. Pell screamed you ran down with everyone."
+            "a": "Say it with feeling: after the toast you took your writing case to the post table in the front hall. Around twenty to ten you went upstairs, then came down to the drawing room, and when Mrs. Pell screamed you ran down with everyone. Sigh as if it were a tragedy."
           },
           {
             "q": "Do I know the victim well?",
@@ -389,7 +389,7 @@
               "briefs",
               "room"
             ],
-            "a": "Sir Oswin is your godparent. You grew up running about Fairley’s corridors and still know every hiding place. Say as much or as little about it as you like."
+            "a": "Sir Oswin is your godparent, and you grew up running through every corridor at Fairley. You still know every hiding place. Mourn him loudly, with poetry if you must, and get it wrong. Nobody will think less of you, because they expect nothing less."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -397,7 +397,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Selling Fairley is a crime against England, and you don’t care who hears it."
+            "a": "Gasp, press the back of your hand to your forehead and wail about betrayal. Then change the subject: selling Fairley is a crime against England, and you don’t care who hears it. Being accused isn’t being caught, so ham it up, but keep your facts straight."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -405,7 +405,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You learned to ride on the front lawn, and fell off on it more often than you’ll admit. You think selling Fairley is a crime against England and will tell anyone within earshot."
+            "a": "Yes, indulge yourself: tragic poems, a doomed romance with a gardener, a horse that threw you on the front lawn. You learned to ride there and fell off more often than you’ll admit. Make up anything glorious, but no clue or time may change."
           }
         ]
       }

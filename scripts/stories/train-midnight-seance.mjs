@@ -125,7 +125,7 @@ const story = {
     p1: {
       surname: "Halloran",
       card: {
-        tagline: "Sceptical of everything. Says “says who?” and writes the answer down.",
+        tagline: "Sceptical of everything. Says “says who?” and writes the answer down, with visible relish.",
         knows: "A newspaper reporter writing an exposé of Madame Varga. She knows, and she’s been charming to you. Unnervingly.",
         wear: "Old Fleet Street: a trench coat, a press card tucked in your hatband and a pencil chewed down to the lead.",
         facts: [
@@ -134,6 +134,13 @@ const story = {
         ],
       },
       kind: "guest",
+      faq: {
+        lie: "Deflect like a reporter: answer every question with a question. “Says who?” is your best friend. If anyone brings up Brighton, scoff and change the subject. But don’t invent a new story. Your clues and your times stay exactly as written.",
+        alibi: "Say it like a clean headline: at ten you looked into the lounge, then played cards in the dining car with Pemberton. When the lights failed you went forward to the lounge for matches and came back. When Mr. Brandt shouted you ran to Compartment 7.",
+        victim: "You’re writing an exposé of Madame Varga, and she knows. She’s been charming to you, unnervingly. Say you knew her professionally, which is to say suspiciously. She was the biggest fraud in Europe, and you’re oddly sorry she won’t read the headline.",
+        accused: "Narrow your eyes and say “says who?”, then write the answer down. Change the subject: you’ve sat through forty séances and the dead are very interested in jewellery. Being accused isn’t being caught, so stay sharp, stay sarcastic and keep that pencil moving.",
+        hobbies: "Yes: exposing fake mediums, a nose for fraud, a grudge against second-class tickets. You’ve exposed two fake mediums, a fake prince and a very real dog that could count. Make up whatever fits, as long as no clue or time changes.",
+      },
       roleLine: "A newspaper reporter writing an exposé of Madame Varga.",
       personality: "Sceptical of everything; says “says who?” and writes the answer down.",
       secret: "Before journalism you were one of Madame’s “spirit voices” in Brighton, moaning behind a curtain for a pound a night. If she says so at midnight, your exposé is finished.",
@@ -162,6 +169,13 @@ const story = {
         ],
       },
       kind: "murderer",
+      faq: {
+        lie: "Yes, about one thing only: what you did tonight. Keep that old business with the pawn ticket buried, and lie small, softly and tidily. Straighten something while you do it. Your clues and your times never change, whatever anyone says.",
+        alibi: "Say it softly, and the same every time: from ten you set up the séance in the lounge, alone. When the lights failed you sat tight by the séance candle until they came back. You never left the lounge. The missing button? It came off on a luggage rack this afternoon.",
+        victim: "You’re Madame Varga’s secretary and stage manager. You book her trains, answer her post and keep her diary. Say you knew her better than anyone, and that her gift was real. Look quietly devastated and straighten something nearby. Everyone trusts a tidy mourner.",
+        accused: "Go very quiet and straighten the nearest crooked thing. Repeat your story word for word and never confess. Being accused isn’t being caught. Then change the subject: Madame’s gift is real, and you’ve heard things at her table you can’t explain. Say it gently, then fix their tie.",
+        hobbies: "Yes: a love of timetables, a stopwatch on a ribbon, a hobby of folding napkins into swans. You’ve travelled with Madame to fourteen countries and never once been seasick. Make up what you like, so long as no clue or time changes.",
+      },
       roleLine: "Madame Varga’s secretary and stage manager, who works the knocks under the table.",
       personality: "Soft-spoken and tidy; straightens anything crooked, including other people’s ties.",
       secret: "At a séance in Vienna you slipped Countess Zichy’s emerald ring into your pocket and pawned it in Trieste. Madame found the pawn ticket.",
@@ -191,13 +205,20 @@ const story = {
         ],
       },
       kind: "detective",
+      faq: {
+        lie: "You’ve no secret, so you don’t lie. Peel the orange slowly, never interrupt, and let the silence work. You think séances are nonsense, but never say so to a medium’s face. Read each room aloud exactly as written, and watch who fidgets.",
+        alibi: "You were with the group all evening, only on this train for the opera in Venice. Say that, peel your orange and smile politely. You’re the one asking the questions. Read each room’s introduction as it’s written, and don’t rush the orange, or anybody else.",
+        victim: "You’d never met Madame Varga until tonight, and you’re only on this train for the opera. Say so frankly, and be kind about it. You may think séances are nonsense, but a lady is dead, and the polite thing is to find out who did it.",
+        accused: "Nobody can vote for the detective, so you’re safe. If anyone tries it on, peel another strip of orange and let them hear themselves. You once closed a case because a man’s shoes were drier than his umbrella. Keep the room talking, and the orange coming.",
+        hobbies: "Yes. Invent a hobby: opera gossip, a feud with a tenor, a shocking weakness for marzipan. Your past before tonight is yours to dress up, as long as no clue or time moves. You think séances are nonsense. Keep that between you and the orange.",
+      },
       roleLine: "A retired police inspector from Milan, travelling to Venice for the opera.",
       personality: "Peels an orange very slowly while people talk; never interrupts.",
     },
     p4: {
       surname: "Pemberton",
       card: {
-        tagline: "Grand and gushing, and always ready to tell you what the parrot would have said.",
+        tagline: "Grand, gushing and always ready to tell you exactly what the parrot would have said, at length.",
         knows: "Madame Varga’s most devoted client. You’ve paid for forty séances to speak to your dear late parrot.",
         wear: "Old money in mourning: a feathered hat, pearls the size of gobstoppers, a lorgnette and a parrot brooch.",
         facts: [
@@ -206,6 +227,13 @@ const story = {
         ],
       },
       kind: "guest",
+      faq: {
+        lie: "Gush and deflect. If anyone asks what you said to Mr. Brandt, say it was only a mourner’s grief for a parrot, and sniff. Drama is a fine dodge. But don’t invent a new story. Your clues and your times stay exactly as written.",
+        alibi: "Say it grandly: after dinner you played cards in the dining car with Halloran. When the lights failed you stayed in your seat. Just after they came back you looked into the lounge, then went back. When Mr. Brandt shouted you ran to Compartment 7. Gasp at the shouting.",
+        victim: "Madame Varga is your favourite medium: forty séances, all to speak to your dear late parrot. Say so with a quiver. Captain Bligh knew forty words, eleven of them rude. She had a true gift. Had. Pause before the “had”, and dab an eye.",
+        accused: "Clutch your pearls and your lorgnette. Say “How dare you!” in a voice that carries to the next carriage. Change the subject: Captain Bligh was a remarkable parrot, and he knew eleven rude words. Being accused isn’t being caught, so stay grand and keep your hat on.",
+        hobbies: "Yes: hats, trunks, a feud with a taxidermist, a complicated opinion about parrots. Your parrot spoke four languages and swore fluently in all of them. Make up what you like, so long as no clue or time changes. The parrot would have approved.",
+      },
       roleLine: "Madame’s most devoted client, who has paid for forty séances to speak to a late parrot.",
       personality: "Grand and gushing; tells everyone what the parrot would have said.",
       secret: "This afternoon you found the wire Madame raps the table with. Forty séances, and the parrot was her all along. You told Mr. Brandt you would see her finished before Venice.",
@@ -235,6 +263,13 @@ const story = {
         ],
       },
       kind: "guest",
+      faq: {
+        lie: "Be mystical and annoying. If anyone presses you about the tea, tell them the spirits say not to discuss it. A good medium never answers a straight question. But don’t invent a new story. Your clues and your times stay exactly as written.",
+        alibi: "Say it in a hush: after dinner you sat in the lounge until about ten, then went to your compartment in the sleeping car. When the lights came back you went to the lounge for a brandy. When Mr. Brandt shouted you ran to Compartment 7. Roll your eyes back once.",
+        victim: "Madame Varga was your great rival, and the duchess summoned you both to Venice, which is going about as well as you’d think. Say you respected her, in a mystical sort of way. Then say she stole your ectoplasm technique in 1931 and never said thank you.",
+        accused: "Roll your eyes back and say the spirits find the question very rude. Then change the subject: the spirits do not perform on trains, everyone knows this. Being accused isn’t being caught, so stay mystical, jangle the bangles and hold your nerve.",
+        hobbies: "Yes: tarot, tea leaves, a spirit guide called Gerald who only turns up on Tuesdays. The spirits tell you things, mostly gossip, occasionally racing results. Make up what you like, as long as no clue or time changes. Gerald is very particular.",
+      },
       roleLine: "A rival medium, also summoned to Venice by the duchess.",
       personality: "Speaks for the spirits at awkward moments; rolls the eyes back when thinking.",
       secret: "You meant to put a sleeping powder in Madame’s tea so she would miss the duchess’s séance. At 9:45 you lost your nerve and tipped it down the lounge sink.",
@@ -264,6 +299,13 @@ const story = {
         ],
       },
       kind: "guest",
+      faq: {
+        lie: "Misdirect. If anyone mentions the money, pull a coin from behind their ear and ask a question of your own. A magician never explains. But don’t invent a new story. Your clues and your times stay exactly as written, however good the patter.",
+        alibi: "Say it smoothly: after dinner you looked in on the lounge at ten, then joined the card game in the dining car. When the lights failed you stayed in your seat. When Mr. Brandt shouted you ran to Compartment 7. Produce a coin at the end for effect.",
+        victim: "You build Madame Varga’s séance effects: the floating trumpet, the ghostly hand, the works. She’s a demanding client who never paid on time. Say so with a wry smile. Spirits, apparently, don’t use banks. Mourn her as a loyal craftsman, not a creditor.",
+        accused: "Pull a coin from behind the accuser’s ear and look wounded. Then change the subject: every miracle is a wire, a mirror or a cousin in a cupboard. Being accused isn’t being caught, so stay smooth, keep on shuffling and give absolutely nothing away.",
+        hobbies: "Yes: card tricks, escape trunks, a pet rabbit named Gerald. You can escape from a locked trunk in under a minute. Getting in is the hard part. Make up what you like, as long as no clue or time changes. Never reveal how a trick works.",
+      },
       roleLine: "A stage magician who builds Madame’s séance tricks.",
       personality: "Can’t stop doing coin tricks; says “nothing up my sleeve” far too often.",
       secret: "Madame owes you £300, so you’ve been selling copies of her tricks to other mediums, Duchamp included. She found out on the platform in Paris.",
@@ -284,7 +326,7 @@ const story = {
       from: 7,
       surname: "Ainsley",
       card: {
-        tagline: "Eager, nervous and very rich. Apologises to furniture.",
+        tagline: "Eager, nervous and very rich. Apologises to furniture, doors and, once, a passing swan.",
         knows: "Madame Varga passes on advice from your late uncle. He was a terrible man in life, but in death he’s wonderfully supportive.",
         wear: "Bright young thing: a blazer or a flapper dress, a cocktail in hand and the confidence of inherited money.",
         facts: [
@@ -293,6 +335,13 @@ const story = {
         ],
       },
       kind: "guest",
+      faq: {
+        lie: "Fumble charmingly. If anyone asks about the engagement, blush and apologise to the nearest cushion. A nervous heir is a believable heir. But don’t invent a new story. Your clues and your times stay exactly as written, however flustered you get.",
+        alibi: "Say it nervously, and apologise to the furniture: at 9:40 you visited Madame in Compartment 7, then walked through the lounge. You spent the rest of the evening in Compartment 8, next door, until Mr. Brandt shouted. Say “sorry” to the door on your way out.",
+        victim: "Madame Varga passes on advice from your late uncle. He was a terrible man in life, but in death he’s wonderfully supportive. Say you leaned on her, a lot, and look lost without her. Uncle Percy speaks through her every Tuesday. It’ll be a quiet Tuesday.",
+        accused: "Gasp, apologise to the accuser, apologise to the table, apologise to the draught. Then change the subject: Uncle Percy speaks through Madame every Tuesday, and he’s much nicer dead. Being accused isn’t being caught, so stay flustered and keep apologising.",
+        hobbies: "Yes: motor racing, a hedge you have strong feelings about, a racehorse with a regrettable name. You’ve crashed three motorcars, all into the same hedge. Make up what you like, as long as no clue or time changes. Apologise to the hedge.",
+      },
       roleLine: "A young heir whose late uncle, Madame says, still gives excellent advice.",
       personality: "Eager and nervous; apologises to furniture.",
       secret: "You paid Madame to tell your family that the spirits approve of your engagement to a chorus dancer. They don’t. At midnight she might say so.",
@@ -313,7 +362,7 @@ const story = {
       from: 8,
       surname: "Fenwick",
       card: {
-        tagline: "Treats the weather with deep suspicion and checks the time constantly.",
+        tagline: "Treats the weather with deep suspicion and checks the time constantly, in case it’s up to something.",
         knows: "You met Madame Varga at dinner tonight. She told you your aura was “beige”. You haven’t recovered.",
         wear: "Furrier abroad: a vast fur coat, a fur hat, leather gloves and a pocket watch you check every two minutes.",
         facts: [
@@ -322,6 +371,13 @@ const story = {
         ],
       },
       kind: "guest",
+      faq: {
+        lie: "Be gruff and suspicious. If anyone asks about your trunk, check your watch and say it’s just coats, which is almost true. Mutter about the weather. But don’t invent a new story. Your clues and your times stay exactly as written.",
+        alibi: "Say it clipped: after dinner you checked your trunk, then smoked in the sleeping-car corridor. When the lights came back you went forward toward the lounge. When Mr. Brandt shouted you ran to Compartment 7. Check your watch before you start, and again when you finish.",
+        victim: "You met Madame Varga at dinner tonight, and she told you your aura was “beige”. You haven’t recovered. Say that with dignity. You told her that her fur collar was rabbit, and she took it badly. Say you’re sorry now, and slightly more sorry about the beige.",
+        accused: "Check your watch, glare at the weather and say “Ridiculous.” Then change the subject: snow in the Alps is never an accident, and somebody always profits. Being accused isn’t being caught, so stay gruff, keep your coat on and try not to sweat. You’re wearing mink.",
+        hobbies: "Yes: mink-spotting, a long feud with the Swiss, a love of timetables. You can tell mink from rabbit blindfolded, by touch alone. It’s less useful than it sounds. Make up what you like, as long as no clue or time changes.",
+      },
       roleLine: "A fur dealer with an enormous trunk in the baggage car.",
       personality: "Treats the weather with great suspicion; checks the time constantly.",
       secret: "Forty mink coats are sewn into the lining of your trunk, with no customs papers. At dinner Madame said the spirits could “smell fur”.",

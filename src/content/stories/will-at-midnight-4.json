@@ -24,12 +24,12 @@
     {
       "guest": "{{p2}}",
       "surname": "Kilbride",
-      "tagline": "Relentlessly helpful. Finishes other people’s sentences, usually wrongly.",
+      "tagline": "Relentlessly helpful. Finishes other people’s sentences, usually wrongly, with a bright smile.",
       "knows": "Lady Euphemia’s private secretary. You write her letters, keep her diary and find her spectacles nine times a day.",
-      "wear": "Efficient Highland: a twinset or a tweed waistcoat, a pencil behind the ear and a clipboard you never put down.",
+      "wear": "Efficient Highland: a twinset or tweed waistcoat, a pencil behind the ear and a clipboard.",
       "facts": [
-        "You type ninety words a minute and argue at roughly the same speed.",
-        "You’ve been to every one of Lady Euphemia’s will signings. They’re the social event of the winter."
+        "You type ninety words a minute and argue at about the same speed.",
+        "You’ve been to every will signing. They’re the social event of the winter, and there’s sherry."
       ]
     },
     {
@@ -115,7 +115,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Whisper it: “…and that is a story for another night.” If anyone prods at the whisky, go theatrical and misty about ghosts. A good tour guide never answers a direct question. But don’t invent a new story. Your clues and your times stay exactly as written."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -124,7 +124,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: At 9:20 you went up to the tower to ask the dowager for a small loan, and got short shrift. At half past nine you went down to the dungeon through the kitchens and came back up at a quarter to ten. When the bell rang you ran up the tower with everyone."
+            "a": "Say it spookily: at 9:20 you went up the tower to ask the dowager for a small loan and got short shrift. At half past nine you went down to the dungeon through the kitchens, and you were back up by a quarter to ten. At the bell you ran up with everyone."
           },
           {
             "q": "Do I know the victim well?",
@@ -132,7 +132,7 @@
               "briefs",
               "room"
             ],
-            "a": "A distant Dunmorrow cousin. Lady Euphemia calls you “the Edinburgh one” and has never once got your name right. Say as much or as little about it as you like."
+            "a": "Lady Euphemia calls you “the Edinburgh one” and has never once got your name right. You’re a distant cousin, so you know her a little and fear her a lot. Say so wistfully. She once fired the castle cannon at a tax inspector. You were so proud."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -140,7 +140,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Dunmorrow has three ghosts and you’ve met two. The Grey Lady is the chatty one."
+            "a": "Gasp theatrically, then drop to a whisper: “…and they were never seen again.” Change the subject: Dunmorrow has three ghosts and you’ve met two, and the Grey Lady is the chatty one. Being accused isn’t being caught, so stay mysterious and keep the cloak swishing."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -148,7 +148,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You run ghost tours of Edinburgh. Your record is four fainters on a single Tuesday. You own a tartan for every occasion, and a very long story about every tartan."
+            "a": "Yes, go full ghoul: a tartan for every occasion, a pet raven, a feud with the other tour guides. Your record is four fainters on a single Tuesday. Make up whatever sparkles, but remember that no clue or time may move, not even for the fainters."
           }
         ]
       },
@@ -162,7 +162,7 @@
               "room",
               "voting"
             ],
-            "a": "Yes. You’re the one player who may lie about tonight, and only about what you did. Your cover story is your script. Never change your clues or the times you gave."
+            "a": "Yes, about one thing only: what you did tonight. Keep that Inverness venture and its eleven visitors buried, and lie small, in a helpful voice. Finish somebody’s sentence if you need a moment. Your clues and your times never change, whatever anyone says."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -171,7 +171,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell your cover story, calmly and the same way every time: At 9:05 you went up to say goodnight. The dowager was at her telescope, cheerful as a lark, drops on the desk. You came straight down and sat by the great-hall fire with the crossword until Angus rang the bell. You never left the great hall."
+            "a": "Say it brightly, and the same every time: at 9:05 you went up to say goodnight and found the dowager at her telescope, cheerful as a lark, her drops on the desk. You came straight down and sat by the great-hall fire with the crossword until Angus rang the bell. You never left the great hall."
           },
           {
             "q": "Do I know the victim well?",
@@ -179,7 +179,7 @@
               "briefs",
               "room"
             ],
-            "a": "Lady Euphemia’s private secretary. You write her letters, keep her diary and find her spectacles nine times a day. Say as much or as little about it as you like."
+            "a": "You write Lady Euphemia’s letters, keep her diary and find her spectacles nine times a day. Say you knew her better than anyone, and look a little worn out by it. Grieve like the helpful one: fetch tea, finish sentences and never stop being useful."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -187,7 +187,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and repeat your cover story. Never confess. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: Tourism is the future of the Highlands. Mark your words."
+            "a": "Stay breezy and helpful, as if you’re fixing a typo. Repeat your story word for word and never confess. Being accused isn’t being caught. Then change the subject: tourism is the future of the Highlands, mark your words. Offer to take notes. They look like they need an adult."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -195,7 +195,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You type ninety words a minute and argue at roughly the same speed. You’ve been to every one of Lady Euphemia’s will signings. They’re the social event of the winter."
+            "a": "Yes: typing records, a lifelong love of stationery, a shocking temper at bridge. You type ninety words a minute and argue at roughly the same speed. Make up what you like, so long as no clue or time changes. Nobody will check your stationery."
           }
         ]
       },
@@ -209,7 +209,7 @@
               "room",
               "voting"
             ],
-            "a": "You don’t have a secret, and you don’t lie. Ask, listen and read the screen as it’s written."
+            "a": "You’ve no secret, so you don’t lie. Your weapon is manners: repeat the last thing anyone said, slowly, and wait. People fill silences with their sins. Read each room aloud exactly as written, and let them talk themselves into trouble, one polite sentence at a time."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -218,7 +218,7 @@
               "room",
               "voting"
             ],
-            "a": "You were with the group all evening, and you’re here to ask the questions. Read each room’s introduction as it’s written."
+            "a": "You were with the group all evening, stranded by the storm, which is either very bad luck or very good timing. Say that. You’re the one asking the questions, so ask politely and write down what they say. Read each room’s introduction as it’s written, and let the thunder help."
           },
           {
             "q": "Do I know the victim well?",
@@ -226,7 +226,7 @@
               "briefs",
               "room"
             ],
-            "a": "Lady Euphemia’s bridge partner for twenty years. She bids like a pirate and you adore her for it. Say as much or as little about it as you like."
+            "a": "You’ve been Lady Euphemia’s bridge partner for twenty years. She bids like a pirate and you adore her for it. Say so with a small, dry smile, then keep the grief tidy. There’s a murder to solve, and a dowager would hate you crying through it."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -234,7 +234,7 @@
               "room",
               "voting"
             ],
-            "a": "Nobody can vote for you, so you’re safe. Listen to the arguments and keep the room talking."
+            "a": "Nobody can vote for the detective, so you’re safe. If anyone tries, repeat their accusation back to them, slowly, in your politest voice, until they hear it. You have never once raised your voice. People find that far more frightening than shouting. Keep the room talking."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -242,7 +242,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: You’re stranded at Dunmorrow by the storm, which is either very bad luck or very good timing. You have never once raised your voice. People find this far more frightening than shouting."
+            "a": "Yes. Invent a hobby: birdwatching, a bad habit at bridge, a disgraceful love of tablet. Your past before tonight is yours to dress up, as long as no clue or time moves. You’ve never raised your voice, and you’re happy to let people wonder why."
           }
         ]
       },
@@ -256,7 +256,7 @@
               "room",
               "voting"
             ],
-            "a": "Dodge it, change the subject, or give away a little if you’re cornered, but don’t invent a new story over it. Your clues and the times you gave must stay true."
+            "a": "Say “hmm”, in the worst of your three tones. If anyone asks what’s in the tonic, say the formula is a medical confidence, which it is, sort of. Be vague and gruff, but never invent a new story. Your clues and your times stay exactly as written."
           },
           {
             "q": "What do I say if asked where I was tonight?",
@@ -265,7 +265,7 @@
               "room",
               "voting"
             ],
-            "a": "Tell it the way it happened to you: After dinner you sat by the great-hall fire. At 9:15 you took the dowager her evening tonic in the tower, then came back down. When the bell rang at a quarter past ten you ran up with everyone and examined her."
+            "a": "Keep it crisp: after dinner you sat by the great-hall fire. At 9:15 you took the dowager her evening tonic in the tower, then came back down. At a quarter past ten, when the bell rang, you ran up with everyone and examined her. Say “hmm”, gravely, at the right moments."
           },
           {
             "q": "Do I know the victim well?",
@@ -273,7 +273,7 @@
               "briefs",
               "room"
             ],
-            "a": "Lady Euphemia’s doctor for thirty years, and her favourite person to shout at. You shout back. It’s healthy. Say as much or as little about it as you like."
+            "a": "Lady Euphemia has been your patient for thirty years, and your favourite person to shout at. You shout back. It’s healthy. Say so gruffly, and let one “hmm” go soft. She had the heart of an ox and the temper of two. You’ll miss both."
           },
           {
             "q": "What happens if someone accuses me?",
@@ -281,7 +281,7 @@
               "room",
               "voting"
             ],
-            "a": "Stay calm and be curious about why. Offer your clues and your evening. Being accused isn’t being caught, because the group only decides when everyone votes. Change the subject: The dowager has the heart of an ox and the temper of two."
+            "a": "Say “hmm” in tone number three, the really bad one. Then change the subject: the dowager has the heart of an ox and the temper of two. Being accused isn’t being caught, so stay gruff, prescribe a brisk walk and refuse, utterly, to be flustered."
           },
           {
             "q": "Can I make up my hobbies?",
@@ -289,7 +289,7 @@
               "briefs",
               "room"
             ],
-            "a": "Yes. Your moods, habits and past before tonight are yours to invent, as long as they don’t change a clue or a time. Start from your card: Your prescription for most things is “a brisk walk and stop whining”. You’ve delivered half the babies in the glen and can still tell you what each of them weighed."
+            "a": "Yes: a brisk-walk obsession, a battered bag full of boiled sweets, a mild fear of golf. You’ve delivered half the babies in the glen and can still tell people what each one weighed. Make up anything, so long as no clue or time changes."
           }
         ]
       }
