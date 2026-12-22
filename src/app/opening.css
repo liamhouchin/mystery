@@ -144,3 +144,9 @@ body:has(.opening dialog[open]) { overflow: hidden; }
   .study .setting-scene { height: 62%; }
   .start-actions > * { min-height: 44px; }
 }
+
+.opening header { flex-wrap: wrap; gap: 6px; }
+.opening .header-actions { margin-left: auto; }
+@media (max-width: 390px) {
+  .opening header button, .opening header .account-control { padding-inline: 8px; }
+}

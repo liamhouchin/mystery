@@ -38,8 +38,11 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE, accou
   const [when, setWhen] = useState<PlanDetails>(() => ({
     title: "", date: "", time: "19:00", timeZone: typeof window === "undefined" ? "UTC" : browserTimeZone(), venue: "", notes: "",
   }));
-  const [storyId, choose] = useState(() =>
-    gate.writtenLocked ? stories.find(s => s.settingId === "manor" && !gate.locked.includes(s.id))?.id ?? "" : "");
+  const availableCase = (id: string) =>
+    stories.find(s => s.settingId === id && !gate.locked.includes(s.id))?.id ?? "";
+  const defaultStory = (id: string, ahead: boolean) =>
+    ahead || gate.writtenLocked ? availableCase(id) : "";
+  const [storyId, choose] = useState(() => defaultStory("manor", plan));
   const router = useRouter();
   const [hostName, setHostName] = useState("");
   const [setting, setSetting] = useState("manor");
@@ -127,12 +130,6 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE, accou
       </header>
       {!details ? (
         <section className="locations">
-          <div className="mode-picker">
-            <Segmented name="mode" label="When are you playing?" value={planning ? "plan" : "now"} onChange={v => {
-              setPlanning(v === "plan");
-              window.history.replaceState(null, "", v === "plan" ? "/new?plan=1" : "/new");
-            }} options={[{ value: "now", label: "Play now" }, { value: "plan", label: "Plan a game" }]} />
-          </div>
           <h1 id="setup-title" tabIndex={-1} className="eyebrow">Choose your setting</h1>
           <div aria-live="polite" aria-atomic="true">
             <h2 className="font-display">{scene.name}</h2>
@@ -143,13 +140,31 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE, accou
             {PRESETS.map(p => (
               <label key={p.id} title={p.name}>
                 <input className="sr-only" type="radio" name="setting" id={`setting-${p.id}`}
-                  checked={setting === p.id} onChange={() => { setSetting(p.id); choose(""); }} />
+                  checked={setting === p.id} onChange={() => { setSetting(p.id); choose(defaultStory(p.id, planning)); }} />
                 <span className="scene-thumb"><SettingScene id={p.id} still /></span>
                 <span>{p.name}</span>
+                {planning && availableCase(p.id) && <span className="card-tag">Cards</span>}
               </label>
             ))}
           </fieldset>
-          <Button kind="primary" onClick={() => changeStep(true)}>Continue →</Button>
+          <div className="mode-picker">
+            <Segmented name="mode" label="When are you playing?" value={planning ? "plan" : "now"} onChange={v => {
+              setPlanning(v === "plan");
+              choose(defaultStory(setting, v === "plan"));
+              window.history.replaceState(null, "", v === "plan" ? "/new?plan=1" : "/new");
+            }} options={[{ value: "now", label: "Play now" }, { value: "plan", label: "Plan a game" }]} />
+          </div>
+          {planning && <p className="card-hint" role="status">
+            {availableCase(setting) ? "Add guests and send character cards after setup."
+              : gate.writtenLocked ? "This setting needs a pass."
+              : "Custom stories use RSVPs. Choose a setting marked Cards to send characters ahead."}
+          </p>}
+          {gate.writtenLocked && !storyId ? (
+            <Link className="bg-[#692f35] text-[#eee5d5] flex min-h-[52px] w-full max-w-[360px] items-center justify-center rounded-md font-semibold"
+              href={gate.signedIn ? "/account/checkout" : "/account"}>
+              {gate.signedIn ? "Get a pass" : "Sign in to unlock this setting"}
+            </Link>
+          ) : <Button kind="primary" onClick={() => changeStep(true)}>Continue →</Button>}
         </section>
       ) : (
         <form onSubmit={submit} className="case-details">
@@ -157,6 +172,10 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE, accou
             <p className="eyebrow">{scene.name} · {scene.tag}</p>
             <h1 id="setup-title" tabIndex={-1} className="font-display">{planning ? "Plan your party" : "Set the scene"}</h1>
           </div>
+          {planning && <p className="text-sm text-muted" role="status">
+            {storyId ? "Next, add your guests, pick a detective and send each person a character card."
+              : "Custom stories use RSVPs. Characters arrive when you start the game."}
+          </p>}
           {options.length > 0 && <fieldset className="story-choices grid gap-2">
             <legend className="sr-only">Story</legend>
             {[...options, { id: "", title: "Write one for us", teaser: "" }].map(s => {
@@ -166,11 +185,11 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE, accou
                 <input type="radio" name="story" checked={storyId === s.id} disabled={locked} onChange={() => choose(s.id)} />
                 <span><strong className="font-display">{s.title}</strong>
                   {s.teaser && <span className="block text-sm">{s.teaser}</span>}
-                  <small className="block text-muted">{locked ? "Locked · needs a pass" : s.id ? "Starts right away · 4 rounds" : "Takes a minute or two"}</small>
+                  <small className="block text-muted">{locked ? "Locked · needs a pass" : s.id ? (planning ? "Includes character cards" : "Starts right away · 4 rounds") : "Takes a minute or two"}</small>
                 </span>
               </label>
             );})}
-            {(gate.writtenLocked) && <Link href={gate.signedIn ? "/account/checkout" : "/account"} className="underline underline-offset-4">
+            {gate.writtenLocked && <Link href={gate.signedIn ? "/account/checkout" : "/account"} className="underline underline-offset-4">
               {gate.signedIn ? "Unlock every case for $10 a week" : "Sign in to unlock every case for $10 a week"}
             </Link>}
           </fieldset>}
@@ -212,7 +231,7 @@ export default function NewGame({ stories, plan = false, gate = OPEN_GATE, accou
           {planning && <PlanFields value={when} onChange={setWhen} />}
           <Problem>{problem}</Problem>
           {accountHelp && problem && <Link href="/account" className="underline">Manage your account</Link>}
-          <Button kind="primary" type="submit" disabled={busy}>{planning ? (busy ? "Making your invite…" : "Make the invite") : busy ? "Creating game…" : "Create game"}</Button>
+          <Button kind="primary" type="submit" disabled={busy}>{planning ? (busy ? "Making your invite…" : storyId ? "Next → Add guests" : "Make the invite") : busy ? "Creating game…" : "Create game"}</Button>
         </form>
       )}
     </main>

@@ -82,6 +82,9 @@ function Invite({ view, tokenRef, onChange, accounts, linkToken }: {
         <p className="eyebrow">{host ? "Your party" : `${view.host} invites you`}</p>
         <h1 className="font-display">{view.title}</h1>
       </div>
+      {host && listed && view.status === "planned" && (
+        <a className="party-go" href="#guest-list">{view.manage?.list.length ? "Go to guest cards" : "Add guests"}</a>
+      )}
       <div className="flex flex-col gap-1">
         <p className="text-lg font-semibold">{formatWhen(view.startsAt)}</p>
         {differentClock(view.startsAt, view.timeZone, here) && (
@@ -119,7 +122,10 @@ function Invite({ view, tokenRef, onChange, accounts, linkToken }: {
             onChange(r.data.view);
             return null;
           }} />
-          : view.status === "planned" && <p className="text-sm text-muted">Got a link from {view.host}? Open it to see your character.</p>)
+          : view.status === "planned" && <div className="text-sm text-muted">
+              <p>Open your personal link from {view.host} to see your character.</p>
+              <p className="mt-2">Hosting on another device? Open your private host link{accounts && <> or <Link href="/account" className="underline">sign in to your saved party</Link></>}.</p>
+            </div>)
         : view.status === "planned" && <Reply view={view} tokenRef={tokenRef} onChange={onChange} />}
 
       {listed ? !host && <PublicList view={view} /> : <Guests view={view} />}
@@ -229,7 +235,7 @@ function HostTools({ view, tokenRef, onChange, accounts, linkToken }: {
 
   if (editing) {
     return (
-      <form className="flex flex-col gap-3" onSubmit={async e => {
+      <form id="guest-list" className="flex flex-col gap-3" onSubmit={async e => {
         e.preventDefault();
         if (await act("edit", editing)) setEditing(null);
       }}>
@@ -254,7 +260,7 @@ function HostTools({ view, tokenRef, onChange, accounts, linkToken }: {
 
   if (listed) {
     return (
-      <div className="flex flex-col gap-4">
+      <div id="guest-list" className="flex scroll-mt-4 flex-col gap-4">
         <Panel label={made ? "1. Your guest list" : "1. Make your guest list"}>
           {made ? <HostList view={view} act={act} /> : <ListBuilder view={view} act={act} />}
         </Panel>
@@ -277,6 +283,14 @@ function HostTools({ view, tokenRef, onChange, accounts, linkToken }: {
       <p>{view.counts.going} coming · {view.counts.maybe} maybe · {view.counts.no} can’t make it</p>
       <Panel label="Invite your guests">
         <p className="break-words text-sm">{message}</p>
+        <Button kind="primary" onClick={async () => {
+          if (!navigator.share) return copy("share", url);
+          try {
+            await navigator.share({ url });
+          } catch (error) {
+            if ((error as Error).name !== "AbortError") await copy("share", url);
+          }
+        }}>{copied === "share" ? "Link copied" : "Share invitation"}</Button>
         <div className="party-answers">
           <Button onClick={() => copy("message", message)}>{copied === "message" ? "Copied" : "Copy message"}</Button>
           <Button onClick={() => copy("link", url)}>{copied === "link" ? "Copied" : "Copy link"}</Button>

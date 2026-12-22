@@ -60,18 +60,22 @@
 }
 .locations > div[aria-live] { text-shadow: 0 1px 3px #000c, 0 2px 14px #000a; }
 .locations h1.eyebrow { color: #d8c6a5; }
-/* The when-are-you-playing control sits on a solid backing so the art never fights the text. */
-.mode-picker {
-  width: 100%;
-  max-width: 360px;
-  padding: 12px;
-  border: 1px solid #d8c6a538;
-  border-radius: var(--panel-radius);
-  background: #171513e6;
-  backdrop-filter: blur(6px);
-  text-align: left;
+.mode-picker { width: min(100%, 360px); }
+.mode-picker legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.mode-picker .segmented { background: #292019; }
+.card-tag {
+  display: block;
+  margin-top: 4px;
+  color: #edc58a;
+  font-size: 12px;
+  font-weight: 600;
+}
+.locations .card-hint { margin: 0; color: #dccdb7; font-size: 14px; }
 .locations p {
   margin: 12px auto 0;
   font-size: clamp(15px, 2svh, 18px);
@@ -164,3 +168,33 @@ input:checked + .scene-thumb + span { color: #d8c6a5; }
   accent-color: #edc58a;
 }
 .story-choices input { flex-shrink: 0; width: 16px; height: 16px; }
+
+.setup header { flex-wrap: wrap; }
+.setup .header-actions { margin-left: auto; }
+.case-details, .case-details :is(fieldset, label, .pair, .plan-fields) { min-width: 0; }
+.case-details { overflow-wrap: anywhere; }
+@media (max-width: 760px), (max-height: 670px) {
+  .setup:not(.configuring) .scenery {
+    position: relative;
+    order: 0;
+    height: clamp(140px, 27svh, 330px);
+    margin: 6px -4vw 0;
+    overflow: hidden;
+  }
+  .setup:not(.configuring) header { order: -1; }
+  .setup:not(.configuring) .scenery > div,
+  .setup:not(.configuring) .scenery::after { position: absolute; inset: 0; height: 100%; mask-image: none; }
+  .setup:not(.configuring) .scenery::after {
+    background: linear-gradient(#171513, transparent 16% 76%, #171513);
+  }
+  .locations { padding-top: 4px; gap: 12px; margin: auto; }
+  .locations p { margin-top: 6px; }
+  .locations .card-hint { margin: 0; }
+  .scene-picker { margin: 4px 0; }
+  .scene-thumb { margin-bottom: 6px; }
+  .setup header :is(a, button) { padding-inline: 9px; white-space: nowrap; }
+}
+@media (max-width: 480px) {
+  .plan-fields .pair { grid-template-columns: 1fr; }
+  .plan-fields input:is([type=date], [type=time]) { height: 50px; }
+}

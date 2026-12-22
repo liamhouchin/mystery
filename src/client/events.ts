@@ -4,13 +4,16 @@ import type { ApiResult } from "./api";
 
 /**
  * Planned parties. The host's token and each guest's reply token live in local
- * storage only: a party can be weeks away, longer than a seat cookie lasts.
+ * storage when available. A party can outlast a seat cookie.
  */
 
+// In-app browsers can block storage. Keep the current tab usable through client navigation.
+const temporary = new Map<string, string>();
 const KEY = (code: string) => `mystery:event:${code}`;
 
 export function getEventToken(code: string): string | null {
   try {
+    if (temporary.has(KEY(code))) return temporary.get(KEY(code))!;
     return window.localStorage.getItem(KEY(code));
   } catch {
     return null;
@@ -19,8 +22,9 @@ export function getEventToken(code: string): string | null {
 export function setEventToken(code: string, token: string) {
   try {
     window.localStorage.setItem(KEY(code), token);
+    temporary.delete(KEY(code));
   } catch {
-    /* storage blocked: the page still works, but can't remember you */
+    temporary.set(KEY(code), token);
   }
 }
 
@@ -28,6 +32,7 @@ export function setEventToken(code: string, token: string) {
 const CARD_KEY = (code: string) => `mystery:card:${code}`;
 export function getCardToken(code: string): string | null {
   try {
+    if (temporary.has(CARD_KEY(code))) return temporary.get(CARD_KEY(code))!;
     return window.localStorage.getItem(CARD_KEY(code));
   } catch {
     return null;
@@ -36,8 +41,9 @@ export function getCardToken(code: string): string | null {
 export function setCardToken(code: string, token: string) {
   try {
     window.localStorage.setItem(CARD_KEY(code), token);
+    temporary.delete(CARD_KEY(code));
   } catch {
-    /* storage blocked: the link itself still works */
+    temporary.set(CARD_KEY(code), token);
   }
 }
 

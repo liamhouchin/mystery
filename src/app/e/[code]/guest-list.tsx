@@ -155,21 +155,20 @@ export function HostList({ view, act }: { view: EventView; act: Act }) {
   const list = view.manage?.list ?? [];
   if (remaking) return <ListBuilder view={view} act={act} onDone={() => setRemaking(false)} />;
 
-  async function send(id: string, first: string, link: string) {
+  async function send(id: string, link: string) {
     const url = cardUrl(view.code, link);
-    const text = `${first}, you’re invited to ${view.title}. Here’s your character for the night: ${url}`;
     setProblem(null);
     try {
       if (navigator.share) {
-        await navigator.share({ text });
+        await navigator.share({ url });
         return;
       }
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(url);
       setCopied(id);
     } catch (e) {
       if ((e as Error)?.name === "AbortError") return;
       try {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(url);
         setCopied(id);
       } catch {
         setProblem("Couldn’t copy. Open the link yourself and copy it from the address bar.");
@@ -208,7 +207,7 @@ export function HostList({ view, act }: { view: EventView; act: Act }) {
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                <Button onClick={() => send(r.id, r.name.split(/\s+/)[0]!, r.link!)}>{copied === r.id ? "Copied" : "Send card"}</Button>
+                <Button onClick={() => send(r.id, r.link!)}>{copied === r.id ? "Copied" : "Send card"}</Button>
                 <Button onClick={() => { setSwapping(r.id); setName(""); setProblem(null); }}>Swap</Button>
               </div>
             ))}
